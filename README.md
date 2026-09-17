@@ -1,5 +1,17 @@
 # Climbing Gym Database
 
+## Table of contents
+
+- [Project members](#project-members)
+- [Project topic](#project-topic)
+- [Repository structure](#repository-structure)
+- [Entities and attributes](#entities-and-attributes)
+- [Relationships](#relationships)
+- [NON-CRUD functions](#non-crud-functions)
+- [Basic business rules](#basic-business-rules)
+- [Run the database](#run-the-database)
+- [Sample JSON data](#sample-json-data)
+
 ## Project members
 
 - [Taha Ezzahraoui](https://github.com/tahaezzahraoui)
