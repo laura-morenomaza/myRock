@@ -430,5 +430,107 @@
       "perceived_difficulty": 2,
       "notes": "Clean ascent, straightforward foot placements."
     }
+  ],
+  "Equipment": [
+    {
+      "equipment_id": 1,
+      "gym_id": 1,
+      "user_id": null,
+      "equipment_type": "climbing_shoes",
+      "equipment_weight": 0.45,
+      "equipment_size": "EU 38",
+      "equipment_availability": true,
+      "equipment_condition": "good"
+    },
+    {
+      "equipment_id": 2,
+      "gym_id": 2,
+      "user_id": null,
+      "equipment_type": "harness",
+      "equipment_weight": 0.38,
+      "equipment_size": "M",
+      "equipment_availability": true,
+      "equipment_condition": "new"
+    },
+    {
+      "equipment_id": 3,
+      "gym_id": 3,
+      "user_id": 7,
+      "equipment_type": "helmet",
+      "equipment_weight": 0.25,
+      "equipment_size": "M/L",
+      "equipment_availability": false,
+      "equipment_condition": "good"
+    },
+    {
+      "equipment_id": 4,
+      "gym_id": 4,
+      "user_id": 4,
+      "equipment_type": "belay_device",
+      "equipment_weight": 0.175,
+      "equipment_size": "one_size",
+      "equipment_availability": false,
+      "equipment_condition": "good"
+    },
+    {
+      "equipment_id": 5,
+      "gym_id": 5,
+      "user_id": null,
+      "equipment_type": "rope",
+      "equipment_weight": 3.6,
+      "equipment_size": "60 m",
+      "equipment_availability": false,
+      "equipment_condition": "needs_maintenance"
+    },
+    {
+      "equipment_id": 6,
+      "gym_id": 6,
+      "user_id": null,
+      "equipment_type": "crash_pad",
+      "equipment_weight": 4.5,
+      "equipment_size": "120 x 100 x 12 cm",
+      "equipment_availability": true,
+      "equipment_condition": "good"
+    },
+    {
+      "equipment_id": 7,
+      "gym_id": 7,
+      "user_id": null,
+      "equipment_type": "chalk_bag",
+      "equipment_weight": 0.08,
+      "equipment_size": "one_size",
+      "equipment_availability": true,
+      "equipment_condition": "new"
+    },
+    {
+      "equipment_id": 8,
+      "gym_id": 8,
+      "user_id": 4,
+      "equipment_type": "climbing_shoes",
+      "equipment_weight": 0.52,
+      "equipment_size": "EU 42",
+      "equipment_availability": false,
+      "equipment_condition": "good"
+    },
+    {
+      "equipment_id": 9,
+      "gym_id": 9,
+      "user_id": null,
+      "equipment_type": "harness",
+      "equipment_weight": 0.42,
+      "equipment_size": "L",
+      "equipment_availability": true,
+      "equipment_condition": "good"
+    },
+    {
+      "equipment_id": 10,
+      "gym_id": 10,
+      "user_id": null,
+      "equipment_type": "helmet",
+      "equipment_weight": 0.28,
+      "equipment_size": "L",
+      "equipment_availability": false,
+      "equipment_condition": "needs_maintenance"
+    }
   ]
 }
