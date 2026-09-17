@@ -9,6 +9,7 @@
 - [Relationships](#relationships)
 - [NON-CRUD functions](#non-crud-functions)
 - [Basic business rules](#basic-business-rules)
+- [Run the web development server](#run-the-web-development-server)
 - [Run the database](#run-the-database)
 - [Sample JSON data](#sample-json-data)
 
@@ -32,6 +33,7 @@ The project focuses on four entities: `User`, `Gym`, `Route` and `ClimbingAttemp
 - [sql/3_insertion.sql](sql/3_insertion.sql): sample records.
 - [sql/4_queries.sql](sql/4_queries.sql): four basic reads and two non-CRUD calculations.
 - [data/database.json](data/database.json): the same sample records in JSON.
+- [web/](web/): Vue frontend and its development-server scripts.
 - `.gitignore`: excluded local files.
 - `LICENSE`: MIT license.
 
@@ -69,6 +71,58 @@ The NON-CRUD functions will be:
 - Duration must be non-negative when supplied. Perceived difficulty must be between 1 and 5.
 - Climbing levels and route grades are text; no grade-format validator is implemented.
 - Referenced gyms, users and routes cannot be deleted. Retire routes to preserve attempt history.
+
+## Run the web development server
+
+The website uses Vue 3 and Vue CLI. The `serve` script in `web/package.json` starts the local development server.
+
+### Requirements
+
+- Install Node.js and npm.
+- Open the repository in VS Code and use its integrated terminal.
+- If Node.js was just installed, restart VS Code so the terminal can find it.
+
+Check that the commands are available in Windows PowerShell:
+
+```powershell
+node --version
+npm.cmd --version
+```
+
+### Install dependencies
+
+From the repository root:
+
+```powershell
+cd web
+npm.cmd install
+```
+
+If your terminal is already inside `web/`, skip `cd web`. Install dependencies after cloning the project or when its dependencies change.
+
+### Start the server
+
+From `web/`:
+
+```powershell
+npm.cmd run serve
+```
+
+Wait for compilation to finish, then open the **Local** URL printed in the terminal in your browser. Keep the terminal running while using the website. Saving changes to the Vue source files normally refreshes the page automatically.
+
+### Windows PowerShell troubleshooting
+
+If `npm` reports that `npm.ps1` cannot run because script execution is disabled, use `npm.cmd` as shown above. This does not require changing PowerShell's execution policy.
+
+In Command Prompt, Git Bash, macOS or Linux, the equivalent commands are:
+
+```sh
+cd web
+npm install
+npm run serve
+```
+
+If npm cannot find `package.json`, check that the terminal is inside `web/`.
 
 ## Run the database
 
