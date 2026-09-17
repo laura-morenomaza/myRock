@@ -1,7 +1,7 @@
 -- Climbing Gym Database - MySQL 9 (also compatible with MySQL 8.0.16+).
 -- Run this entire file, then 2_constraints.sql, then 3_insertion.sql.
 -- WARNING: rerunning this file deletes all records in the four project tables.
--- Column names, types and optional fields match climbing_gym_diagrams.pdf.
+-- Column names, types and optional fields match docs/climbing_gym_diagrams.pdf.
 -- Keys, automatic identifiers and business rules are added in 2_constraints.sql.
 
 CREATE DATABASE IF NOT EXISTS climbing_gym

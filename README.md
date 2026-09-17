@@ -2,16 +2,52 @@
 
 ## Project members
 
-- Taha Ezzahraoui
-- Laura Moreno Maza
-- Mathis Poggi
+- [Taha Ezzahraoui](https://github.com/tahaezzahraoui)
+- [Laura Moreno Maza](https://github.com/laura-morenomaza)
+- [Mathis Poggi](https://github.com/matpoggi)
 
 ## Project topic
-
 
 We propose to develop a database inspired by Antrebloc, a **climbing gym located in Villejuif**, near Paris. The application will **record the routes available in each climbing gym and every individual climbing attempt made by a user**.
 
 The project focuses on four entities: `User`, `Gym`, `Route` and `ClimbingAttempt`.
+
+## Repository structure
+
+| Path | Contents |
+| --- | --- |
+| [docs/climbing_gym_diagrams.pdf](docs/climbing_gym_diagrams.pdf) | Both diagrams in one PDF: entity-relationship diagram and relational table diagram. |
+| [sql/1_creation.sql](sql/1_creation.sql) | Database and table creation. |
+| [sql/2_constraints.sql](sql/2_constraints.sql) | Primary and foreign keys, automatic IDs, constraints and validation triggers. |
+| [sql/3_insertion.sql](sql/3_insertion.sql) | Sample data for all four tables. |
+| [sql/4_queries.sql](sql/4_queries.sql) | Example queries, statistics, date-integrity audit and row counts. |
+| [.gitignore](.gitignore) | Local configuration, editor files and generated files excluded from Git. |
+| [LICENSE](LICENSE) | MIT license. |
+
+## Run the SQL database
+
+Use **MySQL 8.0.16 or later**; the scripts also target MySQL 9. They use MySQL-specific collation, checks and trigger syntax and are not intended for SQLite or MariaDB.
+
+From the repository root, connect with a MySQL account allowed to create the database, tables and triggers:
+
+```bash
+mysql --default-character-set=utf8mb4 -u YOUR_MYSQL_USER -p
+```
+
+Then execute the scripts in this order in the MySQL client:
+
+```sql
+SOURCE sql/1_creation.sql;
+SOURCE sql/2_constraints.sql;
+SOURCE sql/3_insertion.sql;
+SOURCE sql/4_queries.sql;
+```
+
+Alternatively, open and execute each complete script in MySQL Workbench in the same order. Execute the entire constraints script, including its `DELIMITER` directives.
+
+**Rebuilding deletes existing project data:** `1_creation.sql` drops and recreates the four tables. Run the constraints and insertion scripts once per rebuild; rerunning them alone will encounter existing objects or duplicate IDs. Stop and resolve any SQL error before continuing to the next file.
+
+The final query should report **10 gyms, 12 users, 12 routes and 14 climbing attempts**. All 14 rows in the attempt-date audit should be `VALID`. Use a consistent session time zone when importing or querying `TIMESTAMP` values.
 
 ## Main entities and tables
 
@@ -22,7 +58,7 @@ Entity names use **PascalCase**, and attribute names use **snake_case**. Each en
 - Primary key: `user_id`
 - Attributes: `first_name`, `last_name`, `date_of_birth`, `email`, `phone_number`, `climbing_level`, `registration_date`, `user_role`
 - `email` must be unique.
-- Suggested values for `user_role`: `climber`, `route_setter`, `both`.
+- Allowed values for `user_role`: `climber`, `route_setter`, `both`.
 
 ### Gym
 
@@ -57,9 +93,8 @@ Entity names use **PascalCase**, and attribute names use **snake_case**. Each en
 
 ## Planned CRUD and non-CRUD functions
 
-The application will allow users to create, read, update and delete records in all four tables. 
-As non-CRUD functions, we have: count available routes per gym and calculate a user's sucess rate (sucessful attempts / total of attempts * 100).
-
+The planned application will allow users to create, read, update and delete records in all four tables, subject to the referential-integrity rules below.
+The two planned non-CRUD functions are counting available routes per gym and calculating a user's success rate (successful attempts / total attempts * 100). A user with no attempts has no defined success rate.
 
 ## Additional business rules and functions
 
@@ -78,6 +113,6 @@ As non-CRUD functions, we have: count available routes per gym and calculate a u
 - Prevent attempts before a route's opening date or on or after its removal date.
 - Prevent the deletion of gyms, users or routes that are still referenced by routes or climbing attempts.
 
-## Database Diagrams
+## Database diagrams
 
-The project diagrams consist of an entity-relationship diagram and a relational table diagram showing the four entities above, their relationships, attributes, data types, primary keys and foreign keys.
+The [single diagrams PDF](docs/climbing_gym_diagrams.pdf) contains an entity-relationship diagram (page 1) and a relational table diagram (page 2), showing the four entities above, their relationships, attributes, data types, primary keys and foreign keys.
