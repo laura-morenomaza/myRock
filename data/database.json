@@ -1,84 +1,84 @@
 {
-  "Gym": [
+  "ClimbingArea": [
     {
-      "gym_id": 1,
-      "gym_name": "Arkose Nation",
-      "street_address": "35 Rue des Grands Champs",
+      "area_id": 1,
+      "area_name": "Arkose Nation",
+      "area_type": "indoor",
+      "address": "35 Rue des Grands Champs",
       "city": "Paris",
-      "country": "France",
-      "contact_email": "nation@arkose.com"
+      "country": "France"
     },
     {
-      "gym_id": 2,
-      "gym_name": "Kletterzentrum Thalkirchen",
-      "street_address": "Thalkirchner Str. 207",
+      "area_id": 2,
+      "area_name": "Kletterzentrum Thalkirchen",
+      "area_type": "indoor",
+      "address": "Thalkirchner Str. 207",
       "city": "Munich",
-      "country": "Germany",
-      "contact_email": "info@kletterzentrum-thalkirchen.de"
+      "country": "Germany"
     },
     {
-      "gym_id": 3,
-      "gym_name": "The Castle Climbing Centre",
-      "street_address": "Green Lanes, Stoke Newington",
+      "area_id": 3,
+      "area_name": "The Castle Climbing Centre",
+      "area_type": "indoor",
+      "address": "Green Lanes, Stoke Newington",
       "city": "London",
-      "country": "United Kingdom",
-      "contact_email": "reception@castle-climbing.co.uk"
+      "country": "United Kingdom"
     },
     {
-      "gym_id": 4,
-      "gym_name": "Sharma Climbing BCN",
-      "street_address": "Carrer del Marroc 206",
+      "area_id": 4,
+      "area_name": "Sharma Climbing BCN",
+      "area_type": "indoor",
+      "address": "Carrer del Marroc 206",
       "city": "Barcelona",
-      "country": "Spain",
-      "contact_email": "info@sharmaclimbingbcn.com"
+      "country": "Spain"
     },
     {
-      "gym_id": 5,
-      "gym_name": "Climbing Stadium Arco",
-      "street_address": "Via Caproni Maini 26",
+      "area_id": 5,
+      "area_name": "Climbing Stadium Arco",
+      "area_type": "indoor",
+      "address": "Via Caproni Maini 26",
       "city": "Arco",
-      "country": "Italy",
-      "contact_email": "info@arco-climbing.it"
+      "country": "Italy"
     },
     {
-      "gym_id": 6,
-      "gym_name": "Kletterhalle Wien",
-      "street_address": "Erzherzog-Karl-Straße 108",
+      "area_id": 6,
+      "area_name": "Kletterhalle Wien",
+      "area_type": "indoor",
+      "address": "Erzherzog-Karl-Strasse 108",
       "city": "Vienna",
-      "country": "Austria",
-      "contact_email": "office@kletterhallewien.at"
+      "country": "Austria"
     },
     {
-      "gym_id": 7,
-      "gym_name": "Baza Bouldering Hub",
-      "street_address": "Krucza 16/22",
-      "city": "Warsaw",
-      "country": "Poland",
-      "contact_email": "kontakt@baza-climb.pl"
+      "area_id": 7,
+      "area_name": "Fontainebleau Forest",
+      "area_type": "outdoor",
+      "address": "Fontainebleau Forest",
+      "city": "Fontainebleau",
+      "country": "France"
     },
     {
-      "gym_id": 8,
-      "gym_name": "Klatreverket Torshov",
-      "street_address": "Sandakerveien 24C",
-      "city": "Oslo",
-      "country": "Norway",
-      "contact_email": "post@klatreverket.no"
+      "area_id": 8,
+      "area_name": "Calanques Cliffs",
+      "area_type": "outdoor",
+      "address": "Calanques National Park",
+      "city": "Marseille",
+      "country": "France"
     },
     {
-      "gym_id": 9,
-      "gym_name": "Boulderhal Sterk",
-      "street_address": "Koningin Wilhelminalaan 4",
-      "city": "Utrecht",
-      "country": "Netherlands",
-      "contact_email": "info@boulderhalsterk.nl"
+      "area_id": 9,
+      "area_name": "Verdon Gorge",
+      "area_type": "outdoor",
+      "address": "Gorges du Verdon",
+      "city": "La Palud-sur-Verdon",
+      "country": "France"
     },
     {
-      "gym_id": 10,
-      "gym_name": "Gravical Bouldering",
-      "street_address": "Olympiakatu 3",
-      "city": "Helsinki",
-      "country": "Finland",
-      "contact_email": "asiakaspalvelu@gravical.fi"
+      "area_id": 10,
+      "area_name": "Ceuse Cliff",
+      "area_type": "outdoor",
+      "address": "Montagne de Ceuse",
+      "city": "Sigoyer",
+      "country": "France"
     }
   ],
   "User": [
@@ -182,111 +182,111 @@
   "Route": [
     {
       "route_id": 1,
-      "gym_id": 1,
       "route_name": "Fontainebleau Traverse",
       "route_type": "boulder",
       "difficulty_level": "7A",
       "wall_profile": "slab",
-      "route_status": "retired"
+      "route_status": "retired",
+      "area_id": 1
     },
     {
       "route_id": 2,
-      "gym_id": 1,
       "route_name": "Bastille Dyno",
       "route_type": "boulder",
       "difficulty_level": "6C+",
       "wall_profile": "overhang",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 1
     },
     {
       "route_id": 3,
-      "gym_id": 2,
       "route_name": "Isar Prow",
-      "route_type": "roped_route",
+      "route_type": "route",
       "difficulty_level": "8a",
       "wall_profile": "overhang",
-      "route_status": "retired"
+      "route_status": "retired",
+      "area_id": 2
     },
     {
       "route_id": 4,
-      "gym_id": 2,
       "route_name": "Bavarian Crimp",
-      "route_type": "roped_route",
+      "route_type": "route",
       "difficulty_level": "6b+",
       "wall_profile": "vertical",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 2
     },
     {
       "route_id": 5,
-      "gym_id": 3,
       "route_name": "Hackney Crack",
-      "route_type": "roped_route",
+      "route_type": "route",
       "difficulty_level": "5c",
       "wall_profile": "vertical",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 3
     },
     {
       "route_id": 6,
-      "gym_id": 4,
       "route_name": "Catalan Roof",
       "route_type": "boulder",
       "difficulty_level": "8B",
       "wall_profile": "overhang",
-      "route_status": "retired"
+      "route_status": "retired",
+      "area_id": 4
     },
     {
       "route_id": 7,
-      "gym_id": 4,
       "route_name": "Montjuïc Sloper",
       "route_type": "boulder",
       "difficulty_level": "7B+",
       "wall_profile": "slab",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 4
     },
     {
       "route_id": 8,
-      "gym_id": 5,
       "route_name": "Garda Edge",
-      "route_type": "roped_route",
+      "route_type": "route",
       "difficulty_level": "8c",
       "wall_profile": "overhang",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 5
     },
     {
       "route_id": 9,
-      "gym_id": 6,
       "route_name": "Donau Corner",
-      "route_type": "roped_route",
+      "route_type": "route",
       "difficulty_level": "6a",
       "wall_profile": "slab",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 6
     },
     {
       "route_id": 10,
-      "gym_id": 7,
-      "route_name": "Vistula Jump",
+      "route_name": "Cul de Chien Traverse",
       "route_type": "boulder",
       "difficulty_level": "6B",
       "wall_profile": "overhang",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 7
     },
     {
       "route_id": 11,
-      "gym_id": 8,
-      "route_name": "Fjord Arête",
-      "route_type": "roped_route",
+      "route_name": "Sormiou Arête",
+      "route_type": "route",
       "difficulty_level": "7b",
       "wall_profile": "vertical",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 8
     },
     {
       "route_id": 12,
-      "gym_id": 9,
-      "route_name": "Windmill Compression",
-      "route_type": "boulder",
+      "route_name": "Verdon Pillar",
+      "route_type": "multi_pitch",
       "difficulty_level": "7A+",
       "wall_profile": "overhang",
-      "route_status": "active"
+      "route_status": "active",
+      "area_id": 9
     }
   ],
   "ClimbingAttempt": [
@@ -434,103 +434,104 @@
   "Equipment": [
     {
       "equipment_id": 1,
-      "gym_id": 1,
       "user_id": null,
       "equipment_type": "climbing_shoes",
       "equipment_weight": 0.45,
       "equipment_size": "EU 38",
       "equipment_availability": true,
-      "equipment_condition": "good"
+      "equipment_condition": "good",
+      "area_id": 1
     },
     {
       "equipment_id": 2,
-      "gym_id": 2,
       "user_id": null,
       "equipment_type": "harness",
       "equipment_weight": 0.38,
       "equipment_size": "M",
       "equipment_availability": true,
-      "equipment_condition": "new"
+      "equipment_condition": "new",
+      "area_id": 2
     },
     {
       "equipment_id": 3,
-      "gym_id": 3,
       "user_id": 7,
       "equipment_type": "helmet",
       "equipment_weight": 0.25,
       "equipment_size": "M/L",
       "equipment_availability": false,
-      "equipment_condition": "good"
+      "equipment_condition": "good",
+      "area_id": 3
     },
     {
       "equipment_id": 4,
-      "gym_id": 4,
       "user_id": 4,
       "equipment_type": "belay_device",
       "equipment_weight": 0.175,
       "equipment_size": "one_size",
       "equipment_availability": false,
-      "equipment_condition": "good"
+      "equipment_condition": "good",
+      "area_id": 4
     },
     {
       "equipment_id": 5,
-      "gym_id": 5,
       "user_id": null,
       "equipment_type": "rope",
       "equipment_weight": 3.6,
       "equipment_size": "60 m",
       "equipment_availability": false,
-      "equipment_condition": "needs_maintenance"
+      "equipment_condition": "needs_maintenance",
+      "area_id": 5
     },
     {
       "equipment_id": 6,
-      "gym_id": 6,
       "user_id": null,
       "equipment_type": "crash_pad",
       "equipment_weight": 4.5,
       "equipment_size": "120 x 100 x 12 cm",
       "equipment_availability": true,
-      "equipment_condition": "good"
+      "equipment_condition": "good",
+      "area_id": 6
     },
     {
       "equipment_id": 7,
-      "gym_id": 7,
       "user_id": null,
       "equipment_type": "chalk_bag",
       "equipment_weight": 0.08,
       "equipment_size": "one_size",
       "equipment_availability": true,
-      "equipment_condition": "new"
+      "equipment_condition": "new",
+      "area_id": 7
     },
     {
       "equipment_id": 8,
-      "gym_id": 8,
       "user_id": 4,
       "equipment_type": "climbing_shoes",
       "equipment_weight": 0.52,
       "equipment_size": "EU 42",
       "equipment_availability": false,
-      "equipment_condition": "good"
+      "equipment_condition": "good",
+      "area_id": 8
     },
     {
       "equipment_id": 9,
-      "gym_id": 9,
       "user_id": null,
       "equipment_type": "harness",
       "equipment_weight": 0.42,
       "equipment_size": "L",
       "equipment_availability": true,
-      "equipment_condition": "good"
+      "equipment_condition": "good",
+      "area_id": 9
     },
     {
       "equipment_id": 10,
-      "gym_id": 10,
       "user_id": null,
       "equipment_type": "helmet",
       "equipment_weight": 0.28,
       "equipment_size": "L",
       "equipment_availability": false,
-      "equipment_condition": "needs_maintenance"
+      "equipment_condition": "needs_maintenance",
+      "area_id": 10
     }
   ]
 }
+

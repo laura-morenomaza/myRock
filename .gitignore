@@ -155,3 +155,6 @@ Thumbs.db
 .my.cnf
 .mylogin.cnf
 .mysql_history
+
+# Local frontend prototype
+/web-test/

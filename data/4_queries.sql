@@ -1,8 +1,8 @@
-USE climbing_gym;
+USE myrock;
 
--- NON-CRUD: Active routes per gym with difficulty and profile
+-- NON-CRUD: Active routes per climbing area with difficulty and profile
 SELECT 
-    g.gym_name,
+    g.area_name,
     g.city,
     g.country,
     r.route_name,
@@ -10,9 +10,9 @@ SELECT
     r.difficulty_level,
     r.wall_profile
 FROM `Route` r
-JOIN `Gym` g ON r.gym_id = g.gym_id
+JOIN `ClimbingArea` g ON r.area_id = g.area_id
 WHERE r.route_status = 'active'
-ORDER BY g.gym_name, r.route_type, r.difficulty_level;
+ORDER BY g.area_name, r.route_type, r.difficulty_level;
 
 
 -- NON-CRUD: Full attempt history made by all users
@@ -23,29 +23,30 @@ SELECT
     CONCAT(u.first_name, ' ', u.last_name) AS climber,
     r.route_name,
     r.route_type,
-    g.gym_name
+    g.area_name
 FROM `ClimbingAttempt` ca
 JOIN `User` u ON ca.user_id = u.user_id
 JOIN `Route` r ON ca.route_id = r.route_id
-JOIN `Gym` g ON r.gym_id = g.gym_id
+JOIN `ClimbingArea` g ON r.area_id = g.area_id
 ORDER BY ca.attempt_datetime DESC;
 
 
--- Non-CRUD: Count available routes per gym
--- The condition belongs in the JOIN so gyms with no active routes return zero.
+-- Non-CRUD: Count available routes per climbing area
+-- The condition belongs in the JOIN so climbing areas with no active routes return zero.
 SELECT
-    g.gym_id,
-    g.gym_name,
+    g.area_id,
+    g.area_name,
     COUNT(r.route_id) AS available_routes
-FROM `Gym` g
-LEFT JOIN `Route` r ON r.gym_id = g.gym_id AND r.route_status = 'active'
-GROUP BY g.gym_id, g.gym_name
-ORDER BY g.gym_id;
+FROM `ClimbingArea` g
+LEFT JOIN `Route` r ON r.area_id = g.area_id AND r.route_status = 'active'
+GROUP BY g.area_id, g.area_name
+ORDER BY g.area_id;
 
--- READ: Equipment inventory by gym, with optional current borrower.
+
+-- NON-CRUD: Equipment inventory by climbing area, with current borrower
 SELECT
     e.equipment_id,
-    g.gym_name,
+    g.area_name,
     e.user_id,
     CONCAT(u.first_name, ' ', u.last_name) AS current_borrower,
     e.equipment_type,
@@ -54,6 +55,6 @@ SELECT
     e.equipment_availability,
     e.equipment_condition
 FROM `Equipment` e
-JOIN `Gym` g ON e.gym_id = g.gym_id
+JOIN `ClimbingArea` g ON e.area_id = g.area_id
 LEFT JOIN `User` u ON e.user_id = u.user_id
-ORDER BY g.gym_id, e.equipment_id;
+ORDER BY g.area_id, e.equipment_id;

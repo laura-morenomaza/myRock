@@ -1,19 +1,20 @@
-USE climbing_gym;
+USE myrock;
 
 ALTER TABLE `User`
     ADD PRIMARY KEY (user_id),
     MODIFY user_id INTEGER NOT NULL AUTO_INCREMENT,
     ADD UNIQUE (email);
 
-ALTER TABLE `Gym`
-    ADD PRIMARY KEY (gym_id),
-    MODIFY gym_id INTEGER NOT NULL AUTO_INCREMENT;
+ALTER TABLE `ClimbingArea`
+    ADD PRIMARY KEY (area_id),
+    MODIFY area_id INTEGER NOT NULL AUTO_INCREMENT,
+    ADD CHECK (area_type IN ('indoor', 'outdoor'));
 
 ALTER TABLE `Route`
     ADD PRIMARY KEY (route_id),
     MODIFY route_id INTEGER NOT NULL AUTO_INCREMENT,
-    ADD FOREIGN KEY (gym_id) REFERENCES `Gym` (gym_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    ADD CHECK (route_type IN ('boulder', 'roped_route')),
+    ADD FOREIGN KEY (area_id) REFERENCES `ClimbingArea` (area_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    ADD CHECK (route_type IN ('boulder', 'route', 'multi_pitch')),
     ADD CHECK (wall_profile IN ('slab', 'vertical', 'overhang')),
     ADD CHECK (route_status IN ('active', 'closed', 'retired'));
 
@@ -31,7 +32,7 @@ ALTER TABLE `Equipment`
     MODIFY equipment_id INTEGER NOT NULL AUTO_INCREMENT,
     ADD FOREIGN KEY (user_id) REFERENCES `User` (user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     ADD CHECK (user_id IS NULL OR equipment_availability = FALSE),
-    ADD FOREIGN KEY (gym_id) REFERENCES `Gym` (gym_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    ADD FOREIGN KEY (area_id) REFERENCES `ClimbingArea` (area_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     ADD CHECK (equipment_weight > 0),
     ADD CHECK (equipment_availability IN (0, 1)),
     ADD CHECK (equipment_condition IN ('new', 'good', 'needs_maintenance'));

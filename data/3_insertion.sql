@@ -1,16 +1,16 @@
-USE climbing_gym;
+USE myrock;
 
-INSERT INTO `Gym` (gym_id, gym_name, street_address, city, country, contact_email) VALUES
-(1, 'Arkose Nation', '35 Rue des Grands Champs', 'Paris', 'France', 'nation@arkose.com'),
-(2, 'Kletterzentrum Thalkirchen', 'Thalkirchner Str. 207', 'Munich', 'Germany', 'info@kletterzentrum-thalkirchen.de'),
-(3, 'The Castle Climbing Centre', 'Green Lanes, Stoke Newington', 'London', 'United Kingdom', 'reception@castle-climbing.co.uk'),
-(4, 'Sharma Climbing BCN', 'Carrer del Marroc 206', 'Barcelona', 'Spain', 'info@sharmaclimbingbcn.com'),
-(5, 'Climbing Stadium Arco', 'Via Caproni Maini 26', 'Arco', 'Italy', 'info@arco-climbing.it'),
-(6, 'Kletterhalle Wien', 'Erzherzog-Karl-Straße 108', 'Vienna', 'Austria', 'office@kletterhallewien.at'),
-(7, 'Baza Bouldering Hub', 'Krucza 16/22', 'Warsaw', 'Poland', 'kontakt@baza-climb.pl'),
-(8, 'Klatreverket Torshov', 'Sandakerveien 24C', 'Oslo', 'Norway', 'post@klatreverket.no'),
-(9, 'Boulderhal Sterk', 'Koningin Wilhelminalaan 4', 'Utrecht', 'Netherlands', 'info@boulderhalsterk.nl'),
-(10, 'Gravical Bouldering', 'Olympiakatu 3', 'Helsinki', 'Finland', 'asiakaspalvelu@gravical.fi');
+INSERT INTO `ClimbingArea` (area_id, area_name, area_type, address, city, country) VALUES
+(1, 'Arkose Nation', 'indoor', '35 Rue des Grands Champs', 'Paris', 'France'),
+(2, 'Kletterzentrum Thalkirchen', 'indoor', 'Thalkirchner Str. 207', 'Munich', 'Germany'),
+(3, 'The Castle Climbing Centre', 'indoor', 'Green Lanes, Stoke Newington', 'London', 'United Kingdom'),
+(4, 'Sharma Climbing BCN', 'indoor', 'Carrer del Marroc 206', 'Barcelona', 'Spain'),
+(5, 'Climbing Stadium Arco', 'indoor', 'Via Caproni Maini 26', 'Arco', 'Italy'),
+(6, 'Kletterhalle Wien', 'indoor', 'Erzherzog-Karl-Strasse 108', 'Vienna', 'Austria'),
+(7, 'Fontainebleau Forest', 'outdoor', 'Fontainebleau Forest', 'Fontainebleau', 'France'),
+(8, 'Calanques Cliffs', 'outdoor', 'Calanques National Park', 'Marseille', 'France'),
+(9, 'Verdon Gorge', 'outdoor', 'Gorges du Verdon', 'La Palud-sur-Verdon', 'France'),
+(10, 'Ceuse Cliff', 'outdoor', 'Montagne de Ceuse', 'Sigoyer', 'France');
 
 INSERT INTO `User` (user_id, first_name, last_name, email, climbing_level, registration_date) VALUES
 (1, 'Adam', 'Ondra', 'adam.ondra@brnoclimb.cz', '9c', '2023-01-10'),
@@ -26,19 +26,19 @@ INSERT INTO `User` (user_id, first_name, last_name, email, climbing_level, regis
 (11, 'Lukas', 'Gruber', 'lukas.g@alpinesend.at', '5b', '2023-05-15'),
 (12, 'Emma', 'Johansson', 'emma.j@nordicboulder.se', '4+', '2023-06-01');
 
-INSERT INTO `Route` (route_id, gym_id, route_name, route_type, difficulty_level, wall_profile, route_status) VALUES
+INSERT INTO `Route` (route_id, area_id, route_name, route_type, difficulty_level, wall_profile, route_status) VALUES
 (1, 1, 'Fontainebleau Traverse', 'boulder', '7A', 'slab', 'retired'),
 (2, 1, 'Bastille Dyno', 'boulder', '6C+', 'overhang', 'active'),
-(3, 2, 'Isar Prow', 'roped_route', '8a', 'overhang', 'retired'),
-(4, 2, 'Bavarian Crimp', 'roped_route', '6b+', 'vertical', 'active'),
-(5, 3, 'Hackney Crack', 'roped_route', '5c', 'vertical', 'active'),
+(3, 2, 'Isar Prow', 'route', '8a', 'overhang', 'retired'),
+(4, 2, 'Bavarian Crimp', 'route', '6b+', 'vertical', 'active'),
+(5, 3, 'Hackney Crack', 'route', '5c', 'vertical', 'active'),
 (6, 4, 'Catalan Roof', 'boulder', '8B', 'overhang', 'retired'),
 (7, 4, 'Montjuïc Sloper', 'boulder', '7B+', 'slab', 'active'),
-(8, 5, 'Garda Edge', 'roped_route', '8c', 'overhang', 'active'),
-(9, 6, 'Donau Corner', 'roped_route', '6a', 'slab', 'active'),
-(10, 7, 'Vistula Jump', 'boulder', '6B', 'overhang', 'active'),
-(11, 8, 'Fjord Arête', 'roped_route', '7b', 'vertical', 'active'),
-(12, 9, 'Windmill Compression', 'boulder', '7A+', 'overhang', 'active');
+(8, 5, 'Garda Edge', 'route', '8c', 'overhang', 'active'),
+(9, 6, 'Donau Corner', 'route', '6a', 'slab', 'active'),
+(10, 7, 'Cul de Chien Traverse', 'boulder', '6B', 'overhang', 'active'),
+(11, 8, 'Sormiou Arête', 'route', '7b', 'vertical', 'active'),
+(12, 9, 'Verdon Pillar', 'multi_pitch', '7A+', 'overhang', 'active');
 
 INSERT INTO `ClimbingAttempt` (attempt_id, user_id, route_id, attempt_datetime, result, duration_seconds, perceived_difficulty, notes) VALUES
 (1, 4, 1, '2024-01-15 11:20:00', 'completed', 40, 3, 'Flashed the technical slab sequence.'),
@@ -56,8 +56,7 @@ INSERT INTO `ClimbingAttempt` (attempt_id, user_id, route_id, attempt_datetime, 
 (13, 9, 8, '2024-03-20 17:30:00', 'failed', 210, 5, 'Pumped out at the fourth quickdraw.'),
 (14, 12, 9, '2024-02-22 14:10:00', 'completed', 130, 2, 'Clean ascent, straightforward foot placements.');
 
--- Fictional equipment records. Weight is in kilograms.
-INSERT INTO `Equipment` (equipment_id, gym_id, user_id, equipment_type, equipment_weight, equipment_size, equipment_availability, equipment_condition) VALUES
+INSERT INTO `Equipment` (equipment_id, area_id, user_id, equipment_type, equipment_weight, equipment_size, equipment_availability, equipment_condition) VALUES
 (1, 1, NULL, 'climbing_shoes', 0.45, 'EU 38', TRUE, 'good'),
 (2, 2, NULL, 'harness', 0.38, 'M', TRUE, 'new'),
 (3, 3, 7, 'helmet', 0.25, 'M/L', FALSE, 'good'),
