@@ -3,6 +3,7 @@
     <h1>myRock</h1>
     <p>Découvrez des blocs et des voies, en intérieur comme en extérieur.</p>
     <p>Enregistrez vos tentatives et suivez votre progression.</p>
+    <router-link to="/routes/list/all">Voir la liste des voies</router-link>
   </main>
 </template>
 
@@ -15,7 +16,6 @@
 }
 
 h1 {
-  margin-bottom: 16px;
   color: #d65a25;
   font-size: 40px;
 }
