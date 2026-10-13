@@ -23,7 +23,6 @@
 
 ## Repository structure
 
-- [data/diagrams.pdf](data/diagrams.pdf): illustrated database and use-case report.
 - [data/frontend.json](data/frontend.json): public sample catalogue, without accounts or borrower IDs.
 - [data/1_creation.sql](data/1_creation.sql): DROP and CREATE statements.
 - [data/2_constraints.sql](data/2_constraints.sql): keys, automatic IDs and basic validation.
