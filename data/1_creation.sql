@@ -15,6 +15,8 @@ CREATE TABLE `User` (
     first_name        VARCHAR(50) NOT NULL,
     last_name         VARCHAR(50) NOT NULL,
     email             VARCHAR(120) NOT NULL,
+    password_hash     VARCHAR(255) NULL,
+    user_role         VARCHAR(20) NOT NULL DEFAULT 'climber',
     climbing_level    VARCHAR(20) NOT NULL,
     registration_date DATE NOT NULL
 ) ENGINE = InnoDB;
@@ -25,7 +27,9 @@ CREATE TABLE `ClimbingArea` (
     area_type VARCHAR(20) NOT NULL,
     address   VARCHAR(150) NOT NULL,
     city      VARCHAR(60) NOT NULL,
-    country   VARCHAR(60) NOT NULL
+    country   VARCHAR(60) NOT NULL,
+    latitude  DECIMAL(9,6) NULL,
+    longitude DECIMAL(9,6) NULL
 ) ENGINE = InnoDB;
 
 CREATE TABLE `Route` (
@@ -59,5 +63,3 @@ CREATE TABLE `Equipment` (
     equipment_availability BOOLEAN NOT NULL,
     equipment_condition    VARCHAR(20) NOT NULL
 ) ENGINE = InnoDB;
-
-
