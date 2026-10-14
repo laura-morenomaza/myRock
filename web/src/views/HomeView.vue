@@ -1,7 +1,6 @@
 <script setup>
 import hero from "../assets/images/hero.png";
 
-// L'accueil prévient App lorsque le visiteur veut voir les lieux.
 defineEmits(["browse-areas"]);
 </script>
 
@@ -29,7 +28,6 @@ defineEmits(["browse-areas"]);
 </template>
 
 <style scoped>
-/* Accueil. */
 .hero {
   position: relative;
   display: grid;

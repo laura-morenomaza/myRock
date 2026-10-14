@@ -12,7 +12,6 @@ const areas = data.ClimbingArea;
     </p>
     <p class="count">{{ areas.length }} climbing areas</p>
 
-    <!-- v-for crée une carte pour chaque objet du tableau. -->
     <div class="cards">
       <article v-for="area in areas" :key="area.area_id" class="card">
         <p class="type">
