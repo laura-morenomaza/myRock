@@ -4,11 +4,9 @@
 
 - [Project members](#project-members)
 - [Project topic](#project-topic)
-- [Repository structure](#repository-structure)
 - [Entities and attributes](#entities-and-attributes)
 - [Actors and permissions](#actors-and-permissions)
 - [NON-CRUD functions](#non-crud-functions)
-- [Run the database](#run-the-database)
 
 ## Project members
 
