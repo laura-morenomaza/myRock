@@ -3,7 +3,6 @@ import data from "../../data/frontend.json";
 
 const equipment = data.Equipment;
 
-// Retrouve la salle associée à l'équipement grâce à area_id.
 function areaName(areaId) {
   const area = data.ClimbingArea.find((area) => area.area_id === areaId);
   return area ? area.area_name : "Unknown area";
