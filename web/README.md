@@ -1,19 +1,16 @@
-# webapp_clientside
+# myRock frontend
 
-## Project setup
-```
-npm install
-```
+Vue 3 project using Vue CLI and Vue Router.
 
-### Compiles and hot-reloads for development
-```
+## Run
+
+```sh
+npm ci
 npm run serve
 ```
 
-### Compiles and minifies for production
-```
+## Build
+
+```sh
 npm run build
 ```
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).

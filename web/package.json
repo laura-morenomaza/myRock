@@ -1,13 +1,18 @@
 {
   "name": "myrock-frontend",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
+    "generate:data": "node scripts/generate-frontend-data.cjs",
+    "preserve": "npm run generate:data",
     "serve": "vue-cli-service serve",
+    "dev": "npm run serve",
+    "prebuild": "npm run generate:data",
     "build": "vue-cli-service build"
   },
   "dependencies": {
-    "vue": "^3.2.13"
+    "vue": "^3.5.0",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@vue/cli-service": "~5.0.0"

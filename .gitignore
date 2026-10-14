@@ -156,5 +156,8 @@ Thumbs.db
 .mylogin.cnf
 .mysql_history
 
-# Local frontend prototype
-/web-test/
+# Local reports, diagrams, logo exports and working documents
+/useful/
+
+/web/node_modules/
+/web/dist/

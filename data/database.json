@@ -6,7 +6,9 @@
       "area_type": "indoor",
       "address": "35 Rue des Grands Champs",
       "city": "Paris",
-      "country": "France"
+      "country": "France",
+      "latitude": 48.851,
+      "longitude": 2.401
     },
     {
       "area_id": 2,
@@ -14,7 +16,9 @@
       "area_type": "indoor",
       "address": "Thalkirchner Str. 207",
       "city": "Munich",
-      "country": "Germany"
+      "country": "Germany",
+      "latitude": 48.102,
+      "longitude": 11.544
     },
     {
       "area_id": 3,
@@ -22,7 +26,9 @@
       "area_type": "indoor",
       "address": "Green Lanes, Stoke Newington",
       "city": "London",
-      "country": "United Kingdom"
+      "country": "United Kingdom",
+      "latitude": 51.571,
+      "longitude": -0.086
     },
     {
       "area_id": 4,
@@ -30,7 +36,9 @@
       "area_type": "indoor",
       "address": "Carrer del Marroc 206",
       "city": "Barcelona",
-      "country": "Spain"
+      "country": "Spain",
+      "latitude": 41.409,
+      "longitude": 2.209
     },
     {
       "area_id": 5,
@@ -38,7 +46,9 @@
       "area_type": "indoor",
       "address": "Via Caproni Maini 26",
       "city": "Arco",
-      "country": "Italy"
+      "country": "Italy",
+      "latitude": 45.917,
+      "longitude": 10.886
     },
     {
       "area_id": 6,
@@ -46,7 +56,9 @@
       "area_type": "indoor",
       "address": "Erzherzog-Karl-Strasse 108",
       "city": "Vienna",
-      "country": "Austria"
+      "country": "Austria",
+      "latitude": 48.24,
+      "longitude": 16.481
     },
     {
       "area_id": 7,
@@ -54,7 +66,9 @@
       "area_type": "outdoor",
       "address": "Fontainebleau Forest",
       "city": "Fontainebleau",
-      "country": "France"
+      "country": "France",
+      "latitude": 48.4047,
+      "longitude": 2.7016
     },
     {
       "area_id": 8,
@@ -62,7 +76,9 @@
       "area_type": "outdoor",
       "address": "Calanques National Park",
       "city": "Marseille",
-      "country": "France"
+      "country": "France",
+      "latitude": 43.215,
+      "longitude": 5.438
     },
     {
       "area_id": 9,
@@ -70,7 +86,9 @@
       "area_type": "outdoor",
       "address": "Gorges du Verdon",
       "city": "La Palud-sur-Verdon",
-      "country": "France"
+      "country": "France",
+      "latitude": 43.779,
+      "longitude": 6.397
     },
     {
       "area_id": 10,
@@ -78,7 +96,9 @@
       "area_type": "outdoor",
       "address": "Montagne de Ceuse",
       "city": "Sigoyer",
-      "country": "France"
+      "country": "France",
+      "latitude": 44.49,
+      "longitude": 5.95
     }
   ],
   "User": [
@@ -86,7 +106,9 @@
       "user_id": 1,
       "first_name": "Adam",
       "last_name": "Ondra",
-      "email": "adam.ondra@brnoclimb.cz",
+      "email": "climber1@example.invalid",
+      "password_hash": null,
+      "user_role": "administrator",
       "climbing_level": "9c",
       "registration_date": "2023-01-10"
     },
@@ -94,7 +116,9 @@
       "user_id": 2,
       "first_name": "Janja",
       "last_name": "Garnbret",
-      "email": "janja.g@sloveniaclimb.si",
+      "email": "climber2@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "9a",
       "registration_date": "2023-01-15"
     },
@@ -102,7 +126,9 @@
       "user_id": 3,
       "first_name": "Stefano",
       "last_name": "Ghisolfi",
-      "email": "stefano.g@torinoclimb.it",
+      "email": "climber3@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "9b+",
       "registration_date": "2023-02-01"
     },
@@ -110,7 +136,9 @@
       "user_id": 4,
       "first_name": "Oriane",
       "last_name": "Bertone",
-      "email": "oriane.b@reunionbloc.fr",
+      "email": "climber4@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "8c",
       "registration_date": "2023-02-14"
     },
@@ -118,7 +146,9 @@
       "user_id": 5,
       "first_name": "Jakob",
       "last_name": "Schubert",
-      "email": "jakob.s@innsbruckclimb.at",
+      "email": "climber5@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "9c",
       "registration_date": "2023-01-20"
     },
@@ -126,7 +156,9 @@
       "user_id": 6,
       "first_name": "Laura",
       "last_name": "Rogora",
-      "email": "laura.rogora@romaclimb.it",
+      "email": "climber6@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "9a",
       "registration_date": "2023-03-05"
     },
@@ -134,7 +166,9 @@
       "user_id": 7,
       "first_name": "Shauna",
       "last_name": "Coxsey",
-      "email": "shauna.c@sheffieldcrag.co.uk",
+      "email": "climber7@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "8b+",
       "registration_date": "2023-03-20"
     },
@@ -142,7 +176,9 @@
       "user_id": 8,
       "first_name": "Alexander",
       "last_name": "Megos",
-      "email": "alex.megos@frankenjura.de",
+      "email": "climber8@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "9b+",
       "registration_date": "2023-01-25"
     },
@@ -150,7 +186,9 @@
       "user_id": 9,
       "first_name": "Matteo",
       "last_name": "Gamba",
-      "email": "matteo.g@routesmith.it",
+      "email": "climber9@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "7c",
       "registration_date": "2023-04-10"
     },
@@ -158,7 +196,9 @@
       "user_id": 10,
       "first_name": "Camille",
       "last_name": "Lemoine",
-      "email": "camille.l@grimpeuse.fr",
+      "email": "climber10@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "6c+",
       "registration_date": "2023-04-22"
     },
@@ -166,7 +206,9 @@
       "user_id": 11,
       "first_name": "Lukas",
       "last_name": "Gruber",
-      "email": "lukas.g@alpinesend.at",
+      "email": "climber11@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "5b",
       "registration_date": "2023-05-15"
     },
@@ -174,7 +216,9 @@
       "user_id": 12,
       "first_name": "Emma",
       "last_name": "Johansson",
-      "email": "emma.j@nordicboulder.se",
+      "email": "climber12@example.invalid",
+      "password_hash": null,
+      "user_role": "climber",
       "climbing_level": "4+",
       "registration_date": "2023-06-01"
     }
@@ -500,7 +544,7 @@
       "equipment_size": "one_size",
       "equipment_availability": true,
       "equipment_condition": "new",
-      "area_id": 7
+      "area_id": 1
     },
     {
       "equipment_id": 8,
@@ -510,7 +554,7 @@
       "equipment_size": "EU 42",
       "equipment_availability": false,
       "equipment_condition": "good",
-      "area_id": 8
+      "area_id": 2
     },
     {
       "equipment_id": 9,
@@ -520,7 +564,7 @@
       "equipment_size": "L",
       "equipment_availability": true,
       "equipment_condition": "good",
-      "area_id": 9
+      "area_id": 3
     },
     {
       "equipment_id": 10,
@@ -530,8 +574,7 @@
       "equipment_size": "L",
       "equipment_availability": false,
       "equipment_condition": "needs_maintenance",
-      "area_id": 10
+      "area_id": 4
     }
   ]
 }
-
