@@ -1,4 +1,5 @@
 <script setup>
+/* The path is calculated relative to the folder containing the file where you are writing the import. */
 import data from "../../../data/frontend.json";
 
 const equipment = data.Equipment;

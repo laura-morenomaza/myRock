@@ -1,5 +1,6 @@
 <script setup>
 import { useRouter } from "vue-router";
+/* The path is calculated relative to the folder containing the file where you are writing the import. */
 import logo from "./assets/images/myrock-logo.svg";
 
 const router = useRouter();
