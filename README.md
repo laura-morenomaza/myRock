@@ -24,17 +24,6 @@
 
 The project focuses on five entities: `User`, `ClimbingArea`, `Route`, `ClimbingAttempt` and `Equipment`. Each entity has exactly five non-key fields, excluding primary and foreign keys.
 
-## Repository structure
-
-- [data/diagrams.pdf](data/diagrams.pdf): both diagrams in one PDF.
-- [data/1_creation.sql](data/1_creation.sql): DROP and CREATE statements.
-- [data/2_constraints.sql](data/2_constraints.sql): keys, automatic IDs and basic validation.
-- [data/3_insertion.sql](data/3_insertion.sql): sample records.
-- [data/4_queries.sql](data/4_queries.sql): active routes, attempt history, available-route counts and equipment inventory.
-- [data/database.json](data/database.json): the same sample records in JSON.
-- `.gitignore`: excluded local files.
-- `LICENSE`: MIT license.
-
 ## Entities and attributes
 
 | Entity | Primary key | Foreign keys | Five non-key fields |
