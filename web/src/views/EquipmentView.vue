@@ -1,5 +1,5 @@
 <script setup>
-import data from "../../data/frontend.json";
+import data from "../../../data/frontend.json";
 
 const equipment = data.Equipment;
 
@@ -44,3 +44,4 @@ function areaName(areaId) {
     </div>
   </main>
 </template>
+

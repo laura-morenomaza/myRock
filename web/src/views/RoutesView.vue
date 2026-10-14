@@ -34,7 +34,7 @@
 </template>
 
 <script>
-import database from '../../../data/database.json'
+import database from '../../../data/frontend.json'
 
 export default {
   name: 'RoutesListView',

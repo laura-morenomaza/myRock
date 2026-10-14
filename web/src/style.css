@@ -41,7 +41,7 @@ main {
   min-width: 0;
 }
 
-/* Navigation : quatre boutons modifient la variable page. */
+/* Navigation entre les pages avec Vue Router. */
 header {
   display: flex;
   align-items: center;
@@ -67,12 +67,12 @@ nav {
   display: flex;
   gap: 16px;
 }
-nav button {
+nav a {
   padding: 12px 4px;
   border-bottom: 3px solid transparent;
   font-size: 14px;
 }
-nav button.active {
+nav a.active {
   border-color: #f45625;
 }
 
@@ -137,3 +137,7 @@ footer {
     font-size: 28px;
   }
 }
+
+nav a { color: inherit; text-decoration: none; }
+nav a:focus-visible { outline: 3px solid #f45625; outline-offset: 3px; }
+

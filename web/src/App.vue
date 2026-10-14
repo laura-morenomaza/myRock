@@ -1,41 +1,27 @@
+<script setup>
+import { useRouter } from "vue-router";
+import logo from "./assets/images/myrock-logo.svg";
+
+// App gère seulement la navigation et la structure commune.
+const router = useRouter();
+</script>
+
 <template>
-  <header>
-    <h2>myRock</h2>
-    <nav>
-      <router-link to="/">Accueil</router-link>
-      <router-link to="/routes/list/all">Liste des voies</router-link>
-    </nav>
-  </header>
+  <div class="website">
+    <header>
+      <button class="logo" aria-label="myRock home" @click="router.push('/')">
+        <img :src="logo" alt="myRock" />
+      </button>
+      <nav aria-label="Main navigation">
+        <RouterLink to="/" active-class="active">Home</RouterLink>
+        <RouterLink to="/climbing-areas" active-class="active">Climbing Areas</RouterLink>
+        <RouterLink to="/routes/list/all" active-class="active">Routes</RouterLink>
+        <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
+      </nav>
+    </header>
 
-  <router-view />
+    <RouterView @browse-areas="router.push('/climbing-areas')" />
+
+    <footer>myRock · Laura Moreno Maza · Taha Ezzahraoui · Mathis Poggi</footer>
+  </div>
 </template>
-
-<style>
-body {
-  margin: 0;
-  background-color: #f5f5f5;
-  color: #333;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-header {
-  padding: 16px 24px;
-  background-color: #fff;
-  border-bottom: 1px solid #ddd;
-}
-
-header h2 {
-  margin: 0 0 12px;
-  color: #d65a25;
-}
-
-nav a {
-  margin-right: 20px;
-  color: #333;
-  text-decoration: none;
-}
-
-nav a:hover {
-  text-decoration: underline;
-}
-</style>

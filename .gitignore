@@ -157,7 +157,7 @@ Thumbs.db
 .mysql_history
 
 # Local reports, diagrams, logo exports and working documents
-.useful/
+/useful/
 
-.web/node_modules
-.web/dist
+/web/node_modules/
+/web/dist/
