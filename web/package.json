@@ -1,13 +1,14 @@
 {
   "name": "myrock-frontend",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
+    "dev": "npm run serve",
     "build": "vue-cli-service build"
   },
   "dependencies": {
-    "vue": "^3.2.13"
+    "vue": "^3.5.0"
   },
   "devDependencies": {
     "@vue/cli-service": "~5.0.0"
