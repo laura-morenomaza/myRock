@@ -1,6 +1,6 @@
 <script setup>
 /* The path is calculated relative to the folder containing the file where you are writing the import. */
-import data from "../../../data/frontend.json";
+import data from "../../../data/database.json";
 
 const areas = data.ClimbingArea;
 </script>

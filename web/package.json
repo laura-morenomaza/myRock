@@ -3,11 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "generate:data": "node scripts/generate-frontend-data.cjs",
-    "preserve": "npm run generate:data",
     "serve": "vue-cli-service serve",
     "dev": "npm run serve",
-    "prebuild": "npm run generate:data",
     "build": "vue-cli-service build"
   },
   "dependencies": {
