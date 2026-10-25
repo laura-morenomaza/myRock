@@ -5,3 +5,4 @@ import router from './router/index.js'
 createApp(App).use(router).mount('#app')
 
 import './style.css'
+import './styles/routes.css'

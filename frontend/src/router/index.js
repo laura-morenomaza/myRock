@@ -3,6 +3,7 @@ import HomeView from '../views/HomeView.vue'
 import ClimbingAreasView from '../views/ClimbingAreasView.vue'
 import EquipmentView from '../views/EquipmentView.vue'
 import RoutesView from '../views/RoutesView.vue'
+import RouteRecordView from '../views/RouteRecordView.vue'
 
 export default createRouter({
   history: createWebHistory(process.env.BASE_URL),
@@ -11,6 +12,9 @@ export default createRouter({
     { path: '/climbing-areas', component: ClimbingAreasView },
     { path: '/equipment', component: EquipmentView },
     { path: '/routes', redirect: '/routes/list/all' },
-    { path: '/routes/list/all', component: RoutesView },
+    { path: '/routes/list/all', name: 'routes-list', component: RoutesView },
+    { path: '/routes/new', name: 'route-new', component: RouteRecordView },
+    { path: '/routes/:id/edit', name: 'route-edit', component: RouteRecordView },
+    { path: '/routes/:id', name: 'route-show', component: RouteRecordView },
   ],
 })
