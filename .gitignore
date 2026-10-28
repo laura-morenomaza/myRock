@@ -158,3 +158,6 @@ Thumbs.db
 
 # Local reports, diagrams, logo exports and working documents
 /useful/
+
+/web/node_modules/
+/web/dist/
