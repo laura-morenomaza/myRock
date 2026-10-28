@@ -16,6 +16,16 @@ export default createRouter({
       component: ClimbingAreasView,
     },
     {
+      path: "/climbing-areas/new",
+      name: "area-new",
+      component: ClimbingAreaRecordView,
+    },
+    {
+      path: "/climbing-areas/:id/edit",
+      name: "area-edit",
+      component: ClimbingAreaRecordView,
+    },
+    {
       path: "/climbing-areas/:id",
       name: "area-show",
       component: ClimbingAreaRecordView,

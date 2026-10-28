@@ -43,7 +43,12 @@ function resetFilters() {
   <main class="catalogue">
     <h1>Climbing Areas</h1>
     
-    <button type="button" class="action-button action-button-outline">+ Add climbing area</button>
+    <RouterLink
+      class="action-button action-button-outline"
+      :to="{ name: 'area-new' }"
+    >
+      + Add climbing area
+    </RouterLink>
     
     <p class="subtitle">
       Discover indoor gyms and outdoor climbing areas around the world.
@@ -95,8 +100,17 @@ function resetFilters() {
         <p>{{ area.city }}, {{ area.country }}</p>
         
         <div class="row-actions">
-          <button type="button">Show</button>
-          <button type="button">Edit</button>
+          <RouterLink
+            :to="{ name: 'area-show', params: { id: area.area_id } }"
+          >
+            Show
+          </RouterLink>
+
+          <RouterLink
+            :to="{ name: 'area-edit', params: { id: area.area_id } }"
+          >
+            Edit
+          </RouterLink>
           <button type="button">Delete</button>
         </div>
 
