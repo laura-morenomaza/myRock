@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import ClimbingAreasView from '../views/ClimbingAreasView.vue'
+import ClimbingAreaRecordView from "../views/ClimbingAreaRecordView.vue";
 import EquipmentView from '../views/EquipmentView.vue'
 import RoutesView from '../views/RoutesView.vue'
 import RouteRecordView from '../views/RouteRecordView.vue'
@@ -17,7 +18,7 @@ export default createRouter({
     {
       path: "/climbing-areas/:id",
       name: "area-show",
-      component: ClimbingAreasView,
+      component: ClimbingAreaRecordView,
     },
     { path: '/equipment', component: EquipmentView },
     { path: '/routes', redirect: '/routes/list/all' },
