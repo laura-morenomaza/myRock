@@ -12,6 +12,73 @@ button {
   font: inherit;
   cursor: pointer;
 }
+
+/* Shared action styles used by routes, climbing areas and the logbook. */
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 26px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font-size: 18px;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.action-button-primary {
+  min-width: 220px;
+  color: white;
+  background: #fa5424;
+}
+.action-button-primary:hover {
+  background: #d93e12;
+}
+.action-button-outline {
+  color: #161916;
+  background: white;
+  border-color: #d6ded6;
+}
+.action-button-outline:hover {
+  border-color: #f45625;
+  background: #fff0e7;
+}
+.button-group,
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.reset-button {
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  color: #6a726a;
+  background: transparent;
+  font-size: 16px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row-actions {
+  white-space: nowrap;
+}
+.row-actions a,
+.row-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #161916;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.row-actions button:last-child {
+  color: #9b3925;
+}
 button:focus-visible,
 .table-container:focus-visible {
   outline: 3px solid #f45625;
@@ -128,7 +195,7 @@ footer a:focus-visible {
   outline-offset: 3px;
 }
 
-/* Adaptation aux petits écrans. */
+/* Small screen adaption */
 @media (max-width: 700px) {
   header {
     flex-direction: column;

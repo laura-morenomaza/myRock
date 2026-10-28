@@ -9,7 +9,16 @@ export default createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes: [
     { path: '/', component: HomeView },
-    { path: '/climbing-areas', component: ClimbingAreasView },
+    {
+      path: "/climbing-areas",
+      name: "areas-list",
+      component: ClimbingAreasView,
+    },
+    {
+      path: "/climbing-areas/:id",
+      name: "area-show",
+      component: ClimbingAreasView,
+    },
     { path: '/equipment', component: EquipmentView },
     { path: '/routes', redirect: '/routes/list/all' },
     { path: '/routes/list/all', name: 'routes-list', component: RoutesView },

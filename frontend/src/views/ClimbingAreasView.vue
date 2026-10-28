@@ -1,30 +1,105 @@
 <script setup>
+import { computed, reactive } from "vue";
 /* The path is calculated relative to the folder containing the file where you are writing the import. */
 import data from "../../../data/database.json";
 
 const areas = data.ClimbingArea;
+
+const countries = [
+  "Austria",
+  "France",
+  "Germany",
+  "Italy",
+  "Spain",
+  "United Kingdom",
+];
+
+const filters = reactive({
+  name: "",
+  type: "",
+  country: "",
+});
+
+const visibleAreas = computed(() => {
+  const searchedName = filters.name.trim().toLocaleLowerCase();
+
+  return areas.filter((area) => {
+    return (
+      area.area_name.toLocaleLowerCase().includes(searchedName) &&
+      (!filters.type || area.area_type === filters.type) &&
+      (!filters.country || area.country === filters.country)
+    );
+  });
+});
+
+function resetFilters() {
+  filters.name = "";
+  filters.type = "";
+  filters.country = "";
+}
 </script>
 
 <template>
   <main class="catalogue">
     <h1>Climbing Areas</h1>
+    
+    <button type="button" class="action-button action-button-outline">+ Add climbing area</button>
+    
     <p class="subtitle">
       Discover indoor gyms and outdoor climbing areas around the world.
     </p>
+    
+    <input
+      v-model="filters.name"
+      type="search"
+      placeholder="Search by name"
+    />
+    
+    <select v-model="filters.type">
+      <option value="">All types</option>
+      <option value="indoor">Indoor gym</option>
+      <option value="outdoor">Outdoor area</option>
+    </select>
+
+    <select v-model="filters.country">
+      <option value="">All countries</option>
+
+      <option
+        v-for="country in countries"
+        :key="country"
+        :value="country"
+      >
+        {{ country }}
+      </option>
+    </select>
+
+    <button
+    type="button"
+    class="reset-button"
+    @click="resetFilters"
+    >
+      Reset
+    </button>
+    
     <p class="count">{{ areas.length }} climbing areas</p>
 
     <div class="cards">
-      <article v-for="area in areas" :key="area.area_id" class="card">
+      <article v-for="area in visibleAreas" :key="area.area_id" class="card">
+        
         <p class="type">
           {{ area.area_type === "indoor" ? "INDOOR GYM" : "OUTDOOR AREA" }}
+        
         </p>
         <h2>{{ area.area_name }}</h2>
         <p>{{ area.address }}</p>
         <p>{{ area.city }}, {{ area.country }}</p>
-        <p class="details">ID: {{ area.area_id }}</p>
-        <p class="details">
-          Coordinates: {{ area.latitude ?? "—" }}, {{ area.longitude ?? "—" }}
-        </p>
+        
+        <div class="row-actions">
+          <button type="button">Show</button>
+          <button type="button">Edit</button>
+          <button type="button">Delete</button>
+        </div>
+
       </article>
     </div>
   </main>

@@ -22,36 +22,6 @@
   font-size: 20px;
   line-height: 1.5;
 }
-.route-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 12px 26px;
-  border: 1px solid transparent;
-  border-radius: 30px;
-  font-size: 18px;
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.route-button-primary {
-  min-width: 220px;
-  color: white;
-  background: #fa5424;
-}
-.route-button-primary:hover {
-  background: #d93e12;
-}
-.route-button-outline {
-  color: #161916;
-  background: white;
-  border-color: #d6ded6;
-}
-.route-button-outline:hover {
-  border-color: #f45625;
-  background: #fff0e7;
-}
 .route-filter-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -99,8 +69,7 @@
   transform: rotate(45deg);
   pointer-events: none;
 }
-.route-list-toolbar,
-.route-buttons {
+.route-list-toolbar {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -111,16 +80,6 @@
 }
 .route-list-toolbar p {
   font-size: 16px;
-}
-.route-reset {
-  min-height: 44px;
-  padding: 8px;
-  border: 0;
-  color: #6a726a;
-  background: transparent;
-  font-size: 16px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 .route-table-container {
   overflow-x: auto;
@@ -167,28 +126,6 @@
 }
 .route-status-closed {
   color: #925b16;
-}
-.route-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  white-space: nowrap;
-}
-.route-row-actions a,
-.route-row-actions button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #161916;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.route-row-actions button {
-  color: #9b3925;
 }
 .route-back {
   display: inline-block;
@@ -292,15 +229,15 @@
     align-items: flex-start;
     flex-direction: column;
   }
-  .route-list-toolbar .route-buttons {
+  .route-list-toolbar .button-group {
     width: 100%;
     justify-content: space-between;
   }
-  .route-button {
+  .action-button {
     padding: 12px 22px;
     font-size: 16px;
   }
-  .route-button-primary {
+  .action-button-primary {
     min-width: 0;
   }
   .route-record {

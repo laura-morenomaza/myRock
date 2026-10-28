@@ -37,7 +37,7 @@ function resetFilters() {
         <h1>Routes</h1>
         <p class="route-subtitle">Find your next climb by name, area, type, difficulty, profile or status.</p>
       </div>
-      <RouterLink class="route-button route-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
+      <RouterLink class="action-button action-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
     </div>
 
     <form class="route-filters" aria-label="Filter routes" @submit.prevent="applyFilters">
@@ -84,9 +84,9 @@ function resetFilters() {
       </div>
       <div class="route-list-toolbar">
         <p role="status" aria-live="polite">{{ routes.length }} routes &middot; showing {{ visibleRoutes.length }}</p>
-        <div class="route-buttons">
-          <button type="button" class="route-reset" @click="resetFilters">Reset</button>
-          <button type="submit" class="route-button route-button-primary">Apply filters</button>
+        <div class="button-group">
+          <button type="button" class="reset-button" @click="resetFilters">Reset</button>
+          <button type="submit" class="action-button action-button-primary">Apply filters</button>
         </div>
       </div>
     </form>
@@ -114,7 +114,7 @@ function resetFilters() {
             <td>{{ optionLabel(wallProfiles, route.wall_profile) }}</td>
             <td :class="['route-status', `route-status-${route.route_status}`]">{{ optionLabel(routeStatuses, route.route_status) }}</td>
             <td>
-              <div class="route-row-actions">
+              <div class="row-actions">
                 <RouterLink :to="{ name: 'route-show', params: { id: route.route_id } }" :aria-label="`Show ${route.route_name}`">Show</RouterLink>
                 <RouterLink :to="{ name: 'route-edit', params: { id: route.route_id } }" :aria-label="`Edit ${route.route_name}`">Edit</RouterLink>
                 <button type="button" :aria-label="`Delete ${route.route_name}`">Delete</button>
@@ -125,7 +125,7 @@ function resetFilters() {
             <td colspan="7" class="route-empty">
               <strong>No routes found</strong>
               <p>Try another name or reset the filters to see all routes.</p>
-              <button type="button" class="route-reset" @click="resetFilters">Reset filters</button>
+              <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
             </td>
           </tr>
         </tbody>
