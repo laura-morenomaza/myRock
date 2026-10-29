@@ -3,9 +3,9 @@ import databaseData from "../../../data/database.json";
 
 const STORAGE_KEY = "myrock_equipment_inventory";
 
-const rawAreas = databaseData.ClimbingArea || databaseData.ClimbingArea || [];
+const rawAreas = databaseData.ClimbingArea || [];
 const rawUsers = databaseData.User || [];
-const rawEquipment = databaseData.Equipment || databaseData.Equipment || [];
+const rawEquipment = databaseData.Equipment || [];
 
 export const equipmentStore = {
   getAreas() {
