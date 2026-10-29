@@ -11,11 +11,9 @@
 
   const isForm = computed(() => isNew.value || isEditing.value);
 
-  const area = computed(() => {
-    return data.ClimbingArea.find(
-      (item) => String(item.area_id) === page.params.id
-    );
-  });
+  const area = computed(() => isNew.value ? null : data.ClimbingArea.find(
+    (item) => String(item.area_id) === page.params.id
+  ));
 
   const emptyArea = () => ({
     area_name: "",
@@ -29,76 +27,70 @@
 
   const form = reactive(emptyArea());
 
-  watch(
-  area,
+  watch(() => [page.name, page.params.id], () => {
+    Object.assign(form, emptyArea(), area.value ?? {});
+  }, { immediate: true });
 
-  function (selectedArea) {
-    if (selectedArea) {
-      form.area_name = selectedArea.area_name;
-      form.area_type = selectedArea.area_type;
-      form.address = selectedArea.address;
-      form.city = selectedArea.city;
-      form.country = selectedArea.country;
-      form.latitude = selectedArea.latitude;
-      form.longitude = selectedArea.longitude;
-    }
-  },
-
-  { immediate: true }
-);
 </script>
 
 <template>
-  <main class="catalogue">
-    <RouterLink :to="{ name: 'areas-list' }">
+  <main class="route-page">
+    <RouterLink class="route-back" :to="{ name: 'areas-list' }">
       ← Back to climbing areas
     </RouterLink>
 
-    <form v-if="isForm" @submit.prevent>
-      <h1>
-        {{ isNew ? "Add climbing area" : "Edit climbing area" }}
-      </h1>
+    <template v-if="isNew || area">
+    <div class="route-heading">
+      <div>
+        <h1>{{ isNew ? "Add climbing area" : isEditing ? "Edit climbing area" : area.area_name }}</h1>
+        <p class="route-subtitle">{{ isForm ? "Enter the climbing area details below." : "Climbing area datasheet" }}</p>
+      </div>
+      <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
+    </div>
 
+    <form v-if="isForm" class="route-record" @submit.prevent>
+      <div class="route-form-grid">
       <label>
-        Name
-        <input v-model="form.area_name" type="text" />
+        <span>Name</span>
+        <input v-model="form.area_name" type="text" required />
       </label>
 
       <label>
-        Type
-        <select v-model="form.area_type">
-          <option value="">Select a type</option>
+        <span>Type</span>
+        <select v-model="form.area_type" required>
+          <option disabled value="">Select a type</option>
           <option value="indoor">Indoor gym</option>
           <option value="outdoor">Outdoor area</option>
         </select>
       </label>
 
       <label>
-        Address
-        <input v-model="form.address" type="text" />
+        <span>Address</span>
+        <input v-model="form.address" type="text" required />
       </label>
 
       <label>
-        City
-        <input v-model="form.city" type="text" />
+        <span>City</span>
+        <input v-model="form.city" type="text" required />
       </label>
 
       <label>
-        Country
-        <input v-model="form.country" type="text" />
+        <span>Country</span>
+        <input v-model="form.country" type="text" required />
       </label>
 
       <label>
-        Latitude
+        <span>Latitude</span>
         <input v-model="form.latitude" type="number" step="any" />
       </label>
 
       <label>
-        Longitude
+        <span>Longitude</span>
         <input v-model="form.longitude" type="number" step="any" />
       </label>
 
-      <div class="button-group">
+      </div>
+      <div class="route-form-actions button-group">
         <RouterLink
           class="action-button action-button-outline"
           :to="{ name: 'areas-list' }"
@@ -115,16 +107,17 @@
       </div>
     </form>
 
-    <div v-else-if="area">
-      <h1>{{ area.area_name }}</h1>
-      <p>{{ area.address }}</p>
-      <p>{{ area.city }}, {{ area.country }}</p>
-      <p>
-        {{ area.area_type === "indoor" ? "Indoor gym" : "Outdoor area" }}
-      </p>
-    </div>
+    <dl v-else class="route-record route-datasheet">
+      <div><dt>Name</dt><dd>{{ area.area_name }}</dd></div>
+      <div><dt>Type</dt><dd>{{ area.area_type === "indoor" ? "Indoor gym" : "Outdoor area" }}</dd></div>
+      <div><dt>Address</dt><dd>{{ area.address }}</dd></div>
+      <div><dt>City</dt><dd>{{ area.city }}</dd></div>
+      <div><dt>Country</dt><dd>{{ area.country }}</dd></div>
+      <div><dt>Coordinates</dt><dd>{{ area.latitude ?? "—" }}, {{ area.longitude ?? "—" }}</dd></div>
+    </dl>
+    </template>
 
-    <div v-else>
+    <div v-else class="route-empty">
       <h1>Climbing area not found</h1>
     </div>
   </main>

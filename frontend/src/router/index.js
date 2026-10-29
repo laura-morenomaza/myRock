@@ -5,6 +5,8 @@ import ClimbingAreaRecordView from "../views/ClimbingAreaRecordView.vue";
 import EquipmentView from '../views/EquipmentView.vue'
 import RoutesView from '../views/RoutesView.vue'
 import RouteRecordView from '../views/RouteRecordView.vue'
+import LogbookView from '../views/LogbookView.vue'
+import LogbookRecordView from '../views/LogbookRecordView.vue'
 
 export default createRouter({
   history: createWebHistory(process.env.BASE_URL),
@@ -36,5 +38,9 @@ export default createRouter({
     { path: '/routes/new', name: 'route-new', component: RouteRecordView },
     { path: '/routes/:id/edit', name: 'route-edit', component: RouteRecordView },
     { path: '/routes/:id', name: 'route-show', component: RouteRecordView },
+    { path: '/my-logbook', name: 'logbook-list', component: LogbookView },
+    { path: '/my-logbook/new', name: 'attempt-new', component: LogbookRecordView },
+    { path: '/my-logbook/:id/edit', name: 'attempt-edit', component: LogbookRecordView },
+    { path: '/my-logbook/:id', name: 'attempt-show', component: LogbookRecordView },
   ],
 })

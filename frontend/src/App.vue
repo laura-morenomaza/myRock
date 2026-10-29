@@ -17,6 +17,7 @@ const page = useRoute();
         <RouterLink to="/" active-class="active">Explore</RouterLink>
         <RouterLink to="/climbing-areas" active-class="active">Climbing Areas</RouterLink>
         <RouterLink to="/routes/list/all" active-class="active" :class="{ active: page.path.startsWith('/routes') }" :aria-current="page.path.startsWith('/routes') ? 'page' : undefined">Routes</RouterLink>
+        <RouterLink to="/my-logbook" active-class="active" :class="{ active: page.path.startsWith('/my-logbook') }">My Logbook</RouterLink>
         <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
       </nav>
     </header>
