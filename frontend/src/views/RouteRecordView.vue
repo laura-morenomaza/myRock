@@ -19,19 +19,19 @@ watch(() => [page.name, page.params.id], () => {
 </script>
 
 <template>
-  <main class="route-page">
-    <RouterLink class="route-back" :to="{ name: 'routes-list' }">&larr; Back to routes</RouterLink>
+  <main class="content-page">
+    <RouterLink class="back-link" :to="{ name: 'routes-list' }">&larr; Back to routes</RouterLink>
     <template v-if="isNew || route">
-      <div class="route-heading">
+      <div class="page-heading">
         <div>
           <h1>{{ isNew ? 'Add route' : isForm ? 'Edit route' : route.route_name }}</h1>
-          <p class="route-subtitle">{{ isForm ? 'Enter the route details below.' : 'Route datasheet' }}</p>
+          <p class="page-subtitle">{{ isForm ? 'Enter the route details below.' : 'Route datasheet' }}</p>
         </div>
         <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'route-edit', params: { id: route.route_id } }">Edit route</RouterLink>
       </div>
 
-      <form v-if="isForm" class="route-record" aria-label="Route details" novalidate @submit.prevent>
-        <div class="route-form-grid">
+      <form v-if="isForm" class="record-panel" aria-label="Route details" novalidate @submit.prevent>
+        <div class="form-grid">
           <label>
             <span>Name</span>
             <input v-model="form.route_name" type="text" maxlength="80" />
@@ -69,13 +69,13 @@ watch(() => [page.name, page.params.id], () => {
             </select>
           </label>
         </div>
-        <div class="route-form-actions button-group">
+        <div class="record-actions button-group">
           <RouterLink class="action-button action-button-outline" :to="{ name: 'routes-list' }">Cancel</RouterLink>
           <button type="submit" class="action-button action-button-primary">Submit</button>
         </div>
       </form>
 
-      <dl v-else class="route-record route-datasheet">
+      <dl v-else class="record-panel record-datasheet">
         <div><dt>Route ID</dt><dd>{{ route.route_id }}</dd></div>
         <div><dt>Name</dt><dd>{{ route.route_name }}</dd></div>
         <div><dt>Climbing area</dt><dd>{{ areaName(route.area_id) }}</dd></div>
@@ -85,7 +85,7 @@ watch(() => [page.name, page.params.id], () => {
         <div><dt>Status</dt><dd :class="['route-status', `route-status-${route.route_status}`]">{{ optionLabel(routeStatuses, route.route_status) }}</dd></div>
       </dl>
     </template>
-    <div v-else class="route-empty">
+    <div v-else class="content-empty">
       <h1>Route not found</h1>
       <p>This route is not in the catalogue. Return to the list to choose another climb.</p>
     </div>

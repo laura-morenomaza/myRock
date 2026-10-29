@@ -45,11 +45,11 @@
 </script>
 
 <template>
-  <main class="route-page logbook-page">
-    <div class="route-heading">
+  <main class="content-page logbook-page">
+    <div class="page-heading">
       <div>
         <h1>My Logbook</h1>
-        <p class="route-subtitle">Your climbing activity at a glance.</p>
+        <p class="page-subtitle">Your climbing activity at a glance.</p>
       </div>
       <RouterLink class="action-button action-button-primary record-attempt" :to="{ name: 'attempt-new' }">+ Record attempt</RouterLink>
     </div>
@@ -71,13 +71,13 @@
 
     <h2 id="recent-attempts-title">Recent Climbing Attempts</h2>
 
-    <div class="route-filter-grid logbook-filter-grid" aria-label="Filter logbook">
-      <label class="route-filter route-select"><span class="route-sr-only">Route</span><select v-model="filters.route"><option value="">All routes</option><option v-for="route in routes" :key="route.route_id" :value="String(route.route_id)">{{ route.route_name }}</option></select></label>
-      <label class="route-filter route-select"><span class="route-sr-only">Climbing area</span><select v-model="filters.area"><option value="">All climbing areas</option><option v-for="area in areas" :key="area.area_id" :value="String(area.area_id)">{{ area.area_name }}</option></select></label>
-      <label class="route-filter route-select"><span class="route-sr-only">Result</span><select v-model="filters.result"><option value="">All results</option><option value="completed">Completed</option><option value="failed">Failed</option></select></label>
+    <div class="filter-grid logbook-filter-grid" aria-label="Filter logbook">
+      <label class="filter-field select-field"><span class="sr-only">Route</span><select v-model="filters.route"><option value="">All routes</option><option v-for="route in routes" :key="route.route_id" :value="String(route.route_id)">{{ route.route_name }}</option></select></label>
+      <label class="filter-field select-field"><span class="sr-only">Climbing area</span><select v-model="filters.area"><option value="">All climbing areas</option><option v-for="area in areas" :key="area.area_id" :value="String(area.area_id)">{{ area.area_name }}</option></select></label>
+      <label class="filter-field select-field"><span class="sr-only">Result</span><select v-model="filters.result"><option value="">All results</option><option value="completed">Completed</option><option value="failed">Failed</option></select></label>
     </div>
 
-    <div class="route-list-toolbar">
+    <div class="list-toolbar">
       <p role="status">{{ attempts.length }} attempts &middot; showing {{ visibleAttempts.length }}</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
@@ -109,7 +109,7 @@
         </div>
       </li>
     </ul>
-    <div v-if="visibleAttempts.length === 0" class="route-empty">
+    <div v-if="visibleAttempts.length === 0" class="content-empty">
       <strong>No attempts found</strong>
       <p>Try different filters or record your next attempt.</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
@@ -119,9 +119,9 @@
 
 <style scoped>
 .logbook-page { padding-top: 24px; }
-.logbook-page .route-heading { margin-bottom: 16px; }
+.logbook-page .page-heading { margin-bottom: 16px; }
 .logbook-page h1 { font-size: 32px; font-weight: 800; line-height: 38px; letter-spacing: -0.32px; }
-.logbook-page .route-subtitle { margin-top: 2px; font-size: 15px; line-height: 22px; }
+.logbook-page .page-subtitle { margin-top: 2px; font-size: 15px; line-height: 22px; }
 .record-attempt { min-width: 166px; min-height: 44px; padding: 12px 24px; font-size: 14px; background: #f45625; }
 .record-attempt:hover { background: #d93e12; }
 .logbook-statistics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 14px; }
@@ -131,9 +131,9 @@
 .logbook-page h2 { margin-bottom: 12px; font-size: 22px; font-weight: 600; line-height: 28px; }
 .logbook-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .logbook-filter-grid select { height: 40px; padding-left: 14px; font-size: 14px; border-radius: 12px; }
-.logbook-filter-grid .route-select::after { top: 16px; }
-.logbook-page .route-list-toolbar { margin: 6px 0; }
-.logbook-page .route-list-toolbar p, .logbook-page .reset-button { font-size: 13px; }
+.logbook-filter-grid .select-field::after { top: 16px; }
+.logbook-page .list-toolbar { margin: 6px 0; }
+.logbook-page .list-toolbar p, .logbook-page .reset-button { font-size: 13px; }
 .attempt-list { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .attempt-card { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 4px 16px; border: 1px solid #d6ded6; border-radius: 12px; background: white; }
 .attempt-thumbnail { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }

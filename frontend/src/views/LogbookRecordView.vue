@@ -31,16 +31,16 @@ function formatDate(value) {
 </script>
 
 <template>
-  <main class="route-page">
-    <RouterLink class="route-back" :to="{ name: 'logbook-list' }">&larr; Back to my logbook</RouterLink>
+  <main class="content-page">
+    <RouterLink class="back-link" :to="{ name: 'logbook-list' }">&larr; Back to my logbook</RouterLink>
     <template v-if="isNew || attempt">
-      <div class="route-heading">
-        <div><h1>{{ isNew ? "Add attempt" : isEditing ? "Edit attempt" : findRoute(attempt.route_id)?.route_name }}</h1><p class="route-subtitle">{{ isForm ? "Enter your attempt details below." : "Attempt datasheet" }}</p></div>
+      <div class="page-heading">
+        <div><h1>{{ isNew ? "Add attempt" : isEditing ? "Edit attempt" : findRoute(attempt.route_id)?.route_name }}</h1><p class="page-subtitle">{{ isForm ? "Enter your attempt details below." : "Attempt datasheet" }}</p></div>
         <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'attempt-edit', params: { id: attempt.attempt_id } }">Edit attempt</RouterLink>
       </div>
 
-      <form v-if="isForm" class="route-record" @submit.prevent>
-        <div class="route-form-grid">
+      <form v-if="isForm" class="record-panel" @submit.prevent>
+        <div class="form-grid">
           <label><span>Route</span><select v-model="form.route_id" required><option disabled value="">Select a route</option><option v-for="route in routes" :key="route.route_id" :value="String(route.route_id)">{{ route.route_name }}</option></select></label>
           <label><span>Date and time</span><input v-model="form.attempt_datetime" type="datetime-local" required /></label>
           <label><span>Result</span><select v-model="form.result" required><option disabled value="">Select a result</option><option value="completed">Completed</option><option value="failed">Failed</option></select></label>
@@ -48,10 +48,10 @@ function formatDate(value) {
           <label><span>Perceived difficulty (1–5)</span><input v-model="form.perceived_difficulty" type="number" min="1" max="5" required /></label>
           <label><span>Notes</span><input v-model="form.notes" type="text" /></label>
         </div>
-        <div class="route-form-actions button-group"><RouterLink class="action-button action-button-outline" :to="{ name: 'logbook-list' }">Cancel</RouterLink><button class="action-button action-button-primary" type="submit">Submit</button></div>
+        <div class="record-actions button-group"><RouterLink class="action-button action-button-outline" :to="{ name: 'logbook-list' }">Cancel</RouterLink><button class="action-button action-button-primary" type="submit">Submit</button></div>
       </form>
 
-      <dl v-else class="route-record route-datasheet">
+      <dl v-else class="record-panel record-datasheet">
         <div><dt>Route</dt><dd>{{ findRoute(attempt.route_id)?.route_name }}</dd></div>
         <div><dt>Climbing area</dt><dd>{{ areaForRoute(attempt.route_id)?.area_name }}</dd></div>
         <div><dt>Date</dt><dd>{{ formatDate(attempt.attempt_datetime) }}</dd></div>
@@ -61,6 +61,6 @@ function formatDate(value) {
         <div><dt>Notes</dt><dd>{{ attempt.notes || "—" }}</dd></div>
       </dl>
     </template>
-    <div v-else class="route-empty"><h1>Attempt not found</h1><p>Return to your logbook to choose another attempt.</p></div>
+    <div v-else class="content-empty"><h1>Attempt not found</h1><p>Return to your logbook to choose another attempt.</p></div>
   </main>
 </template>
