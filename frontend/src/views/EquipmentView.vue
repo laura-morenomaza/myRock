@@ -8,9 +8,9 @@
           Inspect indoor-gym inventory, availability and equipment details.
         </p>
       </div>
-      <button class="btn-outline" @click="goToAddEquipment">
+      <router-link to="/equipment/new" class="btn-outline">
         + Add equipment
-      </button>
+      </router-link>
     </div>
 
     <!-- Filters Bar -->
@@ -37,7 +37,9 @@
         </select>
       </div>
 
-      <button class="btn-link" @click="resetFilters">Reset</button>
+      <button type="button" class="btn-link" @click="resetFilters">
+        Reset
+      </button>
     </div>
 
     <!-- Summary & Filter Actions Bar -->
@@ -47,14 +49,12 @@
         {{ borrowedCount }} borrowed · {{ maintenanceCount }} maintenance
       </div>
       <div class="summary-actions">
-        <button class="btn-primary" @click="applyFilters">Apply filters</button>
-        <button
-          class="btn-outline"
-          :class="{ 'btn-active-filter': onlyMyBorrowing }"
-          @click="toggleMyBorrowing"
-        >
-          {{ onlyMyBorrowing ? "All inventory" : "My borrowing" }}
+        <button type="button" class="btn-primary" @click="applyFilters">
+          Apply filters
         </button>
+        <router-link to="/equipment/borrowing" class="btn-outline">
+          My borrowing
+        </router-link>
       </div>
     </div>
 
@@ -144,50 +144,48 @@
           </div>
         </div>
 
-        <!-- Borrow / Return Call to Action -->
+        <!-- Borrow Call to Action -->
         <div class="borrow-section">
           <button
-            v-if="getStatus(selectedItem) === 'Available'"
+            type="button"
             class="btn-primary btn-borrow"
+            :disabled="getStatus(selectedItem) !== 'Available'"
             @click="borrowEquipment(selectedItem)"
           >
             Borrow equipment
           </button>
-          <button
-            v-else-if="getStatus(selectedItem) === 'Borrowed'"
-            class="btn-outline btn-borrow"
-            @click="returnEquipment(selectedItem)"
-          >
-            Return equipment
-          </button>
-          <button v-else class="btn-primary btn-borrow" disabled>
-            Borrow equipment
-          </button>
-
           <p class="auth-hint">
             <template v-if="getStatus(selectedItem) === 'Available'">
               Sign in to borrow this available item.
             </template>
             <template v-else-if="getStatus(selectedItem) === 'Borrowed'">
-              Currently borrowed by {{ getBorrowerName(selectedItem.user_id) }}.
+              Currently borrowed by
+              {{ getBorrowerName(selectedItem.user_id) }}.
             </template>
             <template v-else>
-              This item is currently under maintenance and cannot be borrowed.
+              This item is in maintenance and unavailable for borrowing.
             </template>
           </p>
         </div>
 
-        <!-- CRUD Links (Redirect to Pages) -->
+        <!-- CRUD Links -->
         <div class="crud-links">
-          <button class="crud-link" @click="goToShow(selectedItem.equipment_id)">
+          <router-link
+            :to="`/equipment/${selectedItem.equipment_id}`"
+            class="crud-link"
+          >
             Show
-          </button>
-          <button class="crud-link" @click="goToEdit(selectedItem.equipment_id)">
+          </router-link>
+          <router-link
+            :to="`/equipment/${selectedItem.equipment_id}/edit`"
+            class="crud-link"
+          >
             Edit
-          </button>
+          </router-link>
           <button
+            type="button"
             class="crud-link crud-delete"
-            @click="deleteItem(selectedItem)"
+            @click="deleteEquipment(selectedItem.equipment_id)"
           >
             Delete
           </button>
@@ -202,21 +200,23 @@
 </template>
 
 <script>
-import { equipmentStore } from "../store/equipmentStore";
+import databaseData from "../../../data/database.json";
 
 export default {
   name: "EquipmentView",
   data() {
+    const rawAreas = databaseData.ClimbingArea || [];
+    const rawUsers = databaseData.User || [];
+    const rawEquipment = databaseData.Equipment || [];
+
     return {
-      areas: [],
-      users: [],
-      equipmentList: [],
+      areas: JSON.parse(JSON.stringify(rawAreas)),
+      users: JSON.parse(JSON.stringify(rawUsers)),
+      equipmentList: JSON.parse(JSON.stringify(rawEquipment)),
       pendingGym: "all",
       pendingStatus: "all",
       appliedGym: "all",
       appliedStatus: "all",
-      onlyMyBorrowing: false,
-      currentUserId: 4, // Default active climber (e.g., Oriane Bertone, user_id 4)
       selectedItem: null,
     };
   },
@@ -232,9 +232,7 @@ export default {
         const status = this.getStatus(item);
         const matchesStatus =
           this.appliedStatus === "all" || status === this.appliedStatus;
-        const matchesBorrowing =
-          !this.onlyMyBorrowing || status === "Borrowed";
-        return matchesGym && matchesStatus && matchesBorrowing;
+        return matchesGym && matchesStatus;
       });
     },
     availableCount() {
@@ -254,42 +252,19 @@ export default {
     },
   },
   created() {
-    this.loadData();
+    const queryId = Number(this.$route.query.selected);
+    if (queryId) {
+      const found = this.equipmentList.find((i) => i.equipment_id === queryId);
+      if (found) {
+        this.selectedItem = found;
+        return;
+      }
+    }
+    if (this.equipmentList.length > 0) {
+      this.selectedItem = this.equipmentList[0];
+    }
   },
   methods: {
-    loadData() {
-      this.areas = equipmentStore.getAreas();
-      this.users = equipmentStore.getUsers();
-      this.equipmentList = equipmentStore.getEquipmentList();
-
-      const requestedId = Number(this.$route.query.selected);
-      if (requestedId) {
-        const found = this.equipmentList.find(
-          (i) => i.equipment_id === requestedId
-        );
-        if (found) {
-          this.selectedItem = found;
-          return;
-        }
-      }
-
-      if (this.equipmentList.length > 0) {
-        this.selectedItem = this.equipmentList[0];
-      }
-    },
-
-    // Navigation actions
-    goToAddEquipment() {
-      this.$router.push("/equipment/new");
-    },
-    goToShow(id) {
-      this.$router.push(`/equipment/${id}`);
-    },
-    goToEdit(id) {
-      this.$router.push(`/equipment/${id}/edit`);
-    },
-
-    // Formatting helpers
     formatNumber(num) {
       return String(num).padStart(2, "0");
     },
@@ -329,6 +304,11 @@ export default {
       }
       return "Available";
     },
+    getStatusBannerClass(status) {
+      if (status === "Available") return "banner-available";
+      if (status === "Borrowed") return "banner-borrowed";
+      return "banner-maintenance";
+    },
     getGymName(areaId) {
       const gym = this.areas.find((a) => a.area_id === areaId);
       return gym ? gym.area_name : `Gym #${areaId}`;
@@ -338,31 +318,9 @@ export default {
       const user = this.users.find((u) => u.user_id === userId);
       return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
     },
-    getStatusBannerClass(status) {
-      if (status === "Available") return "banner-available";
-      if (status === "Borrowed") return "banner-borrowed";
-      return "banner-maintenance";
-    },
-
-    // Filter & Borrow logic
     applyFilters() {
       this.appliedGym = this.pendingGym;
       this.appliedStatus = this.pendingStatus;
-      this.syncSelectedItem();
-    },
-    resetFilters() {
-      this.pendingGym = "all";
-      this.pendingStatus = "all";
-      this.appliedGym = "all";
-      this.appliedStatus = "all";
-      this.onlyMyBorrowing = false;
-      this.selectedItem = this.equipmentList[0] || null;
-    },
-    toggleMyBorrowing() {
-      this.onlyMyBorrowing = !this.onlyMyBorrowing;
-      this.syncSelectedItem();
-    },
-    syncSelectedItem() {
       if (
         this.filteredEquipment.length > 0 &&
         !this.filteredEquipment.some(
@@ -374,25 +332,22 @@ export default {
         this.selectedItem = null;
       }
     },
+    resetFilters() {
+      this.pendingGym = "all";
+      this.pendingStatus = "all";
+      this.appliedGym = "all";
+      this.appliedStatus = "all";
+      this.selectedItem = this.equipmentList[0] || null;
+    },
     borrowEquipment(item) {
-      const updated = equipmentStore.updateEquipment(item.equipment_id, {
-        user_id: this.currentUserId,
-        equipment_availability: false,
-      });
-      this.equipmentList = equipmentStore.getEquipmentList();
-      this.selectedItem = updated;
+      if (this.getStatus(item) !== "Available") return;
+      item.user_id = 4; // Oriane Bertone
+      item.equipment_availability = false;
     },
-    returnEquipment(item) {
-      const updated = equipmentStore.updateEquipment(item.equipment_id, {
-        user_id: null,
-        equipment_availability:
-          item.equipment_condition !== "needs_maintenance",
-      });
-      this.equipmentList = equipmentStore.getEquipmentList();
-      this.selectedItem = updated;
-    },
-    deleteItem(item) {
-      this.equipmentList = equipmentStore.deleteEquipment(item.equipment_id);
+    deleteEquipment(id) {
+      this.equipmentList = this.equipmentList.filter(
+        (item) => item.equipment_id !== id
+      );
       this.selectedItem = this.filteredEquipment[0] || null;
     },
   },
@@ -409,6 +364,7 @@ export default {
   color: #1f1f1f;
 }
 
+/* Header */
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -429,6 +385,7 @@ export default {
   color: #6b6b6b;
 }
 
+/* Filters Row */
 .filters-row {
   display: flex;
   align-items: center;
@@ -452,6 +409,7 @@ export default {
   appearance: none;
   cursor: pointer;
   outline: none;
+  transition: border-color 0.15s;
 }
 
 .filter-select:focus {
@@ -470,6 +428,7 @@ export default {
   margin-left: auto;
 }
 
+/* Summary & Actions Bar */
 .summary-bar {
   display: flex;
   justify-content: space-between;
@@ -487,7 +446,11 @@ export default {
   gap: 12px;
 }
 
+/* Buttons */
 .btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background-color: #ea521f;
   color: #ffffff;
   border: none;
@@ -495,6 +458,7 @@ export default {
   padding: 10px 28px;
   font-size: 14px;
   font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
   transition: background-color 0.15s, opacity 0.15s;
 }
@@ -509,6 +473,9 @@ export default {
 }
 
 .btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background-color: #ffffff;
   color: #2b2b2b;
   border: 1px solid #dcdcdc;
@@ -516,6 +483,7 @@ export default {
   padding: 10px 26px;
   font-size: 14px;
   font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 }
@@ -525,12 +493,7 @@ export default {
   background-color: #fafafa;
 }
 
-.btn-active-filter {
-  background-color: #fcece6;
-  border-color: #ea6b41;
-  color: #ea521f;
-}
-
+/* Main Grid Layout */
 .main-grid {
   display: grid;
   grid-template-columns: 380px 1fr;
@@ -545,6 +508,7 @@ export default {
   padding: 20px;
 }
 
+/* Left Card: Inventory List */
 .inventory-title {
   font-size: 14px;
   font-weight: 700;
@@ -598,6 +562,7 @@ export default {
   color: #777;
 }
 
+/* Right Card: Details Panel */
 .details-card {
   padding: 28px;
 }
@@ -631,6 +596,7 @@ export default {
   margin-bottom: 18px;
 }
 
+/* Status Banner */
 .status-banner {
   padding: 11px 16px;
   border-radius: 4px;
@@ -654,6 +620,7 @@ export default {
   color: #94621b;
 }
 
+/* Specs Grid */
 .specs-grid {
   display: grid;
   grid-template-columns: 190px 1fr;
@@ -671,6 +638,7 @@ export default {
   color: #1f1f1f;
 }
 
+/* Borrow Action & CRUD Links */
 .borrow-section {
   margin-bottom: 22px;
 }

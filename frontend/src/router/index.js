@@ -9,7 +9,6 @@ import LogbookView from '../views/LogbookView.vue'
 import LogbookRecordView from '../views/LogbookRecordView.vue'
 
 import EquipmentRecordView from "../views/EquipmentRecordView.vue";
-import EquipmentDetailView from "../views/EquipmentDetailView.vue";
 
 export default createRouter({
   history: createWebHistory(process.env.BASE_URL),
@@ -44,9 +43,30 @@ export default createRouter({
     { path: '/my-logbook/new', name: 'attempt-new', component: LogbookRecordView },
     { path: '/my-logbook/:id/edit', name: 'attempt-edit', component: LogbookRecordView },
     { path: '/my-logbook/:id', name: 'attempt-show', component: LogbookRecordView },
-    { path: "/equipment", name: "equipment", component: EquipmentView,},
-    { path: "/equipment/new", name: "equipment-new", component: EquipmentRecordView,},
-    { path: "/equipment/:id", name: "equipment-detail",component: EquipmentDetailView,},
-    { path: "/equipment/:id/edit",name: "equipment-edit",component: EquipmentRecordView,},
+    {
+    path: "/equipment",
+    name: "equipment",
+    component: EquipmentView,
+  },
+  {
+    path: "/equipment/new",
+    name: "equipment-new",
+    component: EquipmentRecordView,
+  },
+  {
+    path: "/equipment/borrowing",
+    name: "equipment-borrowing",
+    component: EquipmentRecordView,
+  },
+  {
+    path: "/equipment/:id",
+    name: "equipment-show",
+    component: EquipmentRecordView,
+  },
+  {
+    path: "/equipment/:id/edit",
+    name: "equipment-edit",
+    component: EquipmentRecordView,
+  },
   ],
 })
