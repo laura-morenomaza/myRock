@@ -1,12 +1,11 @@
 // Adjust relative path to your data folder if needed
 import databaseData from "../../../data/database.json";
-import frontendData from "../../../data/frontend.json";
 
 const STORAGE_KEY = "myrock_equipment_inventory";
 
-const rawAreas = databaseData.ClimbingArea || frontendData.ClimbingArea || [];
+const rawAreas = databaseData.ClimbingArea || [];
 const rawUsers = databaseData.User || [];
-const rawEquipment = databaseData.Equipment || frontendData.Equipment || [];
+const rawEquipment = databaseData.Equipment || [];
 
 export const equipmentStore = {
   getAreas() {

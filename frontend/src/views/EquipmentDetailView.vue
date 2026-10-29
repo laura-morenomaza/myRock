@@ -58,7 +58,7 @@
 </template>
 
 <script>
-import { equipmentStore } from "../store/equipmentStore";
+import { equipmentStore } from "../../../web/src/store/equipmentStore";
 
 export default {
   name: "EquipmentDetailView",

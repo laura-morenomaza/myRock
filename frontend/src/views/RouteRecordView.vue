@@ -27,7 +27,7 @@ watch(() => [page.name, page.params.id], () => {
           <h1>{{ isNew ? 'Add route' : isForm ? 'Edit route' : route.route_name }}</h1>
           <p class="route-subtitle">{{ isForm ? 'Enter the route details below.' : 'Route datasheet' }}</p>
         </div>
-        <RouterLink v-if="!isForm" class="route-button route-button-outline" :to="{ name: 'route-edit', params: { id: route.route_id } }">Edit route</RouterLink>
+        <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'route-edit', params: { id: route.route_id } }">Edit route</RouterLink>
       </div>
 
       <form v-if="isForm" class="route-record" aria-label="Route details" novalidate @submit.prevent>
@@ -69,9 +69,9 @@ watch(() => [page.name, page.params.id], () => {
             </select>
           </label>
         </div>
-        <div class="route-form-actions route-buttons">
-          <RouterLink class="route-button route-button-outline" :to="{ name: 'routes-list' }">Cancel</RouterLink>
-          <button type="submit" class="route-button route-button-primary">Submit</button>
+        <div class="route-form-actions button-group">
+          <RouterLink class="action-button action-button-outline" :to="{ name: 'routes-list' }">Cancel</RouterLink>
+          <button type="submit" class="action-button action-button-primary">Submit</button>
         </div>
       </form>
 
