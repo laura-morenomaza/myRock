@@ -30,9 +30,10 @@ Keep styles specific to an individual component in its `<style scoped>` block.
 `src/views/EquipmentRecordView.vue` handles Show, Add, Edit and My borrowing;
 there is no separate detail component or equipment store.
 
-Both views read `data/database.json` into independent copies. Borrow, Return and
-Delete only affect the current view's memory; leaving or reloading it resets
-those changes. Submitting Add/Edit returns to the inventory without saving.
+Both views read `data/database.json` into independent copies. Borrow and Return
+only affect the current view's memory; leaving or reloading it resets those
+changes. The inventory Delete button has no action. Submitting Add/Edit returns
+to the inventory without saving.
 There is no local-storage persistence, generated frontend JSON, data-generation
 script or backend write connected to Equipment. The source JSON is never changed.
 

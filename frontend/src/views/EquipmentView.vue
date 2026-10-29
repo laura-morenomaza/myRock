@@ -63,11 +63,6 @@ function borrowEquipment(item) {
   item.equipment_availability = false;
 }
 
-function deleteEquipment(id) {
-  equipmentList.value = equipmentList.value.filter((item) => item.equipment_id !== id);
-  selectedItem.value = filteredEquipment.value[0] || null;
-}
-
 // Helpers that format values for display.
 function formatText(value) {
   if (!value) return "Equipment";
@@ -293,7 +288,6 @@ function getBorrowerName(userId) {
           <button
             type="button"
             class="crud-link crud-delete"
-            @click="deleteEquipment(selectedItem.equipment_id)"
           >
             Delete
           </button>
