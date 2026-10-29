@@ -34,22 +34,22 @@
 </script>
 
 <template>
-  <main class="route-page">
-    <RouterLink class="route-back" :to="{ name: 'areas-list' }">
+  <main class="content-page">
+    <RouterLink class="back-link" :to="{ name: 'areas-list' }">
       ← Back to climbing areas
     </RouterLink>
 
     <template v-if="isNew || area">
-    <div class="route-heading">
+    <div class="page-heading">
       <div>
         <h1>{{ isNew ? "Add climbing area" : isEditing ? "Edit climbing area" : area.area_name }}</h1>
-        <p class="route-subtitle">{{ isForm ? "Enter the climbing area details below." : "Climbing area datasheet" }}</p>
+        <p class="page-subtitle">{{ isForm ? "Enter the climbing area details below." : "Climbing area datasheet" }}</p>
       </div>
       <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
     </div>
 
-    <form v-if="isForm" class="route-record" @submit.prevent>
-      <div class="route-form-grid">
+    <form v-if="isForm" class="record-panel" @submit.prevent>
+      <div class="form-grid">
       <label>
         <span>Name</span>
         <input v-model="form.area_name" type="text" required />
@@ -90,7 +90,7 @@
       </label>
 
       </div>
-      <div class="route-form-actions button-group">
+      <div class="record-actions button-group">
         <RouterLink
           class="action-button action-button-outline"
           :to="{ name: 'areas-list' }"
@@ -107,7 +107,7 @@
       </div>
     </form>
 
-    <dl v-else class="route-record route-datasheet">
+    <dl v-else class="record-panel record-datasheet">
       <div><dt>Name</dt><dd>{{ area.area_name }}</dd></div>
       <div><dt>Type</dt><dd>{{ area.area_type === "indoor" ? "Indoor gym" : "Outdoor area" }}</dd></div>
       <div><dt>Address</dt><dd>{{ area.address }}</dd></div>
@@ -117,7 +117,7 @@
     </dl>
     </template>
 
-    <div v-else class="route-empty">
+    <div v-else class="content-empty">
       <h1>Climbing area not found</h1>
     </div>
   </main>

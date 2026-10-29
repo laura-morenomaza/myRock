@@ -25,22 +25,22 @@ function resetFilters() {
 </script>
 
 <template>
-  <main class="route-page">
-    <div class="route-heading">
+  <main class="content-page">
+    <div class="page-heading">
       <div>
         <h1>Climbing Areas</h1>
-        <p class="route-subtitle">Discover indoor gyms and outdoor climbing areas around the world.</p>
+        <p class="page-subtitle">Discover indoor gyms and outdoor climbing areas around the world.</p>
       </div>
       <RouterLink class="action-button action-button-outline" :to="{ name: 'area-new' }">+ Add climbing area</RouterLink>
     </div>
 
-    <div class="route-filter-grid area-filter-grid" aria-label="Filter climbing areas">
-      <label class="route-filter"><span class="route-sr-only">Name</span><input v-model="filters.name" type="search" placeholder="Search by name" /></label>
-      <label class="route-filter route-select"><span class="route-sr-only">Type</span><select v-model="filters.type"><option value="">All types</option><option value="indoor">Indoor gym</option><option value="outdoor">Outdoor area</option></select></label>
-      <label class="route-filter route-select"><span class="route-sr-only">Country</span><select v-model="filters.country"><option value="">All countries</option><option v-for="country in countries" :key="country" :value="country">{{ country }}</option></select></label>
+    <div class="filter-grid area-filter-grid" aria-label="Filter climbing areas">
+      <label class="filter-field"><span class="sr-only">Name</span><input v-model="filters.name" type="search" placeholder="Search by name" /></label>
+      <label class="filter-field select-field"><span class="sr-only">Type</span><select v-model="filters.type"><option value="">All types</option><option value="indoor">Indoor gym</option><option value="outdoor">Outdoor area</option></select></label>
+      <label class="filter-field select-field"><span class="sr-only">Country</span><select v-model="filters.country"><option value="">All countries</option><option v-for="country in countries" :key="country" :value="country">{{ country }}</option></select></label>
     </div>
 
-    <div class="route-list-toolbar">
+    <div class="list-toolbar">
       <p role="status">{{ areas.length }} climbing areas &middot; showing {{ visibleAreas.length }}</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
@@ -59,7 +59,7 @@ function resetFilters() {
       </article>
     </div>
 
-    <div v-if="visibleAreas.length === 0" class="route-empty">
+    <div v-if="visibleAreas.length === 0" class="content-empty">
       <strong>No climbing areas found</strong>
       <p>Try different filters or reset them.</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>

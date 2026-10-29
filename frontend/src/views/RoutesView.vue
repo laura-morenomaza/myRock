@@ -31,58 +31,58 @@ function resetFilters() {
 </script>
 
 <template>
-  <main class="route-page">
-    <div class="route-heading">
+  <main class="content-page">
+    <div class="page-heading">
       <div>
         <h1>Routes</h1>
-        <p class="route-subtitle">Find your next climb by name, area, type, difficulty, profile or status.</p>
+        <p class="page-subtitle">Find your next climb by name, area, type, difficulty, profile or status.</p>
       </div>
       <RouterLink class="action-button action-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
     </div>
 
-    <form class="route-filters" aria-label="Filter routes" @submit.prevent="applyFilters">
-      <div class="route-filter-grid">
-        <label class="route-filter">
-          <span class="route-sr-only">Name</span>
+    <form class="filter-form" aria-label="Filter routes" @submit.prevent="applyFilters">
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span class="sr-only">Name</span>
           <input v-model="filters.name" type="search" placeholder="Name: search routes" />
         </label>
-        <label class="route-filter route-select">
-          <span class="route-sr-only">Climbing area</span>
+        <label class="filter-field select-field">
+          <span class="sr-only">Climbing area</span>
           <select v-model="filters.area">
             <option value="">Climbing area: all areas</option>
             <option v-for="area in areas" :key="area.area_id" :value="String(area.area_id)">{{ area.area_name }}</option>
           </select>
         </label>
-        <label class="route-filter route-select">
-          <span class="route-sr-only">Type</span>
+        <label class="filter-field select-field">
+          <span class="sr-only">Type</span>
           <select v-model="filters.type">
             <option value="">Type: all types</option>
             <option v-for="option in routeTypes" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
-        <label class="route-filter route-select">
-          <span class="route-sr-only">Difficulty</span>
+        <label class="filter-field select-field">
+          <span class="sr-only">Difficulty</span>
           <select v-model="filters.difficulty">
             <option value="">Difficulty: all grades</option>
             <option v-for="grade in grades" :key="grade" :value="grade">{{ grade }}</option>
           </select>
         </label>
-        <label class="route-filter route-select">
-          <span class="route-sr-only">Profile</span>
+        <label class="filter-field select-field">
+          <span class="sr-only">Profile</span>
           <select v-model="filters.profile">
             <option value="">Profile: all profiles</option>
             <option v-for="option in wallProfiles" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
-        <label class="route-filter route-select">
-          <span class="route-sr-only">Status</span>
+        <label class="filter-field select-field">
+          <span class="sr-only">Status</span>
           <select v-model="filters.status">
             <option value="">Status: all statuses</option>
             <option v-for="option in routeStatuses" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
       </div>
-      <div class="route-list-toolbar">
+      <div class="list-toolbar">
         <p role="status" aria-live="polite">{{ routes.length }} routes &middot; showing {{ visibleRoutes.length }}</p>
         <div class="button-group">
           <button type="button" class="reset-button" @click="resetFilters">Reset</button>
@@ -91,9 +91,9 @@ function resetFilters() {
       </div>
     </form>
 
-    <div class="route-table-container" tabindex="0" aria-label="Routes table, scroll horizontally to see all columns">
-      <table class="route-table">
-        <caption class="route-sr-only">Routes and their climbing areas, types, difficulties, profiles, statuses and actions</caption>
+    <div class="data-table-container" tabindex="0" aria-label="Routes table, scroll horizontally to see all columns">
+      <table class="data-table">
+        <caption class="sr-only">Routes and their climbing areas, types, difficulties, profiles, statuses and actions</caption>
         <thead>
           <tr>
             <th scope="col">Name</th>
@@ -122,7 +122,7 @@ function resetFilters() {
             </td>
           </tr>
           <tr v-if="visibleRoutes.length === 0">
-            <td colspan="7" class="route-empty">
+            <td colspan="7" class="content-empty">
               <strong>No routes found</strong>
               <p>Try another name or reset the filters to see all routes.</p>
               <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>

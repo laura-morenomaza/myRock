@@ -4,16 +4,16 @@
     <!-- MODE 1: MY BORROWING (/equipment/borrowing)          -->
     <!-- ==================================================== -->
     <template v-if="isBorrowingMode">
-      <div class="page-header">
+      <div class="page-heading">
         <div class="header-text">
           <div class="details-eyebrow">ACTIVE LOANS BY CLIMBER</div>
           <h1>My borrowing</h1>
-          <p class="subtitle">
+          <p class="page-subtitle">
             Select a borrower from the list to inspect the equipment they are
             currently borrowing.
           </p>
         </div>
-        <router-link to="/equipment" class="btn-outline">
+        <router-link to="/equipment" class="action-button action-button-outline">
           ← Back to equipment
         </router-link>
       </div>
@@ -98,7 +98,7 @@
                 </div>
                 <button
                   type="button"
-                  class="btn-outline"
+                  class="action-button action-button-outline"
                   @click="returnBorrowedItem(item)"
                 >
                   Return equipment
@@ -155,8 +155,8 @@
     <!-- ==================================================== -->
     <!-- MODE 2: SHOW EQUIPMENT DETAIL (/equipment/:id)       -->
     <!-- ==================================================== -->
-    <template v-else-if="isShowMode">
-      <div class="page-header">
+    <template v-else-if="isShowMode || (isEditMode && !currentEquipment)">
+      <div class="page-heading">
         <div class="header-text">
           <div class="details-eyebrow">
             EQUIPMENT RECORD · #{{
@@ -170,7 +170,7 @@
                 : "Equipment not found"
             }}
           </h1>
-          <p v-if="currentEquipment" class="subtitle">
+          <p v-if="currentEquipment" class="page-subtitle">
             {{ getGymName(currentEquipment.area_id) }}
           </p>
         </div>
@@ -182,14 +182,14 @@
                 ? { selected: currentEquipment.equipment_id }
                 : {},
             }"
-            class="btn-outline"
+            class="action-button action-button-outline"
           >
             ← Back to equipment
           </router-link>
           <router-link
             v-if="currentEquipment"
             :to="`/equipment/${currentEquipment.equipment_id}/edit`"
-            class="btn-primary"
+            class="action-button action-button-primary"
           >
             Edit equipment
           </router-link>
@@ -263,7 +263,7 @@
     <!-- MODE 3: ADD OR EDIT FORM (/new or /:id/edit)         -->
     <!-- ==================================================== -->
     <template v-else>
-      <div class="page-header">
+      <div class="page-heading">
         <div class="header-text">
           <div class="details-eyebrow">
             {{
@@ -273,7 +273,7 @@
             }}
           </div>
           <h1>{{ isEditMode ? "Edit equipment" : "Add equipment" }}</h1>
-          <p class="subtitle">
+          <p class="page-subtitle">
             {{
               isEditMode
                 ? "Update indoor-gym assignment, size, condition or borrower."
@@ -286,7 +286,7 @@
             path: '/equipment',
             query: equipmentId ? { selected: equipmentId } : {},
           }"
-          class="btn-outline"
+          class="action-button action-button-outline"
         >
           ← Back to equipment
         </router-link>
@@ -296,8 +296,8 @@
         <form @submit.prevent="submitForm" class="record-form">
           <div class="form-row">
             <div class="form-group">
-              <label>Equipment type</label>
-              <select v-model="form.equipment_type" class="form-input" required>
+              <label for="equipment-type">Equipment type</label>
+              <select id="equipment-type" v-model="form.equipment_type" class="form-input" required>
                 <option value="climbing_shoes">Climbing shoes</option>
                 <option value="harness">Harness</option>
                 <option value="helmet">Helmet</option>
@@ -309,8 +309,9 @@
             </div>
 
             <div class="form-group">
-              <label>Indoor gym</label>
+              <label for="equipment-gym">Indoor gym</label>
               <select
+                id="equipment-gym"
                 v-model.number="form.area_id"
                 class="form-input"
                 required
@@ -328,8 +329,9 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label>Size</label>
+              <label for="equipment-size">Size</label>
               <input
+                id="equipment-size"
                 v-model="form.equipment_size"
                 type="text"
                 class="form-input"
@@ -339,8 +341,9 @@
             </div>
 
             <div class="form-group">
-              <label>Weight (kg)</label>
+              <label for="equipment-weight">Weight (kg)</label>
               <input
+                id="equipment-weight"
                 v-model.number="form.equipment_weight"
                 type="number"
                 step="0.005"
@@ -353,8 +356,9 @@
 
           <div class="form-row">
             <div class="form-group">
-              <label>Condition</label>
+              <label for="equipment-condition">Condition</label>
               <select
+                id="equipment-condition"
                 v-model="form.equipment_condition"
                 class="form-input"
                 @change="onConditionChange"
@@ -367,8 +371,9 @@
             </div>
 
             <div class="form-group">
-              <label>Current borrower</label>
+              <label for="equipment-borrower">Current borrower</label>
               <select
+                id="equipment-borrower"
                 v-model="form.user_id"
                 class="form-input"
                 :disabled="form.equipment_condition === 'needs_maintenance'"
@@ -392,11 +397,11 @@
                 path: '/equipment',
                 query: equipmentId ? { selected: equipmentId } : {},
               }"
-              class="btn-outline"
+              class="action-button action-button-outline"
             >
               Cancel
             </router-link>
-            <button type="submit" class="btn-primary">
+            <button type="submit" class="action-button action-button-primary">
               {{ isEditMode ? "Save changes" : "Create equipment" }}
             </button>
           </div>
@@ -412,6 +417,7 @@ import databaseData from "../../../data/database.json";
 export default {
   name: "EquipmentRecordView",
   data() {
+    // Read the source JSON into copies; this prototype never saves it.
     const rawAreas = databaseData.ClimbingArea || [];
     const rawUsers = databaseData.User || [];
     const rawEquipment = databaseData.Equipment || [];
@@ -436,20 +442,13 @@ export default {
       return this.$route.params.id ? Number(this.$route.params.id) : null;
     },
     isBorrowingMode() {
-      return (
-        this.$route.path.endsWith("/borrowing") ||
-        this.$route.name === "equipment-borrowing"
-      );
+      return this.$route.name === "equipment-borrowing";
     },
     isEditMode() {
-      return Boolean(this.equipmentId) && this.$route.path.endsWith("/edit");
+      return this.$route.name === "equipment-edit";
     },
     isShowMode() {
-      return (
-        Boolean(this.equipmentId) &&
-        !this.isEditMode &&
-        !this.isBorrowingMode
-      );
+      return this.$route.name === "equipment-show";
     },
     indoorGyms() {
       return this.areas.filter((area) => area.area_type === "indoor");
@@ -598,177 +597,9 @@ export default {
 </script>
 
 <style scoped>
-.equipment-page {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 36px 24px 64px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  color: #1f1f1f;
-}
-
-/* Header */
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: 24px;
-}
-
-.header-text h1 {
-  font-size: 32px;
-  font-weight: 800;
-  margin: 0 0 8px 0;
-  letter-spacing: -0.02em;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 15px;
-  color: #6b6b6b;
-}
-
-.summary-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 22px;
-}
-
-.summary-stats {
-  font-size: 13px;
-  color: #333;
-}
-
-.summary-actions {
-  display: flex;
-  gap: 12px;
-}
-
-/* Buttons */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #ea521f;
-  color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  padding: 10px 28px;
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s;
-}
-
-.btn-primary:hover {
-  background-color: #d44415;
-}
-
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #ffffff;
-  color: #2b2b2b;
-  border: 1px solid #dcdcdc;
-  border-radius: 999px;
-  padding: 10px 26px;
-  font-size: 14px;
-  font-weight: 500;
-  text-decoration: none;
-  cursor: pointer;
-  transition: border-color 0.15s, background-color 0.15s;
-}
-
-.btn-outline:hover {
-  border-color: #bcbcbc;
-  background-color: #fafafa;
-}
-
-/* Main Grid & Cards */
-.main-grid {
-  display: grid;
-  grid-template-columns: 380px 1fr;
-  gap: 20px;
-  align-items: stretch;
-}
-
-.card {
-  background: #ffffff;
-  border: 1px solid #e2e2e2;
-  border-radius: 14px;
-  padding: 20px;
-}
-
-.inventory-title {
-  font-size: 14px;
-  font-weight: 700;
-  margin: 0 0 14px 4px;
-  color: #1f1f1f;
-}
-
-.inventory-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.inventory-item {
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  cursor: pointer;
-  transition: background-color 0.15s, border-color 0.15s;
-}
-
-.inventory-item:hover {
-  background-color: #f9f9f9;
-}
-
-.inventory-item.active {
-  background-color: #fcece6;
-  border-color: #ea6b41;
-}
-
-.item-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #1f1f1f;
-  margin-bottom: 4px;
-}
-
-.item-meta {
-  font-size: 12.5px;
-  color: #6b6b6b;
-}
-
-.item-meta.status-available {
-  color: #2e7040;
-}
-
-.empty-state {
-  padding: 24px 12px;
-  text-align: center;
-  font-size: 13.5px;
-  color: #777;
-}
-
 /* Details Panel */
-.details-card {
-  padding: 28px;
-}
 
-.empty-details {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #777;
-  font-size: 14px;
-}
-
-.details-eyebrow {
+.equipment-page .details-eyebrow {
   font-size: 12px;
   text-transform: uppercase;
   color: #777777;
@@ -776,146 +607,81 @@ export default {
   margin-bottom: 8px;
 }
 
-.details-title {
-  font-size: 24px;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  color: #1a1a1a;
-}
-
-.details-gym {
-  font-size: 15px;
-  color: #6b6b6b;
-  margin-bottom: 18px;
-}
-
-/* Status Banner */
-.status-banner {
-  padding: 11px 16px;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 24px;
-}
-
-.banner-available {
-  background-color: #f4f6f2;
-  color: #2e6b3e;
-}
-
-.banner-borrowed {
-  background-color: #f6f6f6;
-  color: #555555;
-}
-
-.banner-maintenance {
-  background-color: #fdf6ec;
-  color: #94621b;
-}
-
 /* Specs Grid */
-.specs-grid {
-  display: grid;
-  grid-template-columns: 190px 1fr;
-  row-gap: 18px;
-  margin-bottom: 28px;
-  font-size: 13.5px;
-}
 
-.compact-specs {
+.equipment-page .compact-specs {
   row-gap: 12px;
   margin-bottom: 16px;
 }
 
-.spec-label {
-  color: #6b6b6b;
-}
-
-.spec-value {
-  font-weight: 600;
-  color: #1f1f1f;
-}
-
 /* Borrowed Items Stack inside My Borrowing */
-.borrowed-items-stack {
+.equipment-page .borrowed-items-stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.borrowed-item-box {
+.equipment-page .borrowed-item-box {
   border: 1px solid #e2e2e2;
   border-radius: 12px;
   padding: 20px;
   background-color: #fafafa;
 }
 
-.borrowed-box-header {
+.equipment-page .borrowed-box-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 16px;
 }
 
-.borrowed-box-title {
+.equipment-page .borrowed-box-title {
   font-size: 18px;
   font-weight: 700;
   margin: 0 0 4px 0;
 }
 
-.borrowed-box-gym {
+.equipment-page .borrowed-box-gym {
   font-size: 14px;
   color: #6b6b6b;
 }
 
 /* CRUD Links */
-.crud-links {
+.equipment-page .crud-links {
   display: flex;
   gap: 28px;
   padding-left: 4px;
 }
 
-.crud-link {
-  background: none;
-  border: none;
-  padding: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #1f1f1f;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.crud-delete {
-  color: #b5543c;
-}
-
 /* Add / Edit Form */
-.record-form {
+.equipment-page .record-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
 }
 
-.form-row {
+.equipment-page .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 18px;
 }
 
-.form-group {
+.equipment-page .form-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
-.form-group label {
+.equipment-page .form-group label {
   font-size: 13.5px;
   font-weight: 600;
   color: #333;
 }
 
-.form-input {
+.equipment-page .form-input {
+  width: 100%;
+  min-width: 0;
   padding: 11px 16px;
   font-size: 14px;
   color: #1f1f1f;
@@ -926,16 +692,16 @@ export default {
   transition: border-color 0.15s;
 }
 
-.form-input:focus {
+.equipment-page .form-input:focus {
   border-color: #ea521f;
 }
 
-.form-input:disabled {
+.equipment-page .form-input:disabled {
   background-color: #f5f5f5;
   color: #999;
 }
 
-.form-actions {
+.equipment-page .form-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
@@ -943,10 +709,10 @@ export default {
 }
 
 @media (max-width: 820px) {
-  .main-grid {
+  .equipment-page .main-grid {
     grid-template-columns: 1fr;
   }
-  .form-row {
+  .equipment-page .form-row {
     grid-template-columns: 1fr;
   }
 }
