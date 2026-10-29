@@ -1,8 +1,131 @@
+<script setup>
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import data from "../../../data/database.json";
+
+const page = useRoute();
+const router = useRouter();
+const areas = data.ClimbingArea;
+const users = data.User;
+const indoorGyms = areas.filter((area) => area.area_type === "indoor");
+// Each page uses its own copy and never saves to the source JSON.
+const equipmentList = ref(data.Equipment.map((item) => ({ ...item })));
+
+// The route determines which mode this page displays.
+const equipmentId = computed(() => Number(page.params.id));
+const isBorrowingMode = computed(() => page.name === "equipment-borrowing");
+const isEditMode = computed(() => page.name === "equipment-edit");
+const isShowMode = computed(() => page.name === "equipment-show");
+const currentEquipment = computed(() =>
+  equipmentList.value.find((item) => item.equipment_id === equipmentId.value)
+);
+
+// Use the same return link for Back, Cancel and Submit.
+const backToEquipment = computed(() => ({
+  path: "/equipment",
+  query: currentEquipment.value ? { selected: equipmentId.value } : {},
+}));
+
+// Find borrowed equipment, then users with at least one borrowed item.
+const allBorrowedEquipment = computed(() => equipmentList.value.filter((item) =>
+  item.user_id !== null && getStatus(item) === "Borrowed"
+));
+const activeBorrowers = computed(() => users.filter((user) =>
+  getUserBorrowedItems(user.user_id).length > 0
+));
+const selectedBorrower = ref(null);
+const form = ref({});
+
+// Vue reuses this page for Show, Edit, Add and My borrowing.
+// Prepare the displayed data when the URL changes, including the first visit.
+watch(() => page.fullPath, () => {
+  if (isBorrowingMode.value) {
+    if (!selectedBorrower.value) selectedBorrower.value = activeBorrowers.value[0] || null;
+    return;
+  }
+
+  if (isEditMode.value && currentEquipment.value) {
+    form.value = { ...currentEquipment.value };
+  } else {
+    form.value = {
+      equipment_type: "climbing_shoes",
+      area_id: indoorGyms[0]?.area_id || 1,
+      equipment_size: "EU 38",
+      equipment_weight: 0.45,
+      equipment_condition: "good",
+      user_id: null,
+    };
+  }
+}, { immediate: true });
+
+function getUserBorrowedItems(userId) {
+  return allBorrowedEquipment.value.filter((item) => item.user_id === userId);
+}
+
+function returnBorrowedItem(item) {
+  item.user_id = null;
+  item.equipment_availability = item.equipment_condition !== "needs_maintenance";
+  // Select another borrower when this user has no items left.
+  if (selectedBorrower.value && getUserBorrowedItems(selectedBorrower.value.user_id).length === 0) {
+    selectedBorrower.value = activeBorrowers.value[0] || null;
+  }
+}
+
+function onConditionChange() {
+  if (form.value.equipment_condition === "needs_maintenance") form.value.user_id = null;
+}
+
+function submitForm() {
+  // Prototype: return to the list without saving the form.
+  router.push(backToEquipment.value);
+}
+
+function getGymAddress(areaId) {
+  const gym = areas.find((area) => area.area_id === areaId);
+  return gym ? `${gym.address}, ${gym.city}, ${gym.country}` : "Unknown";
+}
+
+// Helpers that format values for display.
+function formatText(value) {
+  if (!value) return "Equipment";
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function formatNumber(id) {
+  return String(id).padStart(2, "0");
+}
+
+function formatSize(size) {
+  if (!size || size === "one_size") return "One size";
+  return size.replaceAll(" x ", " × ");
+}
+
+function getStatus(item) {
+  if (item.equipment_condition === "needs_maintenance") return "Maintenance";
+  if (!item.equipment_availability || item.user_id !== null) return "Borrowed";
+  return "Available";
+}
+
+function statusClass(item) {
+  return "banner-" + getStatus(item).toLowerCase();
+}
+
+function getGymName(areaId) {
+  const gym = areas.find((area) => area.area_id === areaId);
+  return gym ? gym.area_name : `Gym #${areaId}`;
+}
+
+function getBorrowerName(userId) {
+  if (!userId) return "None";
+  const user = users.find((user) => user.user_id === userId);
+  return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
+}
+</script>
+
 <template>
   <div class="equipment-page">
-    <!-- ==================================================== -->
-    <!-- MODE 1: MY BORROWING (/equipment/borrowing)          -->
-    <!-- ==================================================== -->
+    <!-- Borrowing: users and the equipment they have borrowed. -->
     <template v-if="isBorrowingMode">
       <div class="page-heading">
         <div class="header-text">
@@ -90,7 +213,7 @@
                     EQUIPMENT · #{{ item.equipment_id }}
                   </div>
                   <h3 class="borrowed-box-title">
-                    {{ formatEquipmentType(item.equipment_type) }}
+                    {{ formatText(item.equipment_type) }}
                   </h3>
                   <div class="borrowed-box-gym">
                     {{ getGymName(item.area_id) }}
@@ -124,7 +247,7 @@
 
                 <div class="spec-label">Condition</div>
                 <div class="spec-value">
-                  {{ formatCondition(item.equipment_condition) }}
+                  {{ formatText(item.equipment_condition) }}
                 </div>
               </div>
 
@@ -152,9 +275,7 @@
       </div>
     </template>
 
-    <!-- ==================================================== -->
-    <!-- MODE 2: SHOW EQUIPMENT DETAIL (/equipment/:id)       -->
-    <!-- ==================================================== -->
+    <!-- Show: details of the equipment requested in the URL. -->
     <template v-else-if="isShowMode || (isEditMode && !currentEquipment)">
       <div class="page-heading">
         <div class="header-text">
@@ -166,7 +287,7 @@
           <h1>
             {{
               currentEquipment
-                ? formatEquipmentType(currentEquipment.equipment_type)
+                ? formatText(currentEquipment.equipment_type)
                 : "Equipment not found"
             }}
           </h1>
@@ -176,12 +297,7 @@
         </div>
         <div class="summary-actions">
           <router-link
-            :to="{
-              path: '/equipment',
-              query: currentEquipment
-                ? { selected: currentEquipment.equipment_id }
-                : {},
-            }"
+            :to="backToEquipment"
             class="action-button action-button-outline"
           >
             ← Back to equipment
@@ -199,10 +315,10 @@
       <div v-if="currentEquipment" class="card details-card">
         <div
           class="status-banner"
-          :class="getStatusBannerClass(getStatus(currentEquipment))"
+          :class="statusClass(currentEquipment)"
         >
           {{ getStatus(currentEquipment) }} ·
-          {{ formatCondition(currentEquipment.equipment_condition) }} condition
+          {{ formatText(currentEquipment.equipment_condition) }} condition
         </div>
 
         <div class="specs-grid">
@@ -232,7 +348,7 @@
 
           <div class="spec-label">Condition</div>
           <div class="spec-value">
-            {{ formatCondition(currentEquipment.equipment_condition) }}
+            {{ formatText(currentEquipment.equipment_condition) }}
           </div>
 
           <div class="spec-label">Current borrower</div>
@@ -259,9 +375,7 @@
       </div>
     </template>
 
-    <!-- ==================================================== -->
-    <!-- MODE 3: ADD OR EDIT FORM (/new or /:id/edit)         -->
-    <!-- ==================================================== -->
+    <!-- Add and Edit use the same form, with defaults or existing values. -->
     <template v-else>
       <div class="page-heading">
         <div class="header-text">
@@ -282,10 +396,7 @@
           </p>
         </div>
         <router-link
-          :to="{
-            path: '/equipment',
-            query: equipmentId ? { selected: equipmentId } : {},
-          }"
+          :to="backToEquipment"
           class="action-button action-button-outline"
         >
           ← Back to equipment
@@ -393,10 +504,7 @@
 
           <div class="form-actions">
             <router-link
-              :to="{
-                path: '/equipment',
-                query: equipmentId ? { selected: equipmentId } : {},
-              }"
+              :to="backToEquipment"
               class="action-button action-button-outline"
             >
               Cancel
@@ -411,190 +519,6 @@
   </div>
 </template>
 
-<script>
-import databaseData from "../../../data/database.json";
-
-export default {
-  name: "EquipmentRecordView",
-  data() {
-    // Read the source JSON into copies; this prototype never saves it.
-    const rawAreas = databaseData.ClimbingArea || [];
-    const rawUsers = databaseData.User || [];
-    const rawEquipment = databaseData.Equipment || [];
-
-    return {
-      areas: JSON.parse(JSON.stringify(rawAreas)),
-      users: JSON.parse(JSON.stringify(rawUsers)),
-      equipmentList: JSON.parse(JSON.stringify(rawEquipment)),
-      selectedBorrower: null,
-      form: {
-        equipment_type: "climbing_shoes",
-        area_id: 1,
-        equipment_size: "EU 38",
-        equipment_weight: 0.45,
-        equipment_condition: "good",
-        user_id: null,
-      },
-    };
-  },
-  computed: {
-    equipmentId() {
-      return this.$route.params.id ? Number(this.$route.params.id) : null;
-    },
-    isBorrowingMode() {
-      return this.$route.name === "equipment-borrowing";
-    },
-    isEditMode() {
-      return this.$route.name === "equipment-edit";
-    },
-    isShowMode() {
-      return this.$route.name === "equipment-show";
-    },
-    indoorGyms() {
-      return this.areas.filter((area) => area.area_type === "indoor");
-    },
-    currentEquipment() {
-      if (!this.equipmentId) return null;
-      return (
-        this.equipmentList.find(
-          (item) => item.equipment_id === this.equipmentId
-        ) || null
-      );
-    },
-    allBorrowedEquipment() {
-      return this.equipmentList.filter(
-        (item) => item.user_id !== null && this.getStatus(item) === "Borrowed"
-      );
-    },
-    activeBorrowers() {
-      const borrowerIds = [
-        ...new Set(this.allBorrowedEquipment.map((item) => item.user_id)),
-      ];
-      return this.users.filter((user) => borrowerIds.includes(user.user_id));
-    },
-  },
-  watch: {
-    "$route.fullPath": {
-      immediate: true,
-      handler() {
-        this.initializeView();
-      },
-    },
-  },
-  methods: {
-    initializeView() {
-      if (this.isBorrowingMode) {
-        if (this.activeBorrowers.length > 0 && !this.selectedBorrower) {
-          this.selectedBorrower = this.activeBorrowers[0];
-        }
-      } else if (this.isEditMode && this.currentEquipment) {
-        this.form = {
-          equipment_type: this.currentEquipment.equipment_type,
-          area_id: this.currentEquipment.area_id,
-          equipment_size: this.currentEquipment.equipment_size,
-          equipment_weight: this.currentEquipment.equipment_weight,
-          equipment_condition: this.currentEquipment.equipment_condition,
-          user_id: this.currentEquipment.user_id ?? null,
-        };
-      } else if (!this.isShowMode) {
-        this.form = {
-          equipment_type: "climbing_shoes",
-          area_id: this.indoorGyms[0]?.area_id || 1,
-          equipment_size: "EU 38",
-          equipment_weight: 0.45,
-          equipment_condition: "good",
-          user_id: null,
-        };
-      }
-    },
-    formatNumber(num) {
-      return String(num).padStart(2, "0");
-    },
-    formatEquipmentType(type) {
-      const map = {
-        climbing_shoes: "Climbing shoes",
-        harness: "Harness",
-        helmet: "Helmet",
-        belay_device: "Belay device",
-        rope: "Rope",
-        crash_pad: "Crash pad",
-        chalk_bag: "Chalk bag",
-      };
-      if (map[type]) return map[type];
-      if (!type) return "Equipment";
-      const clean = type.replace(/_/g, " ");
-      return clean.charAt(0).toUpperCase() + clean.slice(1);
-    },
-    formatSize(size) {
-      if (!size || size === "one_size") return "One size";
-      return size.replace(/ x /g, " × ");
-    },
-    formatCondition(condition) {
-      const map = {
-        good: "Good",
-        new: "New",
-        needs_maintenance: "Needs maintenance",
-      };
-      return map[condition] || condition;
-    },
-    getStatus(item) {
-      if (item.equipment_condition === "needs_maintenance") {
-        return "Maintenance";
-      }
-      if (!item.equipment_availability || item.user_id !== null) {
-        return "Borrowed";
-      }
-      return "Available";
-    },
-    getStatusBannerClass(status) {
-      if (status === "Available") return "banner-available";
-      if (status === "Borrowed") return "banner-borrowed";
-      return "banner-maintenance";
-    },
-    getGymName(areaId) {
-      const gym = this.areas.find((a) => a.area_id === areaId);
-      return gym ? gym.area_name : `Gym #${areaId}`;
-    },
-    getGymAddress(areaId) {
-      const gym = this.areas.find((a) => a.area_id === areaId);
-      return gym ? `${gym.address}, ${gym.city}, ${gym.country}` : "Unknown";
-    },
-    getBorrowerName(userId) {
-      if (!userId) return "None";
-      const user = this.users.find((u) => u.user_id === userId);
-      return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
-    },
-    getUserBorrowedItems(userId) {
-      return this.equipmentList.filter(
-        (item) => item.user_id === userId && this.getStatus(item) === "Borrowed"
-      );
-    },
-    returnBorrowedItem(item) {
-      item.user_id = null;
-      item.equipment_availability =
-        item.equipment_condition !== "needs_maintenance";
-
-      if (
-        this.selectedBorrower &&
-        this.getUserBorrowedItems(this.selectedBorrower.user_id).length === 0
-      ) {
-        this.selectedBorrower = this.activeBorrowers[0] || null;
-      }
-    },
-    onConditionChange() {
-      if (this.form.equipment_condition === "needs_maintenance") {
-        this.form.user_id = null;
-      }
-    },
-    submitForm() {
-      this.$router.push({
-        path: "/equipment",
-        query: this.equipmentId ? { selected: this.equipmentId } : {},
-      });
-    },
-  },
-};
-</script>
 
 <style scoped>
 /* Details Panel */

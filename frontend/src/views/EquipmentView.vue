@@ -1,3 +1,111 @@
+<script setup>
+import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
+import data from "../../../data/database.json";
+
+// Areas and users are read-only.
+const areas = data.ClimbingArea;
+const users = data.User;
+const indoorGyms = areas.filter((area) => area.area_type === "indoor");
+
+// Copy equipment so this page never changes the source JSON.
+const equipmentList = ref(data.Equipment.map((item) => ({ ...item })));
+const demoUserId = 4; // Oriane Bertone, until login is implemented.
+
+// pending = dropdown choices; applied = filters used by the list.
+const pendingGym = ref("all");
+const pendingStatus = ref("all");
+const appliedGym = ref("all");
+const appliedStatus = ref("all");
+
+// A computed value updates when its source data changes.
+const filteredEquipment = computed(() => equipmentList.value.filter((item) => {
+  const matchesGym = appliedGym.value === "all" || item.area_id === Number(appliedGym.value);
+  const matchesStatus = appliedStatus.value === "all" || getStatus(item) === appliedStatus.value;
+  return matchesGym && matchesStatus;
+}));
+
+const availableCount = computed(() =>
+  filteredEquipment.value.filter((item) => getStatus(item) === "Available").length
+);
+const borrowedCount = computed(() =>
+  filteredEquipment.value.filter((item) => getStatus(item) === "Borrowed").length
+);
+const maintenanceCount = computed(() =>
+  filteredEquipment.value.filter((item) => getStatus(item) === "Maintenance").length
+);
+
+// When returning from a record, select the item requested in the URL.
+const page = useRoute();
+const requestedId = Number(page.query.selected);
+const requestedItem = equipmentList.value.find((item) => item.equipment_id === requestedId);
+const selectedItem = ref(requestedItem || equipmentList.value[0] || null);
+
+// Buttons call these functions.
+function applyFilters() {
+  appliedGym.value = pendingGym.value;
+  appliedStatus.value = pendingStatus.value;
+  if (!filteredEquipment.value.includes(selectedItem.value)) {
+    selectedItem.value = filteredEquipment.value[0] || null;
+  }
+}
+
+function resetFilters() {
+  pendingGym.value = "all";
+  pendingStatus.value = "all";
+  applyFilters();
+  selectedItem.value = equipmentList.value[0] || null;
+}
+
+function borrowEquipment(item) {
+  if (getStatus(item) !== "Available") return;
+  item.user_id = demoUserId;
+  item.equipment_availability = false;
+}
+
+function deleteEquipment(id) {
+  equipmentList.value = equipmentList.value.filter((item) => item.equipment_id !== id);
+  selectedItem.value = filteredEquipment.value[0] || null;
+}
+
+// Helpers that format values for display.
+function formatText(value) {
+  if (!value) return "Equipment";
+  const text = value.replaceAll("_", " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function formatNumber(id) {
+  return String(id).padStart(2, "0");
+}
+
+function formatSize(size) {
+  if (!size || size === "one_size") return "One size";
+  return size.replaceAll(" x ", " × ");
+}
+
+function getStatus(item) {
+  if (item.equipment_condition === "needs_maintenance") return "Maintenance";
+  if (!item.equipment_availability || item.user_id !== null) return "Borrowed";
+  return "Available";
+}
+
+function statusClass(item) {
+  return "banner-" + getStatus(item).toLowerCase();
+}
+
+function getGymName(areaId) {
+  const gym = areas.find((area) => area.area_id === areaId);
+  return gym ? gym.area_name : `Gym #${areaId}`;
+}
+
+function getBorrowerName(userId) {
+  if (!userId) return "None";
+  const user = users.find((user) => user.user_id === userId);
+  return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
+}
+</script>
+
 <template>
   <div class="equipment-page">
     <!-- Top Header Row -->
@@ -79,7 +187,7 @@
           >
             <div class="item-title">
               {{ formatNumber(item.equipment_id) }} ·
-              {{ formatEquipmentType(item.equipment_type) }}
+              {{ formatText(item.equipment_type) }}
             </div>
             <div
               class="item-meta"
@@ -101,17 +209,17 @@
           SELECTED EQUIPMENT · #{{ selectedItem.equipment_id }}
         </div>
         <h2 class="details-title">
-          {{ formatEquipmentType(selectedItem.equipment_type) }}
+          {{ formatText(selectedItem.equipment_type) }}
         </h2>
         <div class="details-gym">{{ getGymName(selectedItem.area_id) }}</div>
 
         <!-- Status Banner -->
         <div
           class="status-banner"
-          :class="getStatusBannerClass(getStatus(selectedItem))"
+          :class="statusClass(selectedItem)"
         >
           {{ getStatus(selectedItem) }} ·
-          {{ formatCondition(selectedItem.equipment_condition) }} condition
+          {{ formatText(selectedItem.equipment_condition) }} condition
         </div>
 
         <!-- Metadata Specs Grid -->
@@ -135,7 +243,7 @@
 
           <div class="spec-label">Condition</div>
           <div class="spec-value">
-            {{ formatCondition(selectedItem.equipment_condition) }}
+            {{ formatText(selectedItem.equipment_condition) }}
           </div>
 
           <div class="spec-label">Current borrower</div>
@@ -199,161 +307,6 @@
   </div>
 </template>
 
-<script>
-import databaseData from "../../../data/database.json";
-
-export default {
-  name: "EquipmentView",
-  data() {
-    // Read the source JSON into copies; this prototype never saves it.
-    const rawAreas = databaseData.ClimbingArea || [];
-    const rawUsers = databaseData.User || [];
-    const rawEquipment = databaseData.Equipment || [];
-
-    return {
-      areas: JSON.parse(JSON.stringify(rawAreas)),
-      users: JSON.parse(JSON.stringify(rawUsers)),
-      equipmentList: JSON.parse(JSON.stringify(rawEquipment)),
-      pendingGym: "all",
-      pendingStatus: "all",
-      appliedGym: "all",
-      appliedStatus: "all",
-      selectedItem: null,
-    };
-  },
-  computed: {
-    indoorGyms() {
-      return this.areas.filter((area) => area.area_type === "indoor");
-    },
-    filteredEquipment() {
-      return this.equipmentList.filter((item) => {
-        const matchesGym =
-          this.appliedGym === "all" ||
-          item.area_id === Number(this.appliedGym);
-        const status = this.getStatus(item);
-        const matchesStatus =
-          this.appliedStatus === "all" || status === this.appliedStatus;
-        return matchesGym && matchesStatus;
-      });
-    },
-    availableCount() {
-      return this.filteredEquipment.filter(
-        (item) => this.getStatus(item) === "Available"
-      ).length;
-    },
-    borrowedCount() {
-      return this.filteredEquipment.filter(
-        (item) => this.getStatus(item) === "Borrowed"
-      ).length;
-    },
-    maintenanceCount() {
-      return this.filteredEquipment.filter(
-        (item) => this.getStatus(item) === "Maintenance"
-      ).length;
-    },
-  },
-  created() {
-    const queryId = Number(this.$route.query.selected);
-    if (queryId) {
-      const found = this.equipmentList.find((i) => i.equipment_id === queryId);
-      if (found) {
-        this.selectedItem = found;
-        return;
-      }
-    }
-    if (this.equipmentList.length > 0) {
-      this.selectedItem = this.equipmentList[0];
-    }
-  },
-  methods: {
-    formatNumber(num) {
-      return String(num).padStart(2, "0");
-    },
-    formatEquipmentType(type) {
-      const map = {
-        climbing_shoes: "Climbing shoes",
-        harness: "Harness",
-        helmet: "Helmet",
-        belay_device: "Belay device",
-        rope: "Rope",
-        crash_pad: "Crash pad",
-        chalk_bag: "Chalk bag",
-      };
-      if (map[type]) return map[type];
-      if (!type) return "Equipment";
-      const clean = type.replace(/_/g, " ");
-      return clean.charAt(0).toUpperCase() + clean.slice(1);
-    },
-    formatSize(size) {
-      if (!size || size === "one_size") return "One size";
-      return size.replace(/ x /g, " × ");
-    },
-    formatCondition(condition) {
-      const map = {
-        good: "Good",
-        new: "New",
-        needs_maintenance: "Needs maintenance",
-      };
-      return map[condition] || condition;
-    },
-    getStatus(item) {
-      if (item.equipment_condition === "needs_maintenance") {
-        return "Maintenance";
-      }
-      if (!item.equipment_availability || item.user_id !== null) {
-        return "Borrowed";
-      }
-      return "Available";
-    },
-    getStatusBannerClass(status) {
-      if (status === "Available") return "banner-available";
-      if (status === "Borrowed") return "banner-borrowed";
-      return "banner-maintenance";
-    },
-    getGymName(areaId) {
-      const gym = this.areas.find((a) => a.area_id === areaId);
-      return gym ? gym.area_name : `Gym #${areaId}`;
-    },
-    getBorrowerName(userId) {
-      if (!userId) return "None";
-      const user = this.users.find((u) => u.user_id === userId);
-      return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
-    },
-    applyFilters() {
-      this.appliedGym = this.pendingGym;
-      this.appliedStatus = this.pendingStatus;
-      if (
-        this.filteredEquipment.length > 0 &&
-        !this.filteredEquipment.some(
-          (i) => i.equipment_id === this.selectedItem?.equipment_id
-        )
-      ) {
-        this.selectedItem = this.filteredEquipment[0];
-      } else if (this.filteredEquipment.length === 0) {
-        this.selectedItem = null;
-      }
-    },
-    resetFilters() {
-      this.pendingGym = "all";
-      this.pendingStatus = "all";
-      this.appliedGym = "all";
-      this.appliedStatus = "all";
-      this.selectedItem = this.equipmentList[0] || null;
-    },
-    borrowEquipment(item) {
-      if (this.getStatus(item) !== "Available") return;
-      item.user_id = 4; // Oriane Bertone
-      item.equipment_availability = false;
-    },
-    deleteEquipment(id) {
-      this.equipmentList = this.equipmentList.filter(
-        (item) => item.equipment_id !== id
-      );
-      this.selectedItem = this.filteredEquipment[0] || null;
-    },
-  },
-};
-</script>
 
 <style scoped>
 /* Filters Row */
