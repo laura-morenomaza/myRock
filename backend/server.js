@@ -6,7 +6,8 @@ const express = require('express');
 const app = express();
 // app.set("view engine", "ejs"); // no server rendering, no problem
 // app.set("views", "views"); // no server rendering, no problem
-app.listen(process.env.WEB_PORT, '0.0.0.0',
+// Keep this prototype local until administrator authentication is enabled.
+app.listen(process.env.WEB_PORT, '127.0.0.1',
     function() { console.log("Listening on "+process.env.WEB_PORT); }
 );
 
@@ -34,7 +35,7 @@ app.use(session({
 const cors = require('cors');
 // app.use(cors()); // not enough!
 // "when responding to a credentialed request, server must specify a domain, and cannot use wild carding"
-app.use(cors({ origin: "http://127.0.0.1:5179", credentials: true, methods: [ 'GET', 'POST' ] })); 
+app.use(cors({ origin: "http://127.0.0.1:5179", credentials: true, methods: [ 'GET', 'POST', 'DELETE' ] }));
 
 // setup passport = authentication
 // const auth = require("./utils/users.auth"); 

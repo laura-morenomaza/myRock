@@ -38,6 +38,29 @@ router.post('/update/:areaId', async (request, response) => {
     response.json({ updated });
 });
 
+router.delete('/delete/:areaId', async (request, response) => {
+    const areaId = Number(request.params.areaId);
+    if (!Number.isInteger(areaId) || areaId < 1 || areaId > 2147483647) {
+        return response.status(400).json({ error: "Invalid area ID" });
+    }
+
+    try {
+        const deleted = await myrockRepo.deleteArea(areaId);
+        if (deleted === 0) {
+            return response.status(404).json({ error: "Climbing area not found" });
+        }
+
+        response.status(204).end();
+    } catch (error) {
+        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+            return response.status(409).json({
+                error: "This climbing area cannot be deleted while it has routes or equipment."
+            });
+        }
+        throw error;
+    }
+});
+
 async function areaListAction(request, response) {
     const areas = await myrockRepo.getAllAreas();
     response.json(areas);
