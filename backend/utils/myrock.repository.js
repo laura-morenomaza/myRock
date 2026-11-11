@@ -8,7 +8,10 @@ function areaValues({ area_name, area_type, address, city, country, latitude, lo
 module.exports = {
     async getAllAreas() {
         try {
-            const sql = "SELECT * FROM ClimbingArea";
+            const sql = `SELECT a.*,
+                (EXISTS (SELECT 1 FROM Route r WHERE r.area_id = a.area_id)
+                    OR EXISTS (SELECT 1 FROM Equipment e WHERE e.area_id = a.area_id)) AS has_dependencies
+                FROM ClimbingArea a`;
             const [rows] = await pool.execute(sql);
 
             return rows;

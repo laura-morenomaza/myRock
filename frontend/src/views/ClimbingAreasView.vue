@@ -33,7 +33,7 @@ onMounted(async () => {
 });
 
 async function deleteArea(area) {
-  if (deletingId.value !== null || !window.confirm(`Delete ${area.area_name}?`)) return;
+  if (area.has_dependencies || deletingId.value !== null || !window.confirm(`Delete ${area.area_name}?`)) return;
 
   deletingId.value = area.area_id;
   deleteError.value = "";
@@ -102,10 +102,14 @@ function resetFilters() {
           <button
             type="button"
             :aria-label="`Delete ${area.area_name}`"
-            :disabled="deletingId !== null"
+            :aria-describedby="area.has_dependencies ? `delete-note-${area.area_id}` : undefined"
+            :disabled="area.has_dependencies || deletingId !== null"
             @click="deleteArea(area)"
           >{{ deletingId === area.area_id ? "Deleting…" : "Delete" }}</button>
         </div>
+        <p v-if="area.has_dependencies" :id="`delete-note-${area.area_id}`" class="delete-note">
+          Remove or reassign linked routes and equipment before deleting this area.
+        </p>
       </article>
     </div>
 
@@ -133,6 +137,8 @@ function resetFilters() {
 .card h2 { font-size: 20px; }
 .type { font-size: 12px; color: #6a726a; }
 .row-actions { margin-top: auto; padding-top: 8px; }
+.row-actions button:disabled { color: #6a726a; cursor: not-allowed; text-decoration: none; }
+.delete-note { color: #4a554a; font-size: 13px; }
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 650px) { .area-filter-grid, .cards { grid-template-columns: 1fr; } }
 </style>
