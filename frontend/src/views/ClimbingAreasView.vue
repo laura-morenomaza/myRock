@@ -32,8 +32,17 @@ onMounted(async () => {
   }
 });
 
+function showDeleteBlocked(area) {
+  window.alert(`${area.area_name} cannot be deleted while it has linked routes or equipment. Remove or reassign them first.`);
+}
+
 async function deleteArea(area) {
-  if (area.has_dependencies || deletingId.value !== null || !window.confirm(`Delete ${area.area_name}?`)) return;
+  if (deletingId.value !== null) return;
+  if (area.has_dependencies) {
+    showDeleteBlocked(area);
+    return;
+  }
+  if (!window.confirm(`Delete ${area.area_name}?`)) return;
 
   deletingId.value = area.area_id;
   deleteError.value = "";
@@ -43,6 +52,11 @@ async function deleteArea(area) {
     const response = await fetch(`${apiUrl}/delete/${encodeURIComponent(area.area_id)}`, {
       method: "DELETE"
     });
+    if (response.status === 409) {
+      area.has_dependencies = true;
+      showDeleteBlocked(area);
+      return;
+    }
     if (!response.ok) {
       const result = await response.json().catch(() => null);
       deleteError.value = result?.error || "Could not delete this climbing area.";
@@ -103,7 +117,7 @@ function resetFilters() {
             type="button"
             :aria-label="`Delete ${area.area_name}`"
             :aria-describedby="area.has_dependencies ? `delete-note-${area.area_id}` : undefined"
-            :disabled="area.has_dependencies || deletingId !== null"
+            :disabled="deletingId !== null"
             @click="deleteArea(area)"
           >{{ deletingId === area.area_id ? "Deleting…" : "Delete" }}</button>
         </div>
