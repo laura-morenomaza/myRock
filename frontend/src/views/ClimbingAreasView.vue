@@ -1,7 +1,11 @@
 <script setup>
 import { computed, reactive, onMounted, ref } from "vue";
 
+const apiUrl = "http://localhost:9000/myrockapi";
 const areas = ref([]);
+const deletingId = ref(null);
+const deleteError = ref("");
+const deleteMessage = ref("");
 const countries = computed(() =>
   [...new Set(areas.value.map((area) => area.country))].sort()
 );
@@ -20,13 +24,39 @@ const visibleAreas = computed(() => {
 onMounted(async () => {
   // Fetch climbing areas from the backend API
   try {
-    const response = await fetch("http://localhost:9000/myrockapi/list");
+    const response = await fetch(`${apiUrl}/list`);
     const climbingAreas = await response.json();
-    areas.value = climbingAreas; 
+    areas.value = climbingAreas;
   } catch (error) {
     console.error("Error fetching climbing areas:", error);
   }
 });
+
+async function deleteArea(area) {
+  if (deletingId.value !== null || !window.confirm(`Delete ${area.area_name}?`)) return;
+
+  deletingId.value = area.area_id;
+  deleteError.value = "";
+  deleteMessage.value = "";
+
+  try {
+    const response = await fetch(`${apiUrl}/delete/${encodeURIComponent(area.area_id)}`, {
+      method: "DELETE"
+    });
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      deleteError.value = result?.error || "Could not delete this climbing area.";
+      return;
+    }
+
+    areas.value = areas.value.filter((record) => record.area_id !== area.area_id);
+    deleteMessage.value = `${area.area_name} was deleted.`;
+  } catch {
+    deleteError.value = "Could not reach the backend. Try again when it is running.";
+  } finally {
+    deletingId.value = null;
+  }
+}
 
 function resetFilters() {
   filters.name = "";
@@ -57,6 +87,9 @@ function resetFilters() {
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
 
+    <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+    <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
+
     <div class="cards">
       <article v-for="area in visibleAreas" :key="area.area_id" class="card">
         <p class="type">{{ area.area_type === "indoor" ? "INDOOR GYM" : "OUTDOOR AREA" }}</p>
@@ -66,7 +99,12 @@ function resetFilters() {
         <div class="row-actions">
           <RouterLink :to="{ name: 'area-show', params: { id: area.area_id } }">Show</RouterLink>
           <RouterLink :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit</RouterLink>
-          <button type="button" :aria-label="`Delete ${area.area_name}`">Delete</button>
+          <button
+            type="button"
+            :aria-label="`Delete ${area.area_name}`"
+            :disabled="deletingId !== null"
+            @click="deleteArea(area)"
+          >{{ deletingId === area.area_id ? "Deleting…" : "Delete" }}</button>
         </div>
       </article>
     </div>
