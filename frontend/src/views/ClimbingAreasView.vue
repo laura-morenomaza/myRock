@@ -1,19 +1,31 @@
 <script setup>
-import { computed, reactive } from "vue";
-import data from "../../../data/database.json";
+import { computed, reactive, onMounted, ref } from "vue";
 
-const areas = data.ClimbingArea;
-const countries = [...new Set(areas.map((area) => area.country))].sort();
+const areas = ref([]);
+const countries = computed(() =>
+  [...new Set(areas.value.map((area) => area.country))].sort()
+);
 const filters = reactive({ name: "", type: "", country: "" });
 
 const visibleAreas = computed(() => {
   const searchedName = filters.name.trim().toLocaleLowerCase();
 
-  return areas.filter((area) =>
+  return areas.value.filter((area) =>
     area.area_name.toLocaleLowerCase().includes(searchedName) &&
     (!filters.type || area.area_type === filters.type) &&
     (!filters.country || area.country === filters.country)
   );
+});
+
+onMounted(async () => {
+  // Fetch climbing areas from the backend API
+  try {
+    const response = await fetch("http://localhost:9000/myrockapi/list");
+    const climbingAreas = await response.json();
+    areas.value = climbingAreas; 
+  } catch (error) {
+    console.error("Error fetching climbing areas:", error);
+  }
 });
 
 function resetFilters() {
