@@ -1,9 +1,10 @@
 <script setup>
-  import { computed, reactive, watch } from "vue";
-  import { useRoute } from "vue-router";
-  import data from "../../../data/database.json";
+  import { computed, reactive, ref, watch } from "vue";
+  import { useRoute, useRouter } from "vue-router";
 
   const page = useRoute();
+  const router = useRouter();
+  const apiUrl = "http://localhost:9000/myrockapi";
 
   const isNew = computed(() => page.name === "area-new");
 
@@ -11,9 +12,11 @@
 
   const isForm = computed(() => isNew.value || isEditing.value);
 
-  const area = computed(() => isNew.value ? null : data.ClimbingArea.find(
-    (item) => String(item.area_id) === page.params.id
-  ));
+  const area = ref(null);
+  const loading = ref(false);
+  const loadError = ref("");
+  const saving = ref(false);
+  const saveError = ref("");
 
   const emptyArea = () => ({
     area_name: "",
@@ -27,8 +30,70 @@
 
   const form = reactive(emptyArea());
 
-  watch(() => [page.name, page.params.id], () => {
-    Object.assign(form, emptyArea(), area.value ?? {});
+  async function saveArea() {
+    if (!isForm.value || saving.value) return;
+    const routeName = page.name;
+    const areaId = page.params.id;
+    const creating = isNew.value;
+    const url = creating ? `${apiUrl}/create` : `${apiUrl}/update/${encodeURIComponent(areaId)}`;
+    const stillOnForm = () => page.name === routeName && page.params.id === areaId;
+    saving.value = true;
+    saveError.value = "";
+
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form)
+      });
+
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.error || "Could not save the climbing area.");
+      }
+
+      const savedId = creating ? (await response.json()).areaId : areaId;
+      if (stillOnForm()) {
+        await router.push({ name: "area-show", params: { id: savedId } });
+      }
+    } catch (error) {
+      if (stillOnForm()) {
+        saveError.value = error.message;
+      }
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  watch(() => [page.name, page.params.id], async ([routeName, areaId], _, onCleanup) => {
+    const controller = new AbortController();
+    onCleanup(() => controller.abort());
+
+    area.value = null;
+    loadError.value = "";
+    saveError.value = "";
+    loading.value = routeName !== "area-new";
+    Object.assign(form, emptyArea());
+
+    if (routeName === "area-new") return;
+
+    try {
+      const url = `${apiUrl}/show/${encodeURIComponent(areaId)}`;
+      const response = await fetch(url, { signal: controller.signal });
+      if (response.status === 404) return;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+      const record = await response.json();
+      if (controller.signal.aborted) return;
+      area.value = record;
+      for (const field of Object.keys(form)) {
+        form[field] = record[field] ?? "";
+      }
+    } catch {
+      if (!controller.signal.aborted) loadError.value = "Could not load this climbing area.";
+    } finally {
+      if (!controller.signal.aborted) loading.value = false;
+    }
   }, { immediate: true });
 
 </script>
@@ -39,7 +104,9 @@
       ← Back to climbing areas
     </RouterLink>
 
-    <template v-if="isNew || area">
+    <p v-if="loading" role="status">Loading climbing area…</p>
+    <p v-else-if="loadError" role="alert">{{ loadError }}</p>
+    <template v-else-if="isNew || area">
     <div class="page-heading">
       <div>
         <h1>{{ isNew ? "Add climbing area" : isEditing ? "Edit climbing area" : area.area_name }}</h1>
@@ -48,11 +115,11 @@
       <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
     </div>
 
-    <form v-if="isForm" class="record-panel" @submit.prevent>
+    <form v-if="isForm" class="record-panel" @submit.prevent="saveArea">
       <div class="form-grid">
       <label>
         <span>Name</span>
-        <input v-model="form.area_name" type="text" required />
+        <input v-model="form.area_name" type="text" maxlength="80" required />
       </label>
 
       <label>
@@ -66,30 +133,32 @@
 
       <label>
         <span>Address</span>
-        <input v-model="form.address" type="text" required />
+        <input v-model="form.address" type="text" maxlength="150" required />
       </label>
 
       <label>
         <span>City</span>
-        <input v-model="form.city" type="text" required />
+        <input v-model="form.city" type="text" maxlength="60" required />
       </label>
 
       <label>
         <span>Country</span>
-        <input v-model="form.country" type="text" required />
+        <input v-model="form.country" type="text" maxlength="60" required />
       </label>
 
       <label>
         <span>Latitude</span>
-        <input v-model="form.latitude" type="number" step="any" />
+        <input v-model="form.latitude" type="number" min="-90" max="90" step="any" aria-describedby="area-coordinate-hint" />
       </label>
 
       <label>
         <span>Longitude</span>
-        <input v-model="form.longitude" type="number" step="any" />
+        <input v-model="form.longitude" type="number" min="-180" max="180" step="any" aria-describedby="area-coordinate-hint" />
       </label>
 
       </div>
+      <p id="area-coordinate-hint">Enter both coordinates or leave both blank.</p>
+      <p v-if="saveError" role="alert">{{ saveError }}</p>
       <div class="record-actions button-group">
         <RouterLink
           class="action-button action-button-outline"
@@ -101,9 +170,8 @@
         <button
           type="submit"
           class="action-button action-button-primary"
-        >
-          Submit
-        </button>
+          :disabled="saving"
+        >{{ saving ? "Saving…" : "Submit" }}</button>
       </div>
     </form>
 

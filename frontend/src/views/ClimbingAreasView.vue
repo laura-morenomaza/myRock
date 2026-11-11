@@ -1,20 +1,76 @@
 <script setup>
-import { computed, reactive } from "vue";
-import data from "../../../data/database.json";
+import { computed, reactive, onMounted, ref } from "vue";
 
-const areas = data.ClimbingArea;
-const countries = [...new Set(areas.map((area) => area.country))].sort();
+const apiUrl = "http://localhost:9000/myrockapi";
+const areas = ref([]);
+const deletingId = ref(null);
+const deleteError = ref("");
+const deleteMessage = ref("");
+const countries = computed(() =>
+  [...new Set(areas.value.map((area) => area.country))].sort()
+);
 const filters = reactive({ name: "", type: "", country: "" });
 
 const visibleAreas = computed(() => {
   const searchedName = filters.name.trim().toLocaleLowerCase();
 
-  return areas.filter((area) =>
+  return areas.value.filter((area) =>
     area.area_name.toLocaleLowerCase().includes(searchedName) &&
     (!filters.type || area.area_type === filters.type) &&
     (!filters.country || area.country === filters.country)
   );
 });
+
+onMounted(async () => {
+  // Fetch climbing areas from the backend API
+  try {
+    const response = await fetch(`${apiUrl}/list`);
+    const climbingAreas = await response.json();
+    areas.value = climbingAreas;
+  } catch (error) {
+    console.error("Error fetching climbing areas:", error);
+  }
+});
+
+function showDeleteBlocked(area) {
+  window.alert(`${area.area_name} cannot be deleted while it has linked routes or equipment. Remove or reassign them first.`);
+}
+
+async function deleteArea(area) {
+  if (deletingId.value !== null) return;
+  if (area.has_dependencies) {
+    showDeleteBlocked(area);
+    return;
+  }
+  if (!window.confirm(`Delete ${area.area_name}?`)) return;
+
+  deletingId.value = area.area_id;
+  deleteError.value = "";
+  deleteMessage.value = "";
+
+  try {
+    const response = await fetch(`${apiUrl}/delete/${encodeURIComponent(area.area_id)}`, {
+      method: "DELETE"
+    });
+    if (response.status === 409) {
+      area.has_dependencies = true;
+      showDeleteBlocked(area);
+      return;
+    }
+    if (!response.ok) {
+      const result = await response.json().catch(() => null);
+      deleteError.value = result?.error || "Could not delete this climbing area.";
+      return;
+    }
+
+    areas.value = areas.value.filter((record) => record.area_id !== area.area_id);
+    deleteMessage.value = `${area.area_name} was deleted.`;
+  } catch {
+    deleteError.value = "Could not reach the backend. Try again when it is running.";
+  } finally {
+    deletingId.value = null;
+  }
+}
 
 function resetFilters() {
   filters.name = "";
@@ -45,6 +101,9 @@ function resetFilters() {
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
 
+    <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+    <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
+
     <div class="cards">
       <article v-for="area in visibleAreas" :key="area.area_id" class="card">
         <p class="type">{{ area.area_type === "indoor" ? "INDOOR GYM" : "OUTDOOR AREA" }}</p>
@@ -54,8 +113,17 @@ function resetFilters() {
         <div class="row-actions">
           <RouterLink :to="{ name: 'area-show', params: { id: area.area_id } }">Show</RouterLink>
           <RouterLink :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit</RouterLink>
-          <button type="button" :aria-label="`Delete ${area.area_name}`">Delete</button>
+          <button
+            type="button"
+            :aria-label="`Delete ${area.area_name}`"
+            :aria-describedby="area.has_dependencies ? `delete-note-${area.area_id}` : undefined"
+            :disabled="deletingId !== null"
+            @click="deleteArea(area)"
+          >{{ deletingId === area.area_id ? "Deleting…" : "Delete" }}</button>
         </div>
+        <p v-if="area.has_dependencies" :id="`delete-note-${area.area_id}`" class="delete-note">
+          Remove or reassign linked routes and equipment before deleting this area.
+        </p>
       </article>
     </div>
 
@@ -83,6 +151,8 @@ function resetFilters() {
 .card h2 { font-size: 20px; }
 .type { font-size: 12px; color: #6a726a; }
 .row-actions { margin-top: auto; padding-top: 8px; }
+.row-actions button:disabled { color: #6a726a; cursor: not-allowed; text-decoration: none; }
+.delete-note { color: #4a554a; font-size: 13px; }
 @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 650px) { .area-filter-grid, .cards { grid-template-columns: 1fr; } }
 </style>
