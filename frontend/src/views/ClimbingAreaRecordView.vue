@@ -31,10 +31,12 @@
   const form = reactive(emptyArea());
 
   async function saveArea() {
-    if (!isEditing.value || saving.value) return;
+    if (!isForm.value || saving.value) return;
+    const routeName = page.name;
     const areaId = page.params.id;
-    const url = `${apiUrl}/update/${encodeURIComponent(areaId)}`;
-    const changes = { area_name: form.area_name };
+    const creating = isNew.value;
+    const url = creating ? `${apiUrl}/create` : `${apiUrl}/update/${encodeURIComponent(areaId)}`;
+    const stillOnForm = () => page.name === routeName && page.params.id === areaId;
     saving.value = true;
     saveError.value = "";
 
@@ -42,7 +44,7 @@
       const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(changes)
+        body: JSON.stringify(form)
       });
 
       if (!response.ok) {
@@ -50,11 +52,12 @@
         throw new Error(result?.error || "Could not save the climbing area.");
       }
 
-      if (isEditing.value && page.params.id === areaId) {
-        await router.push({ name: "area-show", params: { id: areaId } });
+      const savedId = creating ? (await response.json()).areaId : areaId;
+      if (stillOnForm()) {
+        await router.push({ name: "area-show", params: { id: savedId } });
       }
     } catch (error) {
-      if (isEditing.value && page.params.id === areaId) {
+      if (stillOnForm()) {
         saveError.value = error.message;
       }
     } finally {
@@ -83,7 +86,9 @@
       const record = await response.json();
       if (controller.signal.aborted) return;
       area.value = record;
-      Object.assign(form, record);
+      for (const field of Object.keys(form)) {
+        form[field] = record[field] ?? "";
+      }
     } catch {
       if (!controller.signal.aborted) loadError.value = "Could not load this climbing area.";
     } finally {
@@ -105,7 +110,7 @@
     <div class="page-heading">
       <div>
         <h1>{{ isNew ? "Add climbing area" : isEditing ? "Edit climbing area" : area.area_name }}</h1>
-        <p class="page-subtitle">{{ isEditing ? "You can edit the climbing area name." : isForm ? "Enter the climbing area details below." : "Climbing area datasheet" }}</p>
+        <p class="page-subtitle">{{ isForm ? "Enter the climbing area details below." : "Climbing area datasheet" }}</p>
       </div>
       <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
     </div>
@@ -119,7 +124,7 @@
 
       <label>
         <span>Type</span>
-        <select v-model="form.area_type" :disabled="isEditing" required>
+        <select v-model="form.area_type" required>
           <option disabled value="">Select a type</option>
           <option value="indoor">Indoor gym</option>
           <option value="outdoor">Outdoor area</option>
@@ -128,30 +133,31 @@
 
       <label>
         <span>Address</span>
-        <input v-model="form.address" type="text" :disabled="isEditing" required />
+        <input v-model="form.address" type="text" maxlength="150" required />
       </label>
 
       <label>
         <span>City</span>
-        <input v-model="form.city" type="text" :disabled="isEditing" required />
+        <input v-model="form.city" type="text" maxlength="60" required />
       </label>
 
       <label>
         <span>Country</span>
-        <input v-model="form.country" type="text" :disabled="isEditing" required />
+        <input v-model="form.country" type="text" maxlength="60" required />
       </label>
 
       <label>
         <span>Latitude</span>
-        <input v-model="form.latitude" type="number" step="any" :disabled="isEditing" />
+        <input v-model="form.latitude" type="number" min="-90" max="90" step="any" aria-describedby="area-coordinate-hint" />
       </label>
 
       <label>
         <span>Longitude</span>
-        <input v-model="form.longitude" type="number" step="any" :disabled="isEditing" />
+        <input v-model="form.longitude" type="number" min="-180" max="180" step="any" aria-describedby="area-coordinate-hint" />
       </label>
 
       </div>
+      <p id="area-coordinate-hint">Enter both coordinates or leave both blank.</p>
       <p v-if="saveError" role="alert">{{ saveError }}</p>
       <div class="record-actions button-group">
         <RouterLink
