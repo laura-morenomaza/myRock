@@ -1,4 +1,4 @@
-const pool = require('./db.include.js');
+const pool = require('../db.include.js');
 
 // The INSERT and UPDATE statements use this same column order.
 function areaValues({ area_name, area_type, address, city, country, latitude, longitude }) {
