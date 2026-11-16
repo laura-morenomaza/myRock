@@ -8,7 +8,8 @@ Node.js and Express backend for myRock, a climbing logbook application. This dir
 backend/
 ├── controllers/
 │   ├── auth.route.js                 # Authentication placeholder
-│   └── climbing-areas.route.js       # Climbing areas endpoints
+│   ├── climbing-areas.route.js       # Climbing areas endpoints
+│   └── routes.route.js               # Routes API placeholder
 ├── static/
 │   └── ping.txt
 ├── utils/
@@ -17,6 +18,7 @@ backend/
 │   │   └── myrock.logic.js           # Work in progress
 │   ├── repository/
 │   │   ├── climbing-areas.repository.js  # Climbing areas SQL queries
+│   │   ├── routes.repository.js     # Course example awaiting adaptation
 │   │   └── users.repository.js      # User repository placeholder
 │   └── users.auth.js                 # Authentication placeholder
 └── server.js                        # Express entry point
