@@ -1,16 +1,23 @@
 <script setup>
-import { computed, reactive, ref } from "vue";
+import { computed, onMounted, reactive, ref } from "vue";
 import {
-  areas, routes, routeTypes, wallProfiles, routeStatuses, areaName, optionLabel,
+  requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel,
 } from "../data/routes";
 
+const areas = ref([]);
+const routes = ref([]);
+const loading = ref(true);
+const loadError = ref("");
+const deletingId = ref(null);
+const deleteError = ref("");
+const deleteMessage = ref("");
 const emptyFilters = () => ({ name: "", area: "", type: "", difficulty: "", profile: "", status: "" });
 const filters = reactive(emptyFilters());
 const appliedFilters = ref(emptyFilters());
-const grades = [...new Set(routes.map((route) => route.difficulty_level))].sort();
+const grades = computed(() => [...new Set(routes.value.map((route) => route.difficulty_level))].sort());
 const visibleRoutes = computed(() => {
   const filter = appliedFilters.value;
-  return routes.filter((route) =>
+  return routes.value.filter((route) =>
     route.route_name.toLocaleLowerCase().includes(filter.name.trim().toLocaleLowerCase()) &&
     (!filter.area || route.area_id === Number(filter.area)) &&
     (!filter.type || route.route_type === filter.type) &&
@@ -19,6 +26,34 @@ const visibleRoutes = computed(() => {
     (!filter.status || route.route_status === filter.status)
   );
 });
+
+onMounted(async () => {
+  try {
+    [routes.value, areas.value] = await Promise.all([
+      requestCatalogue("/routes/list"), requestCatalogue("/list"),
+    ]);
+  } catch {
+    loadError.value = "Could not load the routes catalogue. Reload the page to try again.";
+  } finally {
+    loading.value = false;
+  }
+});
+
+async function deleteRoute(route) {
+  if (deletingId.value !== null || !window.confirm(`Delete ${route.route_name}?`)) return;
+  deletingId.value = route.route_id;
+  deleteError.value = "";
+  deleteMessage.value = "";
+  try {
+    await requestCatalogue(`/routes/delete/${route.route_id}`, { method: "DELETE" });
+    routes.value = routes.value.filter((record) => record.route_id !== route.route_id);
+    deleteMessage.value = `${route.route_name} was deleted.`;
+  } catch (error) {
+    deleteError.value = error.status ? error.message : "Could not delete the route. Try again.";
+  } finally {
+    deletingId.value = null;
+  }
+}
 
 function applyFilters() {
   appliedFilters.value = { ...filters };
@@ -40,7 +75,9 @@ function resetFilters() {
       <RouterLink class="action-button action-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
     </div>
 
-    <form class="filter-form" aria-label="Filter routes" @submit.prevent="applyFilters">
+    <p v-if="loading" role="status">Loading routes…</p>
+    <p v-if="loadError" role="alert">{{ loadError }}</p>
+    <form v-if="!loading && !loadError" class="filter-form" aria-label="Filter routes" @submit.prevent="applyFilters">
       <div class="filter-grid">
         <label class="filter-field">
           <span class="sr-only">Name</span>
@@ -91,7 +128,9 @@ function resetFilters() {
       </div>
     </form>
 
-    <div class="data-table-container" tabindex="0" aria-label="Routes table, scroll horizontally to see all columns">
+    <p v-if="deleteError" role="alert">{{ deleteError }}</p>
+    <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
+    <div v-if="!loading && !loadError" class="data-table-container" tabindex="0" aria-label="Routes table, scroll horizontally to see all columns">
       <table class="data-table">
         <caption class="sr-only">Routes and their climbing areas, types, difficulties, profiles, statuses and actions</caption>
         <thead>
@@ -108,7 +147,7 @@ function resetFilters() {
         <tbody>
           <tr v-for="route in visibleRoutes" :key="route.route_id">
             <th scope="row">{{ route.route_name }}</th>
-            <td>{{ areaName(route.area_id) }}</td>
+            <td>{{ route.area_name }}</td>
             <td>{{ optionLabel(routeTypes, route.route_type) }}</td>
             <td>{{ route.difficulty_level }}</td>
             <td>{{ optionLabel(wallProfiles, route.wall_profile) }}</td>
@@ -117,7 +156,7 @@ function resetFilters() {
               <div class="row-actions">
                 <RouterLink :to="{ name: 'route-show', params: { id: route.route_id } }" :aria-label="`Show ${route.route_name}`">Show</RouterLink>
                 <RouterLink :to="{ name: 'route-edit', params: { id: route.route_id } }" :aria-label="`Edit ${route.route_name}`">Edit</RouterLink>
-                <button type="button" :aria-label="`Delete ${route.route_name}`">Delete</button>
+                <button type="button" :aria-label="`Delete ${route.route_name}`" :disabled="deletingId !== null" @click="deleteRoute(route)">{{ deletingId === route.route_id ? 'Deleting…' : 'Delete' }}</button>
               </div>
             </td>
           </tr>
