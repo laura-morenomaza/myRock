@@ -24,7 +24,7 @@ backend/
 └── server.js                        # Express entry point
 ```
 
-`server.js` mounts Climbing Areas at `/myrockapi`, Routes at `/myrockapi/routes`
+`server.js` mounts Climbing Areas at `/api/climbing-areas`, Routes at `/api/routes`
 and `ping.txt` at `/static/ping.txt`.
 
 ## Request flow
@@ -34,8 +34,8 @@ Frontend → Express route/controller → Repository → MySQL
 Frontend ← HTTP response           ← Results    ← MySQL
 ```
 
-The Routes views use `GET /myrockapi/list` for area choices and call the
-following endpoints under `/myrockapi/routes`.
+The Routes views use `GET /api/climbing-areas/list` for area choices and call the
+following endpoints under `/api/routes`.
 
 | Method and path | Result |
 | --- | --- |
@@ -45,7 +45,7 @@ following endpoints under `/myrockapi/routes`.
 | `POST /update/:routeId` | Updates the six editable route fields. |
 | `DELETE /delete/:routeId` | Deletes the route or returns `409` if it has linked climbing attempts. |
 
-The Routes frontend defaults to `http://127.0.0.1:9000/myrockapi`. Set
+The Routes frontend defaults to `http://127.0.0.1:9000/api`. Set
 `VUE_APP_API_URL` for the frontend build to change that API base URL.
 
 ## Local setup

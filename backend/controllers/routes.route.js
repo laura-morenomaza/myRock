@@ -51,7 +51,7 @@ router.post(['/create', '/update/:routeId'], async (request, response) => {
 
     if (request.routeId === undefined) {
         const routeId = await routesRepo.createRoute(route);
-        return response.location(`/myrockapi/routes/show/${routeId}`).status(201).json({ routeId });
+        return response.location(`${request.baseUrl}/show/${routeId}`).status(201).json({ routeId });
     }
     const updated = await routesRepo.updateRoute(request.routeId, route);
     if (!updated) return response.status(404).json({ error: 'Route not found.' });

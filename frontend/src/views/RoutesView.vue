@@ -30,7 +30,7 @@ const visibleRoutes = computed(() => {
 onMounted(async () => {
   try {
     [routes.value, areas.value] = await Promise.all([
-      requestCatalogue("/routes/list"), requestCatalogue("/list"),
+      requestCatalogue("/routes/list"), requestCatalogue("/climbing-areas/list"),
     ]);
   } catch {
     loadError.value = "Could not load the routes catalogue. Reload the page to try again.";

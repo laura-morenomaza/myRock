@@ -1,4 +1,4 @@
-const apiUrl = process.env.VUE_APP_API_URL || "http://127.0.0.1:9000/myrockapi";
+const apiUrl = process.env.VUE_APP_API_URL || "http://127.0.0.1:9000/api";
 
 export const routeTypes = [
   { value: "boulder", label: "Boulder" },
