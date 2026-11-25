@@ -55,8 +55,7 @@ app.use(cors({
 app.use('/static', express.static(__dirname + '/static'));
 
 const climbingAreasRouter = require('./controllers/climbing-areas.route.js');
-app.use('/myrockapi', climbingAreasRouter);
-app.use('/climbing-areas', climbingAreasRouter);
+app.use('/api/climbing-areas', climbingAreasRouter);
 
 // Default health route
 app.get('/', (request, response) => {
@@ -76,6 +75,11 @@ app.use((err, request, response, next) => {
     });
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, '127.0.0.1', (error) => {
+    if (error) {
+        console.error(`Could not start the backend on port ${PORT}: ${error.message}`);
+        process.exitCode = 1;
+        return;
+    }
     console.log(`Listening on http://127.0.0.1:${PORT}`);
 });

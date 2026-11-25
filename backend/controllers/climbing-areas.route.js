@@ -2,6 +2,15 @@ const express = require('express');
 const router = express.Router();
 const climbingAreasRepo = require('../utils/repository/climbing-areas.repository.js');
 
+router.get('/list', areaListAction);
+router.get('/map', areaMapAction);
+router.get('/show/:areaId', areaShowAction);
+router.get('/del/:areaId', areaDeleteAction);
+router.post('/update/:areaId', areaUpdateAction);
+router.post('/create', areaCreateAction);
+router.delete('/delete/:areaId', areaDeleteAction);
+
+
 function isValidAreaId(areaId) {
     return Number.isInteger(areaId) && areaId > 0 && areaId <= 2147483647;
 }
@@ -50,13 +59,12 @@ function validateArea(body) {
     return { area };
 }
 
-router.get('/list', areaListAction);
-router.get('/map', async (request, response) => {
+async function areaMapAction(request, response) {
     const areas = await climbingAreasRepo.getMapAreas();
-    response.json(areas);
-});
+    response.send(JSON.stringify(areas));
+}
 
-router.get('/show/:areaId', async (request, response) => {
+async function areaShowAction(request, response) {
     const areaId = Number(request.params.areaId);
     if (!isValidAreaId(areaId)) {
         return response.status(400).json({ error: 'Invalid area ID' });
@@ -67,18 +75,18 @@ router.get('/show/:areaId', async (request, response) => {
         return response.status(404).json({ error: 'Climbing area not found' });
     }
 
-    response.json(area);
-});
+    response.send(JSON.stringify(area));
+}
 
-router.post('/create', async (request, response) => {
+async function areaCreateAction(request, response) {
     const { area, error } = validateArea(request.body);
     if (error) return response.status(400).json({ error });
 
     const areaId = await climbingAreasRepo.createArea(area);
-    response.location(`/myrockapi/show/${areaId}`).status(201).json({ areaId });
-});
+    response.location(`${request.baseUrl}/show/${areaId}`).status(201).json({ areaId });
+}
 
-router.post('/update/:areaId', async (request, response) => {
+async function areaUpdateAction(request, response) {
     const { area, error } = validateArea(request.body);
     if (error) return response.status(400).json({ error });
 
@@ -99,7 +107,7 @@ router.post('/update/:areaId', async (request, response) => {
             return response.status(404).json({ error: 'Climbing area not found' });
         }
 
-        response.json({ updated, rowsUpdated: updated });
+        response.send(JSON.stringify({ updated, rowsUpdated: updated }));
     } catch (err) {
         if (err.code === 'ER_SIGNAL_EXCEPTION') {
             return response.status(409).json({
@@ -108,7 +116,7 @@ router.post('/update/:areaId', async (request, response) => {
         }
         throw err;
     }
-});
+}
 
 async function areaDeleteAction(request, response) {
     const areaId = Number(request.params.areaId);
@@ -125,7 +133,7 @@ async function areaDeleteAction(request, response) {
         if (request.method === 'DELETE') {
             return response.status(204).end();
         }
-        return response.json({ rowsDeleted: deleted });
+        return response.send(JSON.stringify({ rowsDeleted: deleted }));
     } catch (err) {
         if (err.code === 'ER_ROW_IS_REFERENCED_2') {
             return response.status(409).json({
@@ -136,8 +144,6 @@ async function areaDeleteAction(request, response) {
     }
 }
 
-router.delete('/delete/:areaId', areaDeleteAction);
-router.get('/del/:areaId', areaDeleteAction);
 
 async function areaListAction(request, response) {
     const filters = {};
@@ -148,7 +154,7 @@ async function areaListAction(request, response) {
         filters.area_type = request.query.type;
     }
     const areas = await climbingAreasRepo.getAllAreas(filters);
-    response.json(areas);
+    response.send(JSON.stringify(areas));
 }
 
 module.exports = router;
