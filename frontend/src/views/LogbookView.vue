@@ -1,31 +1,45 @@
 <script setup>
-  import { computed, reactive } from "vue";
-  import data from "../../../data/database.json";
+  import { computed, reactive, ref, onMounted } from "vue";
+
   import indoorThumbnail from "../assets/images/logbook-indoor.png";
   import outdoorThumbnail from "../assets/images/logbook-outdoor.png";
 
-  // Demo account until login is connected. The JSON is only read.
-  const attempts = data.ClimbingAttempt.filter((attempt) => attempt.user_id === 6);
-  const routes = data.Route;
-  const areas = data.ClimbingArea;
+  const attempts = ref([]);
+  const apiUrl = "http://localhost:9000/logbookapi";
+  // Temporary account until login is connected.
+  const userId = 2;
+  const routes = ref([]);
+  const areas = ref([]);
+  const loading = ref(true);
+  const errorMessage = ref("");
+  const deletingId = ref(null);
 
-  // Count each completed route once, even if it has several successful attempts.
-  const completedAttempts = attempts.filter((attempt) => attempt.result === "completed");
-  const completedRoutes = new Set(completedAttempts.map((attempt) => attempt.route_id)).size;
-  const successRate = attempts.length ? Math.round(completedAttempts.length / attempts.length * 100) : 0;
+  const completedAttempts = computed(() =>
+      attempts.value.filter((attempt) => attempt.result === "completed")
+  );
+
+  const completedRoutes = computed(() =>
+      new Set(completedAttempts.value.map((attempt) => attempt.route_id)).size
+  );
+
+  const successRate = computed(() =>
+      attempts.value.length
+          ? Math.round(completedAttempts.value.length / attempts.value.length * 100)
+          : 0
+  );
 
   // Find a route with the corresponding ID.
   function findRoute(routeId) {
-    return routes.find((route) => route.route_id === routeId);
+    return routes.value.find((route) => route.route_id === routeId);
   }
 
   function areaForRoute(routeId) {
     const route = findRoute(routeId);
-    return areas.find((area) => area.area_id === route?.area_id);
+    return areas.value.find((area) => area.area_id === route?.area_id);
   }
 
   const filters = reactive({ route: "", area: "", result: "" });
-  const visibleAttempts = computed(() => attempts
+  const visibleAttempts = computed(() => attempts.value
     .filter((attempt) => !filters.route || String(attempt.route_id) === filters.route)
     .filter((attempt) => !filters.area || String(areaForRoute(attempt.route_id)?.area_id) === filters.area)
     .filter((attempt) => !filters.result || attempt.result === filters.result)
@@ -42,6 +56,53 @@
     return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" })
       .format(new Date(value.replace(" ", "T")));
   }
+
+  async function getAllData() {
+    loading.value = true;
+    errorMessage.value = "";
+    try {
+      routes.value = await sendWebRequest(apiUrl + "/routes");
+      areas.value = await sendWebRequest(apiUrl + "/areas");
+      attempts.value = await sendWebRequest(apiUrl + "/user/" + userId);
+    } catch (error) {
+      errorMessage.value = "Could not load the logbook. Check that the backend is running.";
+      console.error(error);
+    } finally {
+      loading.value = false;
+    }
+  }
+
+  async function sendDelRequest(attemptId) {
+    if (deletingId.value !== null) return;
+    deletingId.value = attemptId;
+    errorMessage.value = "";
+    try {
+      await sendWebRequest(apiUrl + "/del/" + attemptId);
+      await getAllData();
+    } catch (error) {
+      errorMessage.value = "Could not delete this attempt. Please try again.";
+      console.error(error);
+    } finally {
+      deletingId.value = null;
+    }
+  }
+
+async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null) {
+    const response = await fetch(url, {
+        credentials: "include",
+        method: methodParam,
+        body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+    });
+    if (!response.ok) {
+        throw new Error(`Response status: ${response.status}`);
+    }
+    const result = await response.json();
+    console.log(result);
+    return result;
+}
+
+  onMounted(getAllData);
+
 </script>
 
 <template>
@@ -82,6 +143,9 @@
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
 
+    <p v-if="loading" role="status">Loading attempts…</p>
+    <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
+
     <ul class="attempt-list" aria-labelledby="recent-attempts-title">
       <li v-for="attempt in visibleAttempts" :key="attempt.attempt_id" class="attempt-card">
         <img
@@ -105,11 +169,11 @@
         <div class="row-actions attempt-actions">
           <RouterLink :to="{ name: 'attempt-show', params: { id: attempt.attempt_id } }" :aria-label="`Show attempt on ${findRoute(attempt.route_id)?.route_name}`">Show</RouterLink>
           <RouterLink :to="{ name: 'attempt-edit', params: { id: attempt.attempt_id } }" :aria-label="`Edit attempt on ${findRoute(attempt.route_id)?.route_name}`">Edit</RouterLink>
-          <button type="button" :aria-label="`Delete attempt on ${findRoute(attempt.route_id)?.route_name}`">Delete</button>
+          <button type="button" :disabled="deletingId !== null" @click="sendDelRequest(attempt.attempt_id)" :aria-label="`Delete attempt on ${findRoute(attempt.route_id)?.route_name}`">{{ deletingId === attempt.attempt_id ? "Deleting…" : "Delete" }}</button>
         </div>
       </li>
     </ul>
-    <div v-if="visibleAttempts.length === 0" class="content-empty">
+    <div v-if="!loading && !errorMessage && visibleAttempts.length === 0" class="content-empty">
       <strong>No attempts found</strong>
       <p>Try different filters or record your next attempt.</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
