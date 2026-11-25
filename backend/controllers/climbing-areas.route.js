@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const myrockRepo = require('../utils/myrock.repository.js');
+const climbingAreasRepo = require('../utils/repository/climbing-areas.repository.js');
 
 function isValidAreaId(areaId) {
     return Number.isInteger(areaId) && areaId > 0 && areaId <= 2147483647;
@@ -57,7 +57,7 @@ router.get('/show/:areaId', async (request, response) => {
         return response.status(400).json({ error: "Invalid area ID" });
     }
 
-    const area = await myrockRepo.getAreaById(areaId);
+    const area = await climbingAreasRepo.getAreaById(areaId);
     if (!area) {
         return response.status(404).json({ error: "Climbing area not found" });
     }
@@ -69,7 +69,7 @@ router.post('/create', async (request, response) => {
     const { area, error } = validateArea(request.body);
     if (error) return response.status(400).json({ error });
 
-    const areaId = await myrockRepo.createArea(area);
+    const areaId = await climbingAreasRepo.createArea(area);
     response.location(`/myrockapi/show/${areaId}`).status(201).json({ areaId });
 });
 
@@ -83,7 +83,7 @@ router.post('/update/:areaId', async (request, response) => {
     if (error) return response.status(400).json({ error });
 
     try {
-        const updated = await myrockRepo.updateArea(areaId, area);
+        const updated = await climbingAreasRepo.updateArea(areaId, area);
         if (updated === 0) {
             return response.status(404).json({ error: "Climbing area not found" });
         }
@@ -106,7 +106,7 @@ router.delete('/delete/:areaId', async (request, response) => {
     }
 
     try {
-        const deleted = await myrockRepo.deleteArea(areaId);
+        const deleted = await climbingAreasRepo.deleteArea(areaId);
         if (deleted === 0) {
             return response.status(404).json({ error: "Climbing area not found" });
         }
@@ -123,7 +123,7 @@ router.delete('/delete/:areaId', async (request, response) => {
 });
 
 async function areaListAction(request, response) {
-    const areas = await myrockRepo.getAllAreas();
+    const areas = await climbingAreasRepo.getAllAreas();
     response.json(areas);
 }
 

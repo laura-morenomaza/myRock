@@ -20,12 +20,12 @@ const bodyParser = require("body-parser");
 app.use(bodyParser.json({ type: ["application/json", "text/plain"] }), bodyParser.urlencoded({ extended: true }));
 
 // setup serverside session storage
+const { randomBytes } = require("node:crypto");
 const session = require("express-session");
 app.use(session({
-    secret: "SecretRandomStringDskghadslkghdlkghdghaksdghdksh",
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
     saveUninitialized: true,
-    // cookie: { maxAge: 1000 * 60 * 60 * 24 }, // 1 day in msec
-    cookie: { maxAge: 1000 * 60 * 60 * 24, httpOnly: false, secure: false }, // PASSPORT
+    cookie: { maxAge: 1000 * 60 * 60 * 24, httpOnly: true, secure: "auto" },
     resave: false
 })); 
 // if (request.session.cart===undefined) request.session.cart = [];
@@ -44,7 +44,8 @@ app.use(cors({ origin: "http://127.0.0.1:5179", credentials: true, methods: [ 'G
 
 // setup additional routes
 app.use("/static", express.static(__dirname + '/static'));  
-app.use('/myrockapi', require('./controllers/myrockapi.route.js'));
+app.use('/myrockapi', require('./controllers/climbing-areas.route.js'));
+app.use('/logbookapi', require('./controllers/logbook.route.js'));
 
 // Setup default route = 'GET' as a HTTP VERB, not as a 'getter' of some data!
 app.get('/', (request, response) => { 
