@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const myrockRepo = require('../utils/myrock.repository.js');
+const climbingAreasRepo = require('../utils/repository/climbing-areas.repository.js');
 
 function isValidAreaId(areaId) {
     return Number.isInteger(areaId) && areaId > 0 && areaId <= 2147483647;
@@ -51,15 +51,20 @@ function validateArea(body) {
 }
 
 router.get('/list', areaListAction);
+router.get('/map', async (request, response) => {
+    const areas = await climbingAreasRepo.getMapAreas();
+    response.json(areas);
+});
+
 router.get('/show/:areaId', async (request, response) => {
     const areaId = Number(request.params.areaId);
     if (!isValidAreaId(areaId)) {
-        return response.status(400).json({ error: "Invalid area ID" });
+        return response.status(400).json({ error: 'Invalid area ID' });
     }
 
-    const area = await myrockRepo.getAreaById(areaId);
+    const area = await climbingAreasRepo.getAreaById(areaId);
     if (!area) {
-        return response.status(404).json({ error: "Climbing area not found" });
+        return response.status(404).json({ error: 'Climbing area not found' });
     }
 
     response.json(area);
@@ -69,61 +74,80 @@ router.post('/create', async (request, response) => {
     const { area, error } = validateArea(request.body);
     if (error) return response.status(400).json({ error });
 
-    const areaId = await myrockRepo.createArea(area);
+    const areaId = await climbingAreasRepo.createArea(area);
     response.location(`/myrockapi/show/${areaId}`).status(201).json({ areaId });
 });
 
 router.post('/update/:areaId', async (request, response) => {
-    const areaId = Number(request.params.areaId);
-    if (!isValidAreaId(areaId)) {
-        return response.status(400).json({ error: "Invalid area ID" });
-    }
-
     const { area, error } = validateArea(request.body);
     if (error) return response.status(400).json({ error });
 
+    // Support the Step04 template convention where id "0" inserts a new record.
+    if (request.params.areaId === '0') {
+        const areaId = await climbingAreasRepo.createArea(area);
+        return response.status(201).json({ areaId, operation: 'INSERT' });
+    }
+
+    const areaId = Number(request.params.areaId);
+    if (!isValidAreaId(areaId)) {
+        return response.status(400).json({ error: 'Invalid area ID' });
+    }
+
     try {
-        const updated = await myrockRepo.updateArea(areaId, area);
+        const updated = await climbingAreasRepo.updateArea(areaId, area);
         if (updated === 0) {
-            return response.status(404).json({ error: "Climbing area not found" });
+            return response.status(404).json({ error: 'Climbing area not found' });
         }
 
-        response.json({ updated });
-    } catch (error) {
-        if (error.code === 'ER_SIGNAL_EXCEPTION') {
+        response.json({ updated, rowsUpdated: updated });
+    } catch (err) {
+        if (err.code === 'ER_SIGNAL_EXCEPTION') {
             return response.status(409).json({
                 error: 'Reassign equipment before changing this gym to outdoor.'
             });
         }
-        throw error;
+        throw err;
     }
 });
 
-router.delete('/delete/:areaId', async (request, response) => {
+async function areaDeleteAction(request, response) {
     const areaId = Number(request.params.areaId);
     if (!isValidAreaId(areaId)) {
-        return response.status(400).json({ error: "Invalid area ID" });
+        return response.status(400).json({ error: 'Invalid area ID' });
     }
 
     try {
-        const deleted = await myrockRepo.deleteArea(areaId);
+        const deleted = await climbingAreasRepo.deleteArea(areaId);
         if (deleted === 0) {
-            return response.status(404).json({ error: "Climbing area not found" });
+            return response.status(404).json({ error: 'Climbing area not found' });
         }
 
-        response.status(204).end();
-    } catch (error) {
-        if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+        if (request.method === 'DELETE') {
+            return response.status(204).end();
+        }
+        return response.json({ rowsDeleted: deleted });
+    } catch (err) {
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
             return response.status(409).json({
-                error: "This climbing area cannot be deleted while it has routes or equipment."
+                error: 'This climbing area cannot be deleted while it has routes or equipment.'
             });
         }
-        throw error;
+        throw err;
     }
-});
+}
+
+router.delete('/delete/:areaId', areaDeleteAction);
+router.get('/del/:areaId', areaDeleteAction);
 
 async function areaListAction(request, response) {
-    const areas = await myrockRepo.getAllAreas();
+    const filters = {};
+    if (typeof request.query.search === 'string' && request.query.search.trim()) {
+        filters.search = request.query.search.trim();
+    }
+    if (request.query.type === 'indoor' || request.query.type === 'outdoor') {
+        filters.area_type = request.query.type;
+    }
+    const areas = await climbingAreasRepo.getAllAreas(filters);
     response.json(areas);
 }
 
