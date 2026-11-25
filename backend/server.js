@@ -58,7 +58,7 @@ app.use('/static', express.static(__dirname + '/static'));
 // app.use('/myrockapi', climbingAreasRouter);
 // app.use('/climbing-areas', climbingAreasRouter);
 
-app.use('/equipment', require('./controllers/equipment.route.js'));
+app.use('/api/equipment', require('./controllers/equipment.route.js'));
 
 // Default health route
 app.get('/', (request, response) => {

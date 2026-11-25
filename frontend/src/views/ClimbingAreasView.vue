@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive, onMounted, ref } from "vue";
 
-const apiUrl = "http://localhost:9000/myrockapi";
+const apiUrl = "http://localhost:9000/api/climbing-areas";
 const areas = ref([]);
 const deletingId = ref(null);
 const deleteError = ref("");

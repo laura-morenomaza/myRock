@@ -1,7 +1,7 @@
 # Equipment Backend Branch
 
 ## Endpoints
-Mounted at `/equipment`:
+Mounted at `/api/equipment`:
 - `GET /list` (supports `?area_id=&user_id=&condition=&available=`)
 - `GET /gyms` (indoor gyms for dropdowns)
 - `GET /borrowers` (users list without password hashes)

@@ -2,6 +2,20 @@ const express = require('express');
 const router = express.Router();
 const equipmentRepo = require('../utils/repository/equipment.repository.js');
 
+router.get('/list', equipmentListAction);
+router.get('/gyms', gymListAction);
+router.get('/borrowers', borrowerListAction);
+router.get('/loans/:userId', equipmentLoansAction);
+router.get('/show/:equipmentId', equipmentShowAction);
+router.post('/create', equipmentCreateAction);
+router.post('/update/:equipmentId', equipmentUpdateAction);
+router.post('/borrow/:equipmentId', equipmentBorrowAction);
+router.post('/return/:equipmentId', equipmentReturnAction);
+router.post('/maintenance/:equipmentId', equipmentMaintenanceAction);
+router.post('/reactivate/:equipmentId', equipmentReactivateAction);
+router.get('/del/:equipmentId', equipmentDeleteAction);
+router.delete('/delete/:equipmentId', equipmentDeleteAction);
+
 const VALID_CONDITIONS = new Set(['new', 'good', 'needs_maintenance']);
 
 function isValidId(id) {
@@ -71,7 +85,7 @@ function validateEquipment(body) {
     };
 }
 
-router.get('/list', async (request, response) => {
+async function equipmentListAction(request, response) {
     const filters = {};
     if (request.query.area_id) {
         const areaId = Number(request.query.area_id);
@@ -93,29 +107,29 @@ router.get('/list', async (request, response) => {
     }
 
     const items = await equipmentRepo.getAllEquipment(filters);
-    response.json(items);
-});
+    response.send(JSON.stringify(items));
+}
 
-router.get('/gyms', async (request, response) => {
+async function gymListAction(request, response) {
     const gyms = await equipmentRepo.getIndoorGyms();
-    response.json(gyms);
-});
+    response.send(JSON.stringify(gyms));
+}
 
-router.get('/borrowers', async (request, response) => {
+async function borrowerListAction(request, response) {
     const borrowers = await equipmentRepo.getBorrowers();
-    response.json(borrowers);
-});
+    response.send(JSON.stringify(borrowers));
+}
 
-router.get('/loans/:userId', async (request, response) => {
+async function equipmentLoansAction(request, response) {
     const userId = Number(request.params.userId);
     if (!isValidId(userId)) {
         return response.status(400).json({ error: 'Invalid user ID.' });
     }
     const items = await equipmentRepo.getEquipmentByUser(userId);
-    response.json(items);
-});
+    response.send(JSON.stringify(items));
+}
 
-router.get('/show/:equipmentId', async (request, response) => {
+async function equipmentShowAction(request, response) {
     const equipmentId = Number(request.params.equipmentId);
     if (!isValidId(equipmentId)) {
         return response.status(400).json({ error: 'Invalid equipment ID.' });
@@ -126,16 +140,16 @@ router.get('/show/:equipmentId', async (request, response) => {
         return response.status(404).json({ error: 'Equipment not found.' });
     }
 
-    response.json(item);
-});
+    response.send(JSON.stringify(item));
+}
 
-router.post('/create', async (request, response) => {
+async function equipmentCreateAction(request, response) {
     const { item, error } = validateEquipment(request.body);
     if (error) return response.status(400).json({ error });
 
     try {
         const equipmentId = await equipmentRepo.createEquipment(item);
-        response.location(`/equipment/show/${equipmentId}`).status(201).json({ equipmentId });
+        response.location(`${request.baseUrl}/show/${equipmentId}`).status(201).json({ equipmentId });
     } catch (err) {
         if (err.code === 'ER_SIGNAL_EXCEPTION') {
             return response.status(400).json({ error: 'Equipment must belong to an indoor gym.' });
@@ -145,16 +159,17 @@ router.post('/create', async (request, response) => {
         }
         throw err;
     }
-});
+}
 
-router.post('/update/:equipmentId', async (request, response) => {
+async function equipmentUpdateAction(request, response) {
     const { item, error } = validateEquipment(request.body);
     if (error) return response.status(400).json({ error });
 
     try {
+        // Step04 uses ID 0 to create a record through the update route.
         if (request.params.equipmentId === '0') {
             const equipmentId = await equipmentRepo.createEquipment(item);
-            return response.status(201).json({ equipmentId, operation: 'INSERT' });
+            return response.status(201).json({ equipmentId, rowsUpdated: 1, operation: 'INSERT' });
         }
 
         const equipmentId = Number(request.params.equipmentId);
@@ -167,7 +182,7 @@ router.post('/update/:equipmentId', async (request, response) => {
             return response.status(404).json({ error: 'Equipment not found.' });
         }
 
-        response.json({ updated, rowsUpdated: updated });
+        response.send(JSON.stringify({ updated, rowsUpdated: updated }));
     } catch (err) {
         if (err.code === 'ER_SIGNAL_EXCEPTION') {
             return response.status(400).json({ error: 'Equipment must belong to an indoor gym.' });
@@ -177,9 +192,9 @@ router.post('/update/:equipmentId', async (request, response) => {
         }
         throw err;
     }
-});
+}
 
-router.post('/borrow/:equipmentId', async (request, response) => {
+async function equipmentBorrowAction(request, response) {
     const equipmentId = Number(request.params.equipmentId);
     const userId = Number(request.user?.user_id ?? request.body?.user_id);
 
@@ -192,16 +207,16 @@ router.post('/borrow/:equipmentId', async (request, response) => {
             return response.status(409).json({ error: 'Equipment is not currently available for borrowing.' });
         }
         const updatedItem = await equipmentRepo.getEquipmentById(equipmentId);
-        response.json({ borrowed, equipment: updatedItem });
+        response.send(JSON.stringify({ borrowed, equipment: updatedItem }));
     } catch (err) {
         if (err.code === 'ER_NO_REFERENCED_ROW_2') {
             return response.status(400).json({ error: 'User does not exist.' });
         }
         throw err;
     }
-});
+}
 
-router.post('/return/:equipmentId', async (request, response) => {
+async function equipmentReturnAction(request, response) {
     const equipmentId = Number(request.params.equipmentId);
     if (!isValidId(equipmentId)) return response.status(400).json({ error: 'Invalid equipment ID.' });
 
@@ -217,10 +232,10 @@ router.post('/return/:equipmentId', async (request, response) => {
         return response.status(409).json({ error: 'Equipment cannot be returned (not borrowed by this user or in maintenance).' });
     }
     const updatedItem = await equipmentRepo.getEquipmentById(equipmentId);
-    response.json({ returned, equipment: updatedItem });
-});
+    response.send(JSON.stringify({ returned, equipment: updatedItem }));
+}
 
-router.post('/maintenance/:equipmentId', async (request, response) => {
+async function equipmentMaintenanceAction(request, response) {
     const equipmentId = Number(request.params.equipmentId);
     if (!isValidId(equipmentId)) return response.status(400).json({ error: 'Invalid equipment ID.' });
 
@@ -228,10 +243,10 @@ router.post('/maintenance/:equipmentId', async (request, response) => {
     if (updated === 0) {
         return response.status(409).json({ error: 'Return borrowed equipment before marking it for maintenance.' });
     }
-    response.json({ updated });
-});
+    response.send(JSON.stringify({ updated }));
+}
 
-router.post('/reactivate/:equipmentId', async (request, response) => {
+async function equipmentReactivateAction(request, response) {
     const equipmentId = Number(request.params.equipmentId);
     if (!isValidId(equipmentId)) return response.status(400).json({ error: 'Invalid equipment ID.' });
 
@@ -239,8 +254,8 @@ router.post('/reactivate/:equipmentId', async (request, response) => {
     if (updated === 0) {
         return response.status(409).json({ error: 'Only unborrowed equipment in maintenance can be reactivated.' });
     }
-    response.json({ updated });
-});
+    response.send(JSON.stringify({ updated }));
+}
 
 async function equipmentDeleteAction(request, response) {
     const equipmentId = Number(request.params.equipmentId);
@@ -256,10 +271,9 @@ async function equipmentDeleteAction(request, response) {
     if (request.method === 'DELETE') {
         return response.status(204).end();
     }
-    return response.json({ rowsDeleted: deleted });
+    return response.send(JSON.stringify({ rowsDeleted: deleted }));
 }
 
-router.delete('/delete/:equipmentId', equipmentDeleteAction);
-router.get('/del/:equipmentId', equipmentDeleteAction);
+
 
 module.exports = router;
