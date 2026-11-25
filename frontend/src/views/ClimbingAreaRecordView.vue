@@ -4,7 +4,7 @@
 
   const page = useRoute();
   const router = useRouter();
-  const apiUrl = "http://localhost:9000/myrockapi";
+  const apiUrl = "http://localhost:9000/api/climbing-areas";
 
   const isNew = computed(() => page.name === "area-new");
 

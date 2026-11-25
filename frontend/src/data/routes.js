@@ -1,7 +1,5 @@
-import data from "../../../data/database.json";
+const apiUrl = process.env.VUE_APP_API_URL || "http://127.0.0.1:9000/api";
 
-export const areas = data.ClimbingArea;
-export const routes = data.Route;
 export const routeTypes = [
   { value: "boulder", label: "Boulder" },
   { value: "route", label: "Route" },
@@ -18,8 +16,15 @@ export const routeStatuses = [
   { value: "retired", label: "Retired" },
 ];
 
-export function areaName(areaId) {
-  return areas.find((area) => area.area_id === areaId)?.area_name ?? "Unknown area";
+export async function requestCatalogue(path, options) {
+  const response = await fetch(`${apiUrl}${path}`, options);
+  if (!response.ok) {
+    const result = await response.json().catch(() => null);
+    const error = new Error(result?.error || `The catalogue request failed (HTTP ${response.status}).`);
+    error.status = response.status;
+    throw error;
+  }
+  return response.status === 204 ? undefined : response.json();
 }
 
 export function optionLabel(options, value) {

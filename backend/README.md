@@ -8,7 +8,8 @@ Node.js and Express backend for myRock, a climbing logbook application. This dir
 backend/
 ├── controllers/
 │   ├── auth.route.js                 # Authentication placeholder
-│   └── climbing-areas.route.js       # Climbing areas endpoints
+│   ├── climbing-areas.route.js       # Climbing areas endpoints
+│   └── routes.route.js               # Routes endpoints
 ├── static/
 │   └── ping.txt
 ├── utils/
@@ -17,14 +18,14 @@ backend/
 │   │   └── myrock.logic.js           # Work in progress
 │   ├── repository/
 │   │   ├── climbing-areas.repository.js  # Climbing areas SQL queries
+│   │   ├── routes.repository.js     # Routes SQL queries
 │   │   └── users.repository.js      # User repository placeholder
 │   └── users.auth.js                 # Authentication placeholder
 └── server.js                        # Express entry point
 ```
 
-`server.js` mounts the Climbing Areas router at `/myrockapi` and serves
-`ping.txt` at `/static/ping.txt`. Mount the Routes and authentication routers
-once they export working Express routers.
+`server.js` mounts Climbing Areas at `/api/climbing-areas`, Routes at `/api/routes`
+and `ping.txt` at `/static/ping.txt`.
 
 ## Request flow
 
@@ -33,8 +34,19 @@ Frontend → Express route/controller → Repository → MySQL
 Frontend ← HTTP response           ← Results    ← MySQL
 ```
 
-The Vue views call `/myrockapi/list` to load Climbing Areas. The controller asks
-the repository for the records and sends them back as JSON.
+The Routes views use `GET /api/climbing-areas/list` for area choices and call the
+following endpoints under `/api/routes`.
+
+| Method and path | Result |
+| --- | --- |
+| `GET /list` | Lists routes with their area names. |
+| `GET /show/:routeId` | Returns one route with its area name. |
+| `POST /create` | Creates a route and returns its ID. |
+| `POST /update/:routeId` | Updates the six editable route fields. |
+| `DELETE /delete/:routeId` | Deletes the route or returns `409` if it has linked climbing attempts. |
+
+The Routes frontend defaults to `http://127.0.0.1:9000/api`. Set
+`VUE_APP_API_URL` for the frontend build to change that API base URL.
 
 ## Local setup
 
@@ -50,7 +62,7 @@ The code reads the following environment variables:
 
 | Variable | Purpose |
 | --- | --- |
-| `WEB_PORT` | Port used by the HTTP server. The Climbing Areas views expect `9000`. |
+| `WEB_PORT` | Port used by the HTTP server. The local Vue frontend expects `9000`. |
 | `DB_HOST` | MySQL server hostname. |
 | `DB_USER` | MySQL username. |
 | `DB_PASS` | MySQL password. |

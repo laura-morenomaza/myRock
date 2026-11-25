@@ -44,8 +44,9 @@ app.use(cors({ origin: "http://127.0.0.1:5179", credentials: true, methods: [ 'G
 
 // setup additional routes
 app.use("/static", express.static(__dirname + '/static'));  
-app.use('/myrockapi', require('./controllers/climbing-areas.route.js'));
-app.use('/logbookapi', require('./controllers/logbook.route.js'));
+app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
+app.use('/api/routes', require('./controllers/routes.route.js'));
+app.use('/api/logbook', require('./controllers/logbook.route.js'));
 
 // Setup default route = 'GET' as a HTTP VERB, not as a 'getter' of some data!
 app.get('/', (request, response) => { 

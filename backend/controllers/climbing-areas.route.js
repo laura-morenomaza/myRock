@@ -70,7 +70,7 @@ router.post('/create', async (request, response) => {
     if (error) return response.status(400).json({ error });
 
     const areaId = await climbingAreasRepo.createArea(area);
-    response.location(`/myrockapi/show/${areaId}`).status(201).json({ areaId });
+    response.location(`${request.baseUrl}/show/${areaId}`).status(201).json({ areaId });
 });
 
 router.post('/update/:areaId', async (request, response) => {
