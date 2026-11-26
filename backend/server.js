@@ -16,17 +16,25 @@ app.use(
     bodyParser.urlencoded({ extended: true })
 );
 
-// Server-side session storage
+// *** SETUP MIDDLEWARES ***
+// app.use(callbackFunction1, callbackFunction2, callbackFunction3)
+// app.use(routeBase, callback);
+
+// setup form input (create request.body from POST data or json in the http request)
+const bodyParser = require("body-parser");
+app.use(bodyParser.json({ type: ["application/json", "text/plain"] }), bodyParser.urlencoded({ extended: true }));
+
+// setup serverside session storage
+const { randomBytes } = require("node:crypto");
+const session = require("express-session");
 app.use(session({
-    secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
     saveUninitialized: true,
-    resave: false,
-    cookie: {
-        maxAge: 1000 * 60 * 60 * 24,
-        httpOnly: true,
-        secure: 'auto'
-    }
-}));
+    cookie: { maxAge: 1000 * 60 * 60 * 24, httpOnly: true, secure: "auto" },
+    resave: false
+})); 
+// if (request.session.cart===undefined) request.session.cart = [];
+// request.session.cart.push("xxxx");
 
 // CORS for local Vue dev servers (127.0.0.1:5179, localhost:5179, localhost:8080)
 const allowedOrigins = new Set([
@@ -53,6 +61,12 @@ app.use(cors({
 
 // Static files and Climbing Areas API router
 app.use('/static', express.static(__dirname + '/static'));
+
+// setup additional routes
+app.use("/static", express.static(__dirname + '/static'));  
+app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
+app.use('/api/routes', require('./controllers/routes.route.js'));
+app.use('/api/logbook', require('./controllers/logbook.route.js'));
 
 const climbingAreasRouter = require('./controllers/climbing-areas.route.js');
 app.use('/api/climbing-areas', climbingAreasRouter);

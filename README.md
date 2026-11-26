@@ -4,6 +4,8 @@
 
 - [Project members](#project-members)
 - [Project topic](#project-topic)
+- [Class diagram](CLASS_DIAGRAM.md)
+- [Project structure](#project-structure)
 - [Entities and attributes](#entities-and-attributes)
 - [Actors and permissions](#actors-and-permissions)
 - [CRUD functionality by page](#crud-functionality-by-page)
@@ -19,6 +21,13 @@
 
 **myRock** is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, the equipment available in an indoor gym and every individual attempt made by a user. 
 
+## Project structure
+
+| Directory | Contents |
+| --- | --- |
+| [`backend/`](backend/README.md) | Express server, API routes in `controllers/`, application logic in `utils/logic/`, MySQL repositories in `utils/repository/`, and public server files in `static/` |
+| [`frontend/`](frontend/README.md) | Vue views in `src/views/`, page navigation in `src/router/`, images in `src/assets/`, and shared styles in `src/style.css` |
+| [`data/`](data/) | MySQL schema, constraints, seed data, example queries, and the JSON dataset used by the remaining prototype views |
 
 ## Entities and attributes
 
