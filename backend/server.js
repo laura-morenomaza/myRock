@@ -53,7 +53,7 @@ app.use(cors({
 
 // setup additional routes
 app.use("/static", express.static(__dirname + '/static'));  
-app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
+// app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
 app.use('/api/routes', require('./controllers/routes.route.js'));
 app.use('/api/logbook', require('./controllers/logbook.route.js'));
 
