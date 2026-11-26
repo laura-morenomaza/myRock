@@ -83,12 +83,12 @@ app.use((err, request, response, next) => {
 });
 
 
-app.listen(PORT, () => {
-    console.log(`Listening on http://127.0.0.1:${PORT}`);
+app.listen(PORT, (error) => {
+    
     if (error) {
         console.error(`Could not start the backend on port ${PORT}: ${error.message}`);
         process.exitCode = 1;
         return;
     }
-
+    console.log(`Listening on http://127.0.0.1:${PORT}`);
 });
