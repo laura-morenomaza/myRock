@@ -16,25 +16,17 @@ app.use(
     bodyParser.urlencoded({ extended: true })
 );
 
-// *** SETUP MIDDLEWARES ***
-// app.use(callbackFunction1, callbackFunction2, callbackFunction3)
-// app.use(routeBase, callback);
-
-// setup form input (create request.body from POST data or json in the http request)
-const bodyParser = require("body-parser");
-app.use(bodyParser.json({ type: ["application/json", "text/plain"] }), bodyParser.urlencoded({ extended: true }));
-
-// setup serverside session storage
-const { randomBytes } = require("node:crypto");
-const session = require("express-session");
+// Server-side session storage
 app.use(session({
-    secret: process.env.SESSION_SECRET || randomBytes(32).toString("hex"),
+    secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
     saveUninitialized: true,
-    cookie: { maxAge: 1000 * 60 * 60 * 24, httpOnly: true, secure: "auto" },
-    resave: false
-})); 
-// if (request.session.cart===undefined) request.session.cart = [];
-// request.session.cart.push("xxxx");
+    resave: false,
+    cookie: {
+        maxAge: 1000 * 60 * 60 * 24,
+        httpOnly: true,
+        secure: 'auto'
+    }
+}));
 
 // CORS for local Vue dev servers (127.0.0.1:5179, localhost:5179, localhost:8080)
 const allowedOrigins = new Set([
@@ -64,12 +56,13 @@ app.use('/static', express.static(__dirname + '/static'));
 
 // setup additional routes
 app.use("/static", express.static(__dirname + '/static'));  
-app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
+// app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
 app.use('/api/routes', require('./controllers/routes.route.js'));
 app.use('/api/logbook', require('./controllers/logbook.route.js'));
 
 const climbingAreasRouter = require('./controllers/climbing-areas.route.js');
 app.use('/api/climbing-areas', climbingAreasRouter);
+app.use('/api/equipment', require('./controllers/equipment.route.js'));
 
 // Default health route
 app.get('/', (request, response) => {
@@ -95,5 +88,7 @@ app.listen(PORT, '127.0.0.1', (error) => {
         process.exitCode = 1;
         return;
     }
+
+app.listen(PORT, '127.0.0.1', () => {
     console.log(`Listening on http://127.0.0.1:${PORT}`);
 });

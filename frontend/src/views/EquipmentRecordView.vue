@@ -1,24 +1,24 @@
 <script setup>
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import data from "../../../data/database.json";
-
+const apiUrl = "http://localhost:9000/api/equipment";
 const page = useRoute();
 const router = useRouter();
-const areas = data.ClimbingArea;
-const users = data.User;
-const indoorGyms = areas.filter((area) => area.area_type === "indoor");
-// Each page uses its own copy and never saves to the source JSON.
-const equipmentList = ref(data.Equipment.map((item) => ({ ...item })));
+const areas = ref([]);
+const users = ref([]);
+const indoorGyms = computed(() => areas.value);
+const equipmentList = ref([]);
+const loading = ref(true);
+const loadError = ref("");
+const actionError = ref("");
+const saving = ref(false);
+const busy = ref(false);
 
-// The route determines which mode this page displays.
 const equipmentId = computed(() => Number(page.params.id));
 const isBorrowingMode = computed(() => page.name === "equipment-borrowing");
 const isEditMode = computed(() => page.name === "equipment-edit");
 const isShowMode = computed(() => page.name === "equipment-show");
-const currentEquipment = computed(() =>
-  equipmentList.value.find((item) => item.equipment_id === equipmentId.value)
-);
+const currentEquipment = ref(null);
 
 // Use the same return link for Back, Cancel and Submit.
 const backToEquipment = computed(() => ({
@@ -30,31 +30,62 @@ const backToEquipment = computed(() => ({
 const allBorrowedEquipment = computed(() => equipmentList.value.filter((item) =>
   item.user_id !== null && getStatus(item) === "Borrowed"
 ));
-const activeBorrowers = computed(() => users.filter((user) =>
+const activeBorrowers = computed(() => users.value.filter((user) =>
   getUserBorrowedItems(user.user_id).length > 0
 ));
 const selectedBorrower = ref(null);
 const form = ref({});
 
-// Vue reuses this page for Show, Edit, Add and My borrowing.
-// Prepare the displayed data when the URL changes, including the first visit.
-watch(() => page.fullPath, () => {
-  if (isBorrowingMode.value) {
-    if (!selectedBorrower.value) selectedBorrower.value = activeBorrowers.value[0] || null;
-    return;
+async function getAllData(signal) {
+  const loadedAreas = await sendWebRequest(apiUrl + "/gyms", "GET", null, signal);
+  const loadedUsers = await sendWebRequest(apiUrl + "/borrowers", "GET", null, signal);
+  const loadedEquipment = await sendWebRequest(apiUrl + "/list", "GET", null, signal);
+  if (signal?.aborted) return;
+  if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedEquipment)) {
+    throw new Error("Unexpected equipment response from the backend.");
   }
+  areas.value = loadedAreas;
+  users.value = loadedUsers;
+  equipmentList.value = loadedEquipment;
+  const selectedId = selectedBorrower.value?.user_id;
+  selectedBorrower.value = activeBorrowers.value.find((user) => user.user_id === selectedId)
+    || activeBorrowers.value[0] || null;
+}
 
-  if (isEditMode.value && currentEquipment.value) {
-    form.value = { ...currentEquipment.value };
-  } else {
+async function refreshOneEquipment(signal) {
+  if (!isEditMode.value && !isShowMode.value) return;
+  const record = await sendWebRequest(apiUrl + "/show/" + equipmentId.value, "GET", null, signal);
+  if (signal.aborted) return;
+  currentEquipment.value = record;
+  if (isEditMode.value) form.value = { ...record };
+}
+
+watch(() => page.fullPath, async (_, previous, onCleanup) => {
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  loading.value = true;
+  loadError.value = "";
+  actionError.value = "";
+  currentEquipment.value = null;
+  form.value = {};
+  try {
+    await getAllData(controller.signal);
+    if (controller.signal.aborted) return;
     form.value = {
       equipment_type: "climbing_shoes",
-      area_id: indoorGyms[0]?.area_id || 1,
+      area_id: indoorGyms.value[0]?.area_id || "",
       equipment_size: "EU 38",
       equipment_weight: 0.45,
       equipment_condition: "good",
       user_id: null,
     };
+    await refreshOneEquipment(controller.signal);
+  } catch (error) {
+    if (!controller.signal.aborted && error.status !== 404) {
+      loadError.value = "Could not load equipment. " + error.message;
+    }
+  } finally {
+    if (!controller.signal.aborted) loading.value = false;
   }
 }, { immediate: true });
 
@@ -62,12 +93,18 @@ function getUserBorrowedItems(userId) {
   return allBorrowedEquipment.value.filter((item) => item.user_id === userId);
 }
 
-function returnBorrowedItem(item) {
-  item.user_id = null;
-  item.equipment_availability = item.equipment_condition !== "needs_maintenance";
-  // Select another borrower when this user has no items left.
-  if (selectedBorrower.value && getUserBorrowedItems(selectedBorrower.value.user_id).length === 0) {
-    selectedBorrower.value = activeBorrowers.value[0] || null;
+async function returnBorrowedItem(item) {
+  if (busy.value) return;
+  busy.value = true;
+  actionError.value = "";
+  const currentPath = page.fullPath;
+  try {
+    await sendWebRequest(apiUrl + "/return/" + item.equipment_id, "POST", { user_id: item.user_id });
+    if (page.fullPath === currentPath) await getAllData();
+  } catch (error) {
+    if (page.fullPath === currentPath) actionError.value = error.message;
+  } finally {
+    busy.value = false;
   }
 }
 
@@ -75,13 +112,50 @@ function onConditionChange() {
   if (form.value.equipment_condition === "needs_maintenance") form.value.user_id = null;
 }
 
-function submitForm() {
-  // Prototype: return to the list without saving the form.
-  router.push(backToEquipment.value);
+async function sendEditRequest() {
+  if (saving.value || loading.value) return;
+  saving.value = true;
+  actionError.value = "";
+  const currentPath = page.fullPath;
+  const id = isEditMode.value ? equipmentId.value : 0;
+  try {
+    const values = {
+      area_id: form.value.area_id,
+      user_id: form.value.user_id,
+      equipment_type: form.value.equipment_type,
+      equipment_weight: form.value.equipment_weight,
+      equipment_size: form.value.equipment_size,
+      equipment_condition: form.value.equipment_condition,
+      equipment_availability: form.value.user_id === null && form.value.equipment_condition !== "needs_maintenance",
+    };
+    const result = await sendWebRequest(apiUrl + "/update/" + id, "POST", values);
+    if (page.fullPath === currentPath) {
+      await router.push({ path: "/equipment", query: { selected: id || result.equipmentId } });
+    }
+  } catch (error) {
+    if (page.fullPath === currentPath) actionError.value = error.message;
+  } finally {
+    saving.value = false;
+  }
+}
+
+async function sendDelRequest(item) {
+  if (busy.value) return;
+  busy.value = true;
+  actionError.value = "";
+  const currentPath = page.fullPath;
+  try {
+    await sendWebRequest(apiUrl + "/del/" + item.equipment_id);
+    if (page.fullPath === currentPath) await router.push({ path: "/equipment" });
+  } catch (error) {
+    if (page.fullPath === currentPath) actionError.value = error.message;
+  } finally {
+    busy.value = false;
+  }
 }
 
 function getGymAddress(areaId) {
-  const gym = areas.find((area) => area.area_id === areaId);
+  const gym = areas.value.find((area) => area.area_id === areaId);
   return gym ? `${gym.address}, ${gym.city}, ${gym.country}` : "Unknown";
 }
 
@@ -112,19 +186,39 @@ function statusClass(item) {
 }
 
 function getGymName(areaId) {
-  const gym = areas.find((area) => area.area_id === areaId);
+  const gym = areas.value.find((area) => area.area_id === areaId);
   return gym ? gym.area_name : `Gym #${areaId}`;
 }
 
 function getBorrowerName(userId) {
   if (!userId) return "None";
-  const user = users.find((user) => user.user_id === userId);
+  const user = users.value.find((user) => user.user_id === userId);
   return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
 }
+async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+  const response = await fetch(url, {
+    credentials: "include",
+    method: methodParam,
+    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+    signal: signal,
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || `Response status: ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
 </script>
 
 <template>
   <div class="equipment-page">
+    <p v-if="loading" role="status">Loading equipment…</p>
+    <p v-else-if="loadError" role="alert">{{ loadError }}</p>
+    <p v-if="actionError" role="alert">{{ actionError }}</p>
+    <template v-if="!loading && !loadError">
     <!-- Borrowing: users and the equipment they have borrowed. -->
     <template v-if="isBorrowingMode">
       <div class="page-heading">
@@ -223,6 +317,7 @@ function getBorrowerName(userId) {
                   type="button"
                   class="action-button action-button-outline"
                   @click="returnBorrowedItem(item)"
+                  :disabled="busy"
                 >
                   Return equipment
                 </button>
@@ -364,9 +459,9 @@ function getBorrowerName(userId) {
           >
             Edit
           </router-link>
-          <router-link to="/equipment" class="crud-link crud-delete">
+          <button type="button" class="crud-link crud-delete" :disabled="busy" @click="sendDelRequest(currentEquipment)">
             Delete
-          </router-link>
+          </button>
         </div>
       </div>
 
@@ -404,7 +499,7 @@ function getBorrowerName(userId) {
       </div>
 
       <div class="card details-card">
-        <form @submit.prevent="submitForm" class="record-form">
+        <form @submit.prevent="sendEditRequest" class="record-form">
           <div class="form-row">
             <div class="form-group">
               <label for="equipment-type">Equipment type</label>
@@ -509,12 +604,13 @@ function getBorrowerName(userId) {
             >
               Cancel
             </router-link>
-            <button type="submit" class="action-button action-button-primary">
-              {{ isEditMode ? "Save changes" : "Create equipment" }}
+            <button type="submit" class="action-button action-button-primary" :disabled="saving || !indoorGyms.length">
+              {{ saving ? "Saving…" : isEditMode ? "Save changes" : "Create equipment" }}
             </button>
           </div>
         </form>
       </div>
+    </template>
     </template>
   </div>
 </template>
