@@ -30,29 +30,20 @@
 
   const form = reactive(emptyArea());
 
-  async function saveArea() {
+  async function sendEditRequest() {
     if (!isForm.value || saving.value) return;
     const routeName = page.name;
     const areaId = page.params.id;
     const creating = isNew.value;
-    const url = creating ? `${apiUrl}/create` : `${apiUrl}/update/${encodeURIComponent(areaId)}`;
+    // The teacher uses ID 0 to create a record through the update endpoint.
+    const id = creating ? "0" : encodeURIComponent(areaId);
     const stillOnForm = () => page.name === routeName && page.params.id === areaId;
     saving.value = true;
     saveError.value = "";
 
     try {
-      const response = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
-      });
-
-      if (!response.ok) {
-        const result = await response.json().catch(() => null);
-        throw new Error(result?.error || "Could not save the climbing area.");
-      }
-
-      const savedId = creating ? (await response.json()).areaId : areaId;
+      var response = await sendWebRequest(apiUrl + "/update/" + id, "POST", form);
+      const savedId = creating ? response.areaId : areaId;
       if (stillOnForm()) {
         await router.push({ name: "area-show", params: { id: savedId } });
       }
@@ -65,7 +56,7 @@
     }
   }
 
-  watch(() => [page.name, page.params.id], async ([routeName, areaId], _, onCleanup) => {
+  async function refreshOneArea([routeName, areaId], _, onCleanup) {
     const controller = new AbortController();
     onCleanup(() => controller.abort());
 
@@ -79,22 +70,42 @@
 
     try {
       const url = `${apiUrl}/show/${encodeURIComponent(areaId)}`;
-      const response = await fetch(url, { signal: controller.signal });
-      if (response.status === 404) return;
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const record = await response.json();
+      var record = await sendWebRequest(url, "GET", null, controller.signal);
       if (controller.signal.aborted) return;
       area.value = record;
       for (const field of Object.keys(form)) {
         form[field] = record[field] ?? "";
       }
-    } catch {
-      if (!controller.signal.aborted) loadError.value = "Could not load this climbing area.";
+    } catch (error) {
+      if (!controller.signal.aborted && error.status !== 404) {
+        loadError.value = "Could not load this climbing area.";
+        console.error(error);
+      }
     } finally {
       if (!controller.signal.aborted) loading.value = false;
     }
-  }, { immediate: true });
+  }
+
+  watch(() => [page.name, page.params.id], refreshOneArea, { immediate: true });
+
+async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+  const response = await fetch(url, {
+    credentials: "include",
+    method: methodParam,
+    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+    signal: signal,
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || `Response status: ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  console.log("<FETCH>");
+  console.log(result);
+  console.log("</FETCH>");
+  return result;
+}
 
 </script>
 
@@ -115,7 +126,7 @@
       <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
     </div>
 
-    <form v-if="isForm" class="record-panel" @submit.prevent="saveArea">
+    <form v-if="isForm" class="record-panel" @submit.prevent="sendEditRequest">
       <div class="form-grid">
       <label>
         <span>Name</span>

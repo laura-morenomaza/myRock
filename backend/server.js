@@ -51,12 +51,17 @@ app.use(cors({
 // auth.initializeAuthentications(app);
 // app.use("/auth", require("./controllers/auth.route"));
 
+// Static files and Climbing Areas API router
+app.use('/static', express.static(__dirname + '/static'));
+
 // setup additional routes
 app.use("/static", express.static(__dirname + '/static'));  
 // app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
 app.use('/api/routes', require('./controllers/routes.route.js'));
 app.use('/api/logbook', require('./controllers/logbook.route.js'));
 
+const climbingAreasRouter = require('./controllers/climbing-areas.route.js');
+app.use('/api/climbing-areas', climbingAreasRouter);
 app.use('/api/equipment', require('./controllers/equipment.route.js'));
 
 // Default health route
@@ -76,6 +81,13 @@ app.use((err, request, response, next) => {
         error: err.message || 'Internal server error.'
     });
 });
+
+app.listen(PORT, '127.0.0.1', (error) => {
+    if (error) {
+        console.error(`Could not start the backend on port ${PORT}: ${error.message}`);
+        process.exitCode = 1;
+        return;
+    }
 
 app.listen(PORT, '127.0.0.1', () => {
     console.log(`Listening on http://127.0.0.1:${PORT}`);
