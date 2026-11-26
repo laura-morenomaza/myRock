@@ -156,11 +156,11 @@ Thumbs.db
 .mylogin.cnf
 .mysql_history
 
-# Local reports, diagrams, logo exports and working documents
-/output/
-
 /frontend/node_modules/
 /frontend/dist/
 
-
+# Local reports, diagrams, logo exports and working documents
+/output/
 /docs/
+
+AGENTS.md
