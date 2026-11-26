@@ -51,12 +51,11 @@ app.use(cors({
 // auth.initializeAuthentications(app);
 // app.use("/auth", require("./controllers/auth.route"));
 
-// Static files and API routers (Climbing Areas & Equipment)
-app.use('/static', express.static(__dirname + '/static'));
-///////////////////////////////
-// const climbingAreasRouter = require('./controllers/climbing-areas.route.js');
-// app.use('/myrockapi', climbingAreasRouter);
-// app.use('/climbing-areas', climbingAreasRouter);
+// setup additional routes
+app.use("/static", express.static(__dirname + '/static'));  
+app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
+app.use('/api/routes', require('./controllers/routes.route.js'));
+app.use('/api/logbook', require('./controllers/logbook.route.js'));
 
 app.use('/api/equipment', require('./controllers/equipment.route.js'));
 

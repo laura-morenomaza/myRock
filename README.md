@@ -4,6 +4,7 @@
 
 - [Project members](#project-members)
 - [Project topic](#project-topic)
+- [Class diagram](CLASS_DIAGRAM.md)
 - [Project structure](#project-structure)
 - [Entities and attributes](#entities-and-attributes)
 - [Actors and permissions](#actors-and-permissions)
