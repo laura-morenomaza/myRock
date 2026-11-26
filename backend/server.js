@@ -2,21 +2,27 @@ const dotenv = require('dotenv');
 dotenv.config();
 
 const express = require('express');
-const bodyParser = require('body-parser');
-const { randomBytes } = require('node:crypto');
-const session = require('express-session');
-const cors = require('cors');
-
 const app = express();
-const PORT = process.env.WEB_PORT || 9000;
 
-// Parse JSON, plain-text JSON (Step04 convention), and URL-encoded form bodies.
+const PORT = process.env.WEB_PORT || 9000;
+app.listen(PORT, (error) => {
+    if (error) {
+        console.error(`Could not start the backend on port ${PORT}: ${error.message}`);
+        process.exitCode = 1;
+        return;
+    }
+    console.log(`Listening on http://127.0.0.1:${PORT}`);
+});
+
+// Middlewares
+const bodyParser = require('body-parser');
 app.use(
     bodyParser.json({ type: ['application/json', 'text/plain'] }),
     bodyParser.urlencoded({ extended: true })
 );
 
-// Server-side session storage
+const { randomBytes } = require('node:crypto');
+const session = require('express-session');
 app.use(session({
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
     saveUninitialized: true,
@@ -28,6 +34,7 @@ app.use(session({
     }
 }));
 
+const cors = require('cors');
 // CORS for local Vue dev servers (127.0.0.1:5179, localhost:5179, localhost:8080)
 const allowedOrigins = new Set([
     'http://127.0.0.1:5179',
@@ -51,17 +58,11 @@ app.use(cors({
 // auth.initializeAuthentications(app);
 // app.use("/auth", require("./controllers/auth.route"));
 
-// Static files and Climbing Areas API router
+// Setup additional routes
 app.use('/static', express.static(__dirname + '/static'));
-
-// setup additional routes
-app.use("/static", express.static(__dirname + '/static'));  
-// app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
+app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
 app.use('/api/routes', require('./controllers/routes.route.js'));
 app.use('/api/logbook', require('./controllers/logbook.route.js'));
-
-const climbingAreasRouter = require('./controllers/climbing-areas.route.js');
-app.use('/api/climbing-areas', climbingAreasRouter);
 app.use('/api/equipment', require('./controllers/equipment.route.js'));
 
 // Default health route
@@ -80,15 +81,4 @@ app.use((err, request, response, next) => {
     response.status(err.status || 500).json({
         error: err.message || 'Internal server error.'
     });
-});
-
-
-app.listen(PORT, (error) => {
-    
-    if (error) {
-        console.error(`Could not start the backend on port ${PORT}: ${error.message}`);
-        process.exitCode = 1;
-        return;
-    }
-    console.log(`Listening on http://127.0.0.1:${PORT}`);
 });
