@@ -1,95 +1,119 @@
 # myRock Backend
 
-Node.js and Express backend for myRock, a climbing logbook application. This directory contains the HTTP server, request handlers, and database access code.
-
-## Directory structure
-
-```text
-backend/
-├── controllers/
-│   ├── auth.route.js                 # Authentication placeholder
-│   ├── climbing-areas.route.js       # Climbing areas endpoints
-│   └── routes.route.js               # Routes endpoints
-├── static/
-│   └── ping.txt
-├── utils/
-│   ├── db.include.js                 # Shared MySQL connection pool
-│   ├── logic/
-│   │   └── myrock.logic.js           # Work in progress
-│   ├── repository/
-│   │   ├── climbing-areas.repository.js  # Climbing areas SQL queries
-│   │   ├── routes.repository.js     # Routes SQL queries
-│   │   └── users.repository.js      # User repository placeholder
-│   └── users.auth.js                 # Authentication placeholder
-└── server.js                        # Express entry point
-```
-
-`server.js` mounts Climbing Areas at `/api/climbing-areas`, Routes at `/api/routes`
-and `ping.txt` at `/static/ping.txt`.
-
-## Files and responsibilities
-
-| Path | Purpose |
-| --- | --- |
-| `server.js` | Loads environment variables, creates the Express application, configures request parsing, sessions and CORS, registers routes, and starts the HTTP server. |
-| `controllers/` | Intended location for Express routers. Controllers receive HTTP requests, call repository functions, and send responses. |
-| `utils/db.include.js` | Creates a MySQL connection pool using `mysql2/promise` and environment variables. A pool lets requests reuse database connections. |
-| `utils/myrock.repository.js` | Intended database access layer. Repository functions execute SQL and return results to controllers. It currently contains car-related example code that needs adapting to myRock. |
-| `static/` | Public files served at `/static`. Currently contains `ping.txt` and `myrockapi.route.js`. The route file should be moved to `controllers/` before being registered as an API router. |
-| `.gitignore` | Excludes `node_modules/`, `dist/`, and `.vscode` from version control. |
-| `package.json` | Declares backend dependencies and npm commands. The current `main` field still points to `index.js`; the actual entry point is `server.js`. |
-| `package-lock.json` | Records the exact dependency tree. Commit this file so collaborators can install the same versions. |
-| `node_modules/` | Contains downloaded packages. Install these with npm rather than editing or committing this directory. |
-
-## Request flow
-
-```text
-Frontend → Express route/controller → Repository → MySQL
-Frontend ← HTTP response           ← Results    ← MySQL
-```
-
-The Routes views use `GET /api/climbing-areas/list` for area choices and call the
-following endpoints under `/api/routes`.
-
-| Method and path | Result |
-| --- | --- |
-| `GET /list` | Lists routes with their area names. |
-| `GET /show/:routeId` | Returns one route with its area name. |
-| `POST /create` | Creates a route and returns its ID. |
-| `POST /update/:routeId` | Updates the six editable route fields. |
-| `DELETE /delete/:routeId` | Deletes the route or returns `409` if it has linked climbing attempts. |
-
-The Routes frontend defaults to `http://127.0.0.1:9000/api`. Set
-`VUE_APP_API_URL` for the frontend build to change that API base URL.
+Express API backed by MySQL. The default base URL is `http://localhost:9000`.
 
 ## Local setup
 
-Install Node.js and npm, and have a MySQL database available. Database creation, constraints, and sample data scripts are located in the project's `../data/` directory.
+Prepare the database using the schema, constraints and sample data in [`../data/`](../data/). Create `backend/.env` with the following settings.
 
-From this directory, install the locked dependencies:
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DB_HOST` | `127.0.0.1` | MySQL hostname |
+| `DB_USER` | `root` | MySQL user |
+| `DB_PASS` | Empty | MySQL password |
+| `DB_DATABASE` | `myrock` | Database name |
+| `WEB_PORT` | `9000` | HTTP port |
+| `SESSION_SECRET` | Generated at startup | Session signing secret |
+
+From `backend/`, install dependencies and start the server.
 
 ```bash
 npm ci
+npm start
 ```
 
-The code reads the following environment variables:
+`GET /` returns a backend health message. Authentication initialization is currently commented out in `server.js`; the endpoints below are currently accessible without login.
 
-| Variable | Purpose |
+## Code organization
+
+| Path | Responsibility |
 | --- | --- |
-| `WEB_PORT` | Port used by the HTTP server. The local Vue frontend expects `9000`. |
-| `DB_HOST` | MySQL server hostname. |
-| `DB_USER` | MySQL username. |
-| `DB_PASS` | MySQL password. |
-| `DB_DATABASE` | Name of the myRock database. |
-| `SESSION_SECRET` | Optional session signing secret. The server generates one for the current process when this is unset. |
+| `server.js` | Server startup, middleware and API registration |
+| `controllers/*.route.js` | HTTP endpoints, request validation and responses |
+| `utils/logic/myrock.logic.js` | Application operations combining repository calls |
+| `utils/repository/*.repository.js` | SQL queries and database results |
+| `utils/db.include.js` | Shared MySQL connection pool |
 
-`server.js` loads these through `dotenv` from the local `backend/.env` file,
-which Git ignores.
+## ClimbingArea
 
-From the `backend/` directory, start the server.
+Handled by [`controllers/climbing-areas.route.js`](controllers/climbing-areas.route.js).
 
-```bash
-node server.js
-```
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/api/climbing-areas/list` | List areas; optional `search` and `type` (`indoor` or `outdoor`) query parameters |
+| GET | `/api/climbing-areas/map` | List areas with coordinates |
+| GET | `/api/climbing-areas/show/:areaId` | Get one area |
+| POST | `/api/climbing-areas/create` | Create an area |
+| POST | `/api/climbing-areas/update/:areaId` | Update an area; ID `0` creates one |
+| DELETE | `/api/climbing-areas/delete/:areaId` | Delete an area |
+| GET | `/api/climbing-areas/del/:areaId` | Alternative deletion endpoint |
 
-There is currently no `npm start` script. The `npm test` command is a placeholder and does not run a test suite.
+Create and update bodies use `area_name`, `area_type`, `address`, `city`, `country`, `latitude` and `longitude`. Coordinates must be supplied together or both left empty.
+
+An area with routes or equipment returns `409` on deletion. Equipment must be reassigned before changing an indoor gym to an outdoor area.
+
+## Route
+
+Handled by [`controllers/routes.route.js`](controllers/routes.route.js).
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/api/routes/list` | List routes with their area names |
+| GET | `/api/routes/show/:routeId` | Get one route |
+| POST | `/api/routes/create` | Create a route |
+| POST | `/api/routes/update/:routeId` | Update a route |
+| DELETE | `/api/routes/delete/:routeId` | Delete a route |
+
+Create and update bodies require `area_id`, `route_name`, `route_type`, `difficulty_level`, `wall_profile` and `route_status`.
+
+- `route_type` accepts `boulder`, `route` or `multi_pitch`.
+- `wall_profile` accepts `slab`, `vertical` or `overhang`.
+- `route_status` accepts `active`, `closed` or `retired`.
+
+A route with climbing attempts returns `409` on deletion. Set its status to `retired` to preserve its history.
+
+## ClimbingAttempt — logbook
+
+Handled by [`controllers/logbook.route.js`](controllers/logbook.route.js).
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/api/logbook/user/:userId` | List a user's attempts |
+| GET | `/api/logbook/show/:attemptId` | Get one attempt |
+| POST | `/api/logbook/add` | Create an attempt |
+| POST | `/api/logbook/update/:attemptId` | Update an attempt |
+| GET | `/api/logbook/del/:attemptId` | Delete an attempt |
+| GET | `/api/logbook/routes` | List routes for the logbook form |
+| GET | `/api/logbook/areas` | List areas for the logbook form |
+
+Create and update bodies require `user_id`, `route_id`, `attempt_datetime` and `result` (`completed` or `failed`). Optional fields are `duration_seconds`, `perceived_difficulty` (1 to 5) and `notes`. Omitted optional fields retain their saved values during an update.
+
+## Equipment
+
+Handled by [`controllers/equipment.route.js`](controllers/equipment.route.js).
+
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/api/equipment/list` | List equipment; optional `area_id`, `user_id`, `condition` and `available` query parameters |
+| GET | `/api/equipment/show/:equipmentId` | Get one item |
+| GET | `/api/equipment/gyms` | List indoor gyms for equipment assignment |
+| GET | `/api/equipment/borrowers` | List users available as borrowers |
+| GET | `/api/equipment/loans/:userId` | List items currently borrowed by a user |
+| POST | `/api/equipment/create` | Create an item |
+| POST | `/api/equipment/update/:equipmentId` | Update an item; ID `0` creates one |
+| POST | `/api/equipment/borrow/:equipmentId` | Borrow an item; body supplies `user_id` |
+| POST | `/api/equipment/return/:equipmentId` | Return an item; body optionally supplies `user_id` |
+| POST | `/api/equipment/maintenance/:equipmentId` | Mark an unborrowed item for maintenance |
+| POST | `/api/equipment/reactivate/:equipmentId` | Reactivate an unborrowed item after maintenance |
+| DELETE | `/api/equipment/delete/:equipmentId` | Delete an item |
+| GET | `/api/equipment/del/:equipmentId` | Alternative deletion endpoint |
+
+Create and update bodies require `area_id`, `equipment_type`, `equipment_weight`, `equipment_size` and `equipment_condition`. Optional fields are `user_id` and `equipment_availability` (JSON boolean).
+
+`equipment_condition` accepts `new`, `good` or `needs_maintenance`. The `available` query parameter accepts `true`, `false`, `1` or `0`. Equipment belongs to an indoor gym; borrowed items and items in maintenance are unavailable. Borrowing and returning update the current borrower on `Equipment`.
+
+## User
+
+User listing is available through `GET /api/equipment/borrowers`, which returns `user_id`, `first_name`, `last_name`, `email` and `climbing_level`. User IDs also identify attempt owners and equipment borrowers in the endpoints above.
+
+Dedicated user creation, detail, update, deletion, registration and login endpoints are currently unimplemented.
