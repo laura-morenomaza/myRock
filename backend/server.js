@@ -77,6 +77,6 @@ app.use((err, request, response, next) => {
     });
 });
 
-app.listen(PORT, '127.0.0.1', () => {
+app.listen(PORT, () => {
     console.log(`Listening on http://127.0.0.1:${PORT}`);
 });

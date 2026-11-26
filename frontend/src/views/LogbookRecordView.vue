@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 
 const page = useRoute();
 const router = useRouter();
-const apiUrl = "http://localhost:9000/logbookapi";
+const apiUrl = "http://localhost:9000/api/logbook";
 // Temporary account until login is connected.
 const userId = 2;
 const routes = ref([]);

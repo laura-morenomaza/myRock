@@ -34,7 +34,7 @@ watch(() => [page.name, page.params.id], async ([name, id], _, onCleanup) => {
   try {
     const [record, climbingAreas] = await Promise.all([
       name === "route-new" ? null : requestCatalogue(`/routes/show/${encodeURIComponent(id)}`, options),
-      isForm.value ? requestCatalogue("/climbing-areas/list", options) : [],
+      isForm.value ? requestCatalogue("/logbook/areas", options) : [],
     ]);
     if (controller.signal.aborted) return;
     route.value = record;
