@@ -27,6 +27,20 @@ backend/
 `server.js` mounts Climbing Areas at `/api/climbing-areas`, Routes at `/api/routes`
 and `ping.txt` at `/static/ping.txt`.
 
+## Files and responsibilities
+
+| Path | Purpose |
+| --- | --- |
+| `server.js` | Loads environment variables, creates the Express application, configures request parsing, sessions and CORS, registers routes, and starts the HTTP server. |
+| `controllers/` | Intended location for Express routers. Controllers receive HTTP requests, call repository functions, and send responses. |
+| `utils/db.include.js` | Creates a MySQL connection pool using `mysql2/promise` and environment variables. A pool lets requests reuse database connections. |
+| `utils/myrock.repository.js` | Intended database access layer. Repository functions execute SQL and return results to controllers. It currently contains car-related example code that needs adapting to myRock. |
+| `static/` | Public files served at `/static`. Currently contains `ping.txt` and `myrockapi.route.js`. The route file should be moved to `controllers/` before being registered as an API router. |
+| `.gitignore` | Excludes `node_modules/`, `dist/`, and `.vscode` from version control. |
+| `package.json` | Declares backend dependencies and npm commands. The current `main` field still points to `index.js`; the actual entry point is `server.js`. |
+| `package-lock.json` | Records the exact dependency tree. Commit this file so collaborators can install the same versions. |
+| `node_modules/` | Contains downloaded packages. Install these with npm rather than editing or committing this directory. |
+
 ## Request flow
 
 ```text

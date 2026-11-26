@@ -3,6 +3,8 @@ import { computed, reactive, onMounted, ref } from "vue";
 
 const apiUrl = "http://localhost:9000/api/climbing-areas";
 const areas = ref([]);
+const loading = ref(true);
+const loadError = ref("");
 const deletingId = ref(null);
 const deleteError = ref("");
 const deleteMessage = ref("");
@@ -21,22 +23,30 @@ const visibleAreas = computed(() => {
   );
 });
 
-onMounted(async () => {
-  // Fetch climbing areas from the backend API
+async function getAllData() {
+  loading.value = true;
+  loadError.value = "";
   try {
-    const response = await fetch(`${apiUrl}/list`);
-    const climbingAreas = await response.json();
+    var climbingAreas = await sendWebRequest(apiUrl + "/list");
+    if (!Array.isArray(climbingAreas)) {
+      throw new Error("The server returned an unexpected climbing areas response.");
+    }
     areas.value = climbingAreas;
   } catch (error) {
-    console.error("Error fetching climbing areas:", error);
+    loadError.value = "Could not load climbing areas. Check that the backend is running and try refreshing the page.";
+    console.error(error);
+  } finally {
+    loading.value = false;
   }
-});
+}
+
+onMounted(getAllData);
 
 function showDeleteBlocked(area) {
   window.alert(`${area.area_name} cannot be deleted while it has linked routes or equipment. Remove or reassign them first.`);
 }
 
-async function deleteArea(area) {
+async function sendDelRequest(area) {
   if (deletingId.value !== null) return;
   if (area.has_dependencies) {
     showDeleteBlocked(area);
@@ -49,24 +59,17 @@ async function deleteArea(area) {
   deleteMessage.value = "";
 
   try {
-    const response = await fetch(`${apiUrl}/delete/${encodeURIComponent(area.area_id)}`, {
-      method: "DELETE"
-    });
-    if (response.status === 409) {
+    var response = await sendWebRequest(apiUrl + "/del/" + area.area_id);
+    console.log(response);
+    deleteMessage.value = `${area.area_name} was deleted.`;
+    await getAllData();
+  } catch (error) {
+    if (error.status === 409) {
       area.has_dependencies = true;
       showDeleteBlocked(area);
       return;
     }
-    if (!response.ok) {
-      const result = await response.json().catch(() => null);
-      deleteError.value = result?.error || "Could not delete this climbing area.";
-      return;
-    }
-
-    areas.value = areas.value.filter((record) => record.area_id !== area.area_id);
-    deleteMessage.value = `${area.area_name} was deleted.`;
-  } catch {
-    deleteError.value = "Could not reach the backend. Try again when it is running.";
+    deleteError.value = error.message || "Could not delete this climbing area.";
   } finally {
     deletingId.value = null;
   }
@@ -76,6 +79,25 @@ function resetFilters() {
   filters.name = "";
   filters.type = "";
   filters.country = "";
+}
+
+async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+  const response = await fetch(url, {
+    credentials: "include",
+    method: methodParam,
+    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+    signal: signal,
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || `Response status: ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  console.log("<FETCH>");
+  console.log(result);
+  console.log("</FETCH>");
+  return result;
 }
 
 </script>
@@ -101,6 +123,8 @@ function resetFilters() {
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
 
+    <p v-if="loading" role="status">Loading climbing areas…</p>
+    <p v-if="loadError" role="alert">{{ loadError }}</p>
     <p v-if="deleteError" role="alert">{{ deleteError }}</p>
     <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
 
@@ -118,7 +142,7 @@ function resetFilters() {
             :aria-label="`Delete ${area.area_name}`"
             :aria-describedby="area.has_dependencies ? `delete-note-${area.area_id}` : undefined"
             :disabled="deletingId !== null"
-            @click="deleteArea(area)"
+            @click="sendDelRequest(area)"
           >{{ deletingId === area.area_id ? "Deleting…" : "Delete" }}</button>
         </div>
         <p v-if="area.has_dependencies" :id="`delete-note-${area.area_id}`" class="delete-note">
@@ -127,7 +151,7 @@ function resetFilters() {
       </article>
     </div>
 
-    <div v-if="visibleAreas.length === 0" class="content-empty">
+    <div v-if="!loading && !loadError && visibleAreas.length === 0" class="content-empty">
       <strong>No climbing areas found</strong>
       <p>Try different filters or reset them.</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
