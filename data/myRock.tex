@@ -1,0 +1,530 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=18mm,includefoot,footskip=10mm]{geometry}
+\usepackage{xcolor}
+\usepackage[final]{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tocloft}
+% /run/media/laura/Data/_Perso/_Efrei-Paris/I1-INT/Semestre-5/TI504M_Computer-Architecture-and-Operating-Systems/Lectures/Operating-Systems/Lecture02_Process-Management
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{RockOrange}{HTML}{DC4205}
+\definecolor{RockCharcoal}{HTML}{27282B}
+\definecolor{RockPaper}{HTML}{F7F4EF}
+\definecolor{RockMuted}{HTML}{67666A}
+
+\hypersetup{
+  pdftitle={myRock - Project documentation},
+  pdfauthor={Taha Ezzahraoui, Laura Moreno Maza, Mathis Poggi}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% --------------------------------------------------------------------------- D D D D D u u u u u c c c c c ou ou ou ou ou p p p p p je je je je je lui lui lui lui lui re re re re re d d d d d onne onne onne onne onne des des des des des c c c c c ri ri ri ri ri t t t t t ère ère ère ère ère s s s s s a a a a a près près près près près c c c c c ' ' ' ' ' est est est est est pa pa pa pa pa re re re re re il il il il il , , , , , je je je je je lui lui lui lui lui re re re re re d d d d d onne onne onne onne onne des des des des des c c c c c ri ri ri ri ri t t t t t ère ère ère ère ère s s s s s parce parce parce parce parce que que que que que ba ba ba ba ba h h h h h il il il il il a a a a a en en en en en co co co co co re re re re re un un un un un peu peu peu peu peu cha cha cha cha cha ng ng ng ng ng é é é é é le le le le le di di di di di a a a a a gra gra gra gra gra mme mme mme mme mme , , , , , c c c c c ' ' ' ' ' est est est est est pas pas pas pas pas tout tout tout tout tout le le le le le li li li li li st st st st st ement ement ement ement ement gen gen gen gen gen re re re re re , , , , , il il il il il essa essa essa essa essa ye ye ye ye ye t t t t t ro ro ro ro ro p p p p p de de de de de su su su su su iv iv iv iv iv re re re re re les les les les les in in in in in stru stru stru stru stru ction ction ction ction ction s s s s s , , , , , quand quand quand quand quand elle elle elle elle elle s s s s s sont sont sont sont sont pas pas pas pas pas b b b b b onne onne onne onne onne s s s s s gen gen gen gen gen re re re re re su su su su su sp sp sp sp sp en en en en en du du du du du es es es es es , , , , , j j j j j ' ' ' ' ' av av av av av ais ais ais ais ais c c c c c e e e e e pro pro pro pro pro b b b b b l l l l l è è è è è me me me me me gen gen gen gen gen re re re re re je je je je je t t t t t en en en en en ais ais ais ais ais des des des des des tru tru tru tru tru cs cs cs cs cs , , , , , ex ex ex ex ex act act act act act ement ement ement ement ement la la la la la let let let let let tre tre tre tre tre c c c c c e e e e e que que que que que j j j j j ' ' ' ' ' av av av av av ais ais ais ais ais dit dit dit dit dit ou ou ou ou ou i i i i i , , , , , mais mais mais mais mais t t t t t ' ' ' ' ' as as as as as mal mal mal mal mal comp comp comp comp comp ri ri ri ri ri s s s s s , , , , , t t t t t ' ' ' ' ' es es es es es con con con con con s s s s s em em em em em ble ble ble ble ble , , , , , I I I I I re re re re re f f f f f l l l l l ex ex ex ex ex et et et et et comp comp comp comp comp rend rend rend rend rend t t t t t ou ou ou ou ou jour jour jour jour jour s s s s s c c c c c ' ' ' ' ' était était était était était pas pas pas pas pas bo bo bo bo bo n n n n n av av av av av ant ant ant ant ant , , , , , h h h h h eur eur eur eur eur t t t t t ant ant ant ant ant , , , , , j j j j j ' ' ' ' ' ai ai ai ai ai le le le le le même même même même même pro pro pro pro pro b b b b b l l l l l è è è è è me me me me me , , , , , je je je je je p p p p p en en en en en se se se se se , , , , , j j j j j ' ' ' ' ' ai ai ai ai ai pas pas pas pas pas s s s s s é é é é é en en en en en ex ex ex ex ex tra tra tra tra tra a a a a a ille ille ille ille ille ur ur ur ur ur s s s s s , , , , , I I I I I v v v v v just just just just just e e e e e plus plus plus plus plus ré ré ré ré ré f f f f f lé lé lé lé lé chi chi chi chi chi r r r r r pour pour pour pour pour t t t t t a a a a a t t t t t â â â â â che che che che che , , , , , mais mais mais mais mais s s s s s ' ' ' ' ' il il il il il ré ré ré ré ré u u u u u ssi ssi ssi ssi ssi t t t t t a a a a a faire faire faire faire faire la la la la la t t t t t â â â â â che che che che che , , , , , c c c c c ' ' ' ' ' est est est est est pas pas pas pas pas ça ça ça ça ça qu qu qu qu qu ' ' ' ' ' on on on on on ré ré ré ré ré f f f f f l l l l l ex ex ex ex ex e e e e e , , , , , on on on on on ré ré ré ré ré f f f f f lé lé lé lé lé chi chi chi chi chi s s s s s s s s s s ant ant ant ant ant plus plus plus plus plus att att att att att en en en en en tion tion tion tion tion plus plus plus plus plus de de de de de chose chose chose chose chose s s s s s de de de de de r r r r r ais ais ais ais ais onne onne onne onne onne ment ment ment ment ment , , , , , c c c c c ' ' ' ' ' est est est est est qu qu qu qu qu ' ' ' ' ' il il il il il a a a a a pas pas pas pas pas a a a a a sse sse sse sse sse z z z z z de de de de de c c c c c e e e e e qu qu qu qu qu ' ' ' ' ' il il il il il r r r r r ais ais ais ais ais onne onne onne onne onne mal mal mal mal mal d d d d d onne onne onne onne onne plus plus plus plus plus de de de de de r r r r r ais ais ais ais ais onne onne onne onne onne ment ment ment ment ment , , , , , so so so so so it it it it it pas pas pas pas pas r r r r r ais ais ais ais ais onne onne onne onne onne mi mi mi mi mi eux eux eux eux eux , , , , , sur sur sur sur sur c c c c c e e e e e qu qu qu qu qu ' ' ' ' ' il il il il il fait fait fait fait fait , , , , , t t t t t u u u u u p p p p p en en en en en se se se se se s s s s s , , , , , je je je je je p p p p p en en en en en se se se se se pas pas pas pas pas just just just just just e e e e e la la la la la même même même même même t t t t t â â â â â che che che che che pour pour pour pour pour le le le le le même même même même même res res res res res ul ul ul ul ul t t t t t of of of of of f f f f f re re re re re et et et et et le le le le le tru tru tru tru tru c c c c c d d d d d ' ' ' ' ' al al al al al go go go go go li li li li li a a a a a z z z z z é é é é é ro ro ro ro ro b b b b b lo lo lo lo lo ca ca ca ca ca ge ge ge ge ge de de de de de faire faire faire faire faire tout tout tout tout tout ou ou ou ou ou n n n n n ' ' ' ' ' im im im im im port port port port port e e e e e qu qu qu qu qu o o o o o i i i i i et et et et et s s s s s ' ' ' ' ' en en en en en a a a a a ri ri ri ri ri en en en en en à à à à à faire faire faire faire faire a a a a a près près près près près je je je je je me me me me me di di di di di s s s s s pas pas pas pas pas h h h h h y y y y y per per per per per puis puis puis puis puis s s s s s ant ant ant ant ant , , , , , so so so so so it it it it it il il il il il a a a a a t t t t t ou ou ou ou ou s s s s s tru tru tru tru tru cs cs cs cs cs qu qu qu qu qu ' ' ' ' ' il il il il il au au au au au r r r r r ait ait ait ait ait pu pu pu pu pu faire faire faire faire faire . . . . . <fr-FR> <fr-FR> <fr-FR> <fr-FR> <fr-FR>
+% Footer
+% ---------------------------------------------------------------------------
+
+\makeatletter
+\def\ps@myrock{%
+  \def\@oddhead{}%
+  \def\@evenhead{}%
+  \def\@oddfoot{%
+    \vbox{%
+      \color{RockOrange}\hrule height 0.5pt
+      \vskip5pt
+      \hbox to\textwidth{%
+        \normalfont\scriptsize\color{RockMuted}\rlap{myRock}%
+        \hfil
+        \color{RockCharcoal}\bfseries\thepage
+        \hfil
+        \normalfont\color{RockMuted}\llap{Project documentation}%
+      }%
+    }%
+  }%
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+
+\pagestyle{myrock}
+
+
+% Diagram page presets, with paper and text area updated together for pdfLaTeX.
+\newcommand{\DiagramPaper}[2]{%
+  \clearpage
+  \setlength{\paperwidth}{#1}%
+  \setlength{\paperheight}{#2}%
+  \pdfpagewidth=\paperwidth
+  \pdfpageheight=\paperheight
+  \newgeometry{
+    layoutwidth=#1,layoutheight=#2,margin=12mm,
+    includefoot,footskip=9mm
+  }%
+}
+
+\newcommand{\AIVPortrait}{\DiagramPaper{210mm}{297mm}}
+\newcommand{\AIVLandscape}{\DiagramPaper{297mm}{210mm}}
+\newcommand{\AIIIPortrait}{\DiagramPaper{297mm}{420mm}}
+\newcommand{\AIIILandscape}{\DiagramPaper{420mm}{297mm}}
+
+\newsavebox{\diagramheading}
+\newlength{\diagramheight}
+\newlength{\diagramheadingwidth}
+
+% Optional argument: paper preset. The heading can include section commands.
+% A final optional filename places a second short diagram below the first.
+% Parentheses may pass graphics options for the first image.
+\NewDocumentCommand{\DiagramPage}{O{\AIVPortrait} m m o D(){}}{%
+  #1%
+  \setlength{\diagramheadingwidth}{\textwidth}%
+  \ifdim\diagramheadingwidth>230mm
+    \setlength{\diagramheadingwidth}{230mm}%
+  \fi
+  \begin{lrbox}{\diagramheading}%
+    \begin{minipage}{\diagramheadingwidth}%
+      \color{RockCharcoal}%
+      #2\par
+    \end{minipage}%
+  \end{lrbox}%
+  \noindent\usebox{\diagramheading}\par
+  \vspace{4mm}%
+  \setlength{\diagramheight}{%
+    \dimexpr\textheight-\ht\diagramheading-\dp\diagramheading-8mm\relax
+  }%
+  \IfValueT{#4}{\setlength{\diagramheight}{\dimexpr\diagramheight/2-2mm\relax}}%
+  \DiagramImage[#5]{#3}%
+  \IfValueT{#4}{\vspace{4mm}\DiagramImage{#4}}%
+}
+
+\NewDocumentCommand{\DiagramImage}{O{} m}{%
+  \nointerlineskip
+  \noindent\makebox[\textwidth][c]{%
+    \includegraphics[#1,width=\textwidth,height=\diagramheight,keepaspectratio]{Diagrams/#2}%
+  }\par
+}
+
+\newcommand{\ClassDiagramPage}[2]{%
+  \DiagramPage[\AIIILandscape]{#1}{Class-Diagram.png}(viewport={#2},clip)%
+}
+
+\newcommand{\DiagramCredit}[1]{{\small\textbf{Created by:} #1\par}}
+\newcommand{\IntroSubsection}[1]{%
+  \subsection*{#1}%
+  \addcontentsline{toc}{subsection}{#1}%
+}
+
+\tocloftpagestyle{myrock}
+\setcounter{tocdepth}{2}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftsubsecindent}{1.5em}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftaftertoctitleskip}{10pt}
+
+\begin{document}
+
+\color{RockCharcoal}
+
+% ---------------------------------------------------------------------------
+% Cover page
+% ---------------------------------------------------------------------------
+
+\AddToHookNext{shipout/background}{%
+
+  \begingroup
+  \setlength{\unitlength}{1mm}%
+
+  \begin{picture}(0,0)
+
+    % Background
+    \put(0,-297){%
+      \color{RockPaper}\rule{210mm}{297mm}%
+    }
+
+    % Orange line at the top
+    \put(0,-4){%
+      \color{RockOrange}\rule{210mm}{4mm}%
+    }
+
+    % Dark bottom area
+    \put(0,-297){%
+      \color{RockCharcoal}\rule{210mm}{102mm}%
+    }
+
+    % Orange decoration above team area
+    \put(88,-199){%
+      \color{RockOrange}\rule{34mm}{4mm}%
+    }
+
+    % Logo moved slightly lower
+    \put(105,-52){%
+      \makebox(0,0){\includegraphics[width=111mm]{myrock-logo.png}}%
+    }
+
+    % Main title
+    \put(105,-101){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \fontsize{30}{36}\selectfont
+        \bfseries
+        Project documentation
+      }%
+    }
+
+    % Application description made larger
+    \put(105,-132){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \fontsize{18}{22}\selectfont
+        Climbing Tracking Application
+      }%
+    }
+
+    % Orange separator
+    \put(97,-153){%
+      \color{RockOrange}\rule{16mm}{0.8mm}%
+    }
+
+    % Team
+    \put(105,-219){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \small
+        \bfseries
+        \color{white}
+        Project team
+      }%
+    }
+
+    \put(105,-234){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \large
+        \color{white}
+        Taha Ezzahraoui
+      }%
+    }
+
+    \put(105,-245){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \large
+        \color{white}
+        Laura Moreno Maza
+      }%
+    }
+
+    \put(105,-256){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \large
+        \color{white}
+        Mathis Poggi
+      }%
+    }
+
+    % Academic year
+    \put(186,-282){%
+      \makebox(0,0)[r]{%
+        \sffamily
+        \small
+        \color{white}
+        Academic year 2026--2027
+      }%
+    }
+
+  \end{picture}
+
+  \endgroup
+}
+
+\hypersetup{pageanchor=false}
+
+\thispagestyle{empty}
+
+\null
+\clearpage
+
+\hypersetup{pageanchor=true}
+
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------------------
+% Table of contents
+% ---------------------------------------------------------------------------
+
+\tableofcontents
+
+\clearpage
+\section*{Presentation of myRock}
+\addcontentsline{toc}{section}{Presentation of myRock}
+
+\IntroSubsection{Project members}
+
+\begin{itemize}
+\item Taha Ezzahraoui
+\item Laura Moreno Maza
+\item Mathis Poggi
+\end{itemize}
+
+\IntroSubsection{Project topic}
+
+\textbf{myRock} is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, and every individual attempt made by a user. Visitors can discover the catalog and climbing areas worldwide on a map. Registered climbers manage their own logbook and equipment loans, while administrators manage the shared catalog and user accounts.
+
+\IntroSubsection{Actors and permissions}
+
+\begin{itemize}
+  \item \textbf{Visitor.} Browse climbing areas and routes, view their
+  details, and explore areas with known coordinates on the worldwide map.
+  Visitors can register with a unique email address and log in.
+
+  \item \textbf{Climber.} Retain public access, manage their own climbing
+  attempts, and view personal statistics. Climbers can check equipment
+  availability, borrow available items, return items they borrowed,
+  and log out.
+
+  \item \textbf{Administrator.} Inherit climber permissions and manage
+  climbing areas, routes, equipment, and user accounts. Logbook access
+  remains limited to their own attempts.
+\end{itemize}
+
+\IntroSubsection{CRUD functionality}
+
+CRUD stands for Create, Read, Update, and Delete. The permissions above
+govern access to stored records. Foreign keys use
+\texttt{ON DELETE RESTRICT} to prevent deletion of referenced records.
+Retiring a route preserves its attempt history.
+
+\IntroSubsection{Non-CRUD functions}
+
+\begin{itemize}
+  \item \textbf{Catalog search and filtering.} Search areas by name or
+  address and filter by indoor or outdoor type. Search routes by name
+  and filter by type or exact difficulty. Area results show the number
+  of active routes.
+
+  \item \textbf{Personal statistics.} Calculate total attempts, distinct
+  routes completed, and success rate from the signed-in climber's
+  logbook.
+\end{itemize}
+
+
+\DiagramPage{
+  \section{Entity--Relationship Diagram}
+  \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
+  This conceptual diagram presents the five main entities of myRock
+  and their relationships. Only indoor gyms own equipment.
+}{Entity-Relationship-Diagram.png}
+
+\DiagramPage[\AIIIPortrait]{
+  \section{Table Structure Diagram}
+  \DiagramCredit{Laura Moreno Maza, Mathis Poggi}
+  This diagram shows how the five entities are stored in MySQL, including
+  their columns, data types, and links between tables.
+}{Table-Structure-Diagram.png}
+
+\DiagramPage{
+  \section{Use-Case Diagrams}
+  \subsection{Visitor}
+  \DiagramCredit{Taha Ezzahraoui}
+  Visitors can browse, search, and filter climbing areas and routes, view their
+  details, explore climbing areas on a worldwide map, log in, or create an
+  account. Extension links show optional refinements of the main browsing use
+  cases, such as searching or applying filters.
+}{Use-Case-Visitor.png}
+
+\DiagramPage{
+  \subsection{Climber}
+  \DiagramCredit{Laura Moreno Maza}
+  Authenticated climbers inherit visitor features. They can record, edit, and
+  delete their own attempts, consult their personal logbook and statistics,
+  browse indoor-gym equipment, borrow or return equipment, and log out.
+  The \texttt{include} links show required steps. The \texttt{extend} links show
+  optional actions attached to a main use case.
+}{Use-Case-Climber.png}
+
+\DiagramPage{
+  \subsection{Administrator}
+  \DiagramCredit{Mathis Poggi}
+  Administrators inherit climber capabilities and manage users, climbing areas,
+  routes, and indoor-gym equipment. Specialised extension use cases cover
+  closing, reopening, or retiring routes and changing equipment maintenance
+  status.
+}{Use-Case-Administrator.png}
+
+\DiagramPage[\AIIILandscape]{
+  \section{Planned Gantt Chart}
+  \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
+  This Gantt chart presents the planned project schedule from week 1
+  (12 October) to week 10 (14 December).
+}{Gantt-Planned.pdf}
+
+\DiagramPage{
+  \section{Wireframes}
+  \subsection{Climbing Areas}
+  \DiagramCredit{Laura Moreno Maza}
+  This wireframe presents the Climbing Areas catalog with shared navigation,
+  search by name, city or country, an indoor/outdoor type filter, and access to
+  the world map. Cards display each area's location and active route count,
+  with Show, Edit and Delete actions. Add area provides access to creation;
+  creation, editing and deletion are intended for administrators.
+}{Climbing-Areas_Wireframe.png}
+
+\DiagramPage{
+  \subsection{Routes}
+  \DiagramCredit{Taha Ezzahraoui}
+  This wireframe organises the Routes catalog as a table with route name,
+  climbing area, type, difficulty, wall profile and status. Search and filter
+  controls narrow the results, while Reset clears the criteria. Each row offers
+  Show, Edit and Delete actions, and Add route opens creation. Editing, creation
+  and deletion are intended for administrators.
+}{Routes_Wireframe.png}
+
+\DiagramPage{
+  \subsection{Equipment}
+  \DiagramCredit{Mathis Poggi}
+  This wireframe pairs an indoor-gym equipment inventory with a detail panel
+  for the selected item. Gym and availability filters help users browse equipment;
+  the panel displays size, weight, condition and current borrower. Borrow equipment
+  and My borrowing support authenticated climbers, while Add equipment, Edit and
+  Delete are intended for administrators. The sign-in message explains the
+  authentication requirement for borrowing.
+}{Equipment_Wireframe.png}
+
+\DiagramPage{
+  \section{Activity Diagrams}
+  \subsection{Climbing Areas -- Explore}
+  A visitor selects Explore for a climbing area. The application opens the map
+  when coordinates are available, displays the area's details when they are
+  missing, or shows a message if the area cannot be loaded.
+}{Activity-Climbing-Areas.png}
+
+\DiagramPage{
+  \subsection{My Logbook -- Record Attempt}
+  A climber selects a route and enters the attempt details. The application
+  validates the input, saves the attempt and refreshes the logbook.
+}{Activity-My-Logbook.png}
+
+\DiagramPage{
+  \subsection{Equipment -- Mark for Maintenance}
+  An administrator marks an available item for maintenance. The application
+  checks the current status before updating the inventory.
+}{Activity-Equipment.png}
+
+\DiagramPage[\AIVLandscape]{
+  \section{Sequence Diagrams}
+  \subsection{Climbing Areas -- Explore}
+  The diagram follows the request from the climbing areas view to the backend
+  and shows the responses for each outcome.
+}{Sequence-Climbing-Areas-Explore.png}
+
+\DiagramPage[\AIIIPortrait]{
+  \subsection{My Logbook -- Record Attempt}
+  The diagram shows the exchanges that validate and store a climbing attempt,
+  then return the saved record or an error to the climber.
+}{Sequence-My-Logbook-Record-attempt.png}
+
+\DiagramPage[\AIIIPortrait]{
+  \subsection{Equipment -- Mark for Maintenance}
+  The diagram shows how the application checks permission and item status,
+  updates the equipment record and reports the result.
+}{Sequence-Equipment-Mark-for-maintenance.png}
+
+\DiagramPage[\AIVLandscape]{
+  \section{Component Diagrams}
+  \subsection{Climbing Areas}
+  \DiagramCredit{Taha Ezzahraoui}
+  This diagram shows how browsing the climbing area catalogue leads to area
+  details and map exploration. It also shows proposed features for saving
+  favourite areas and finding nearby ones.
+}{Component-Climbing-Areas-Feature-Slices.png}
+
+\DiagramPage[\AIVLandscape]{
+  \subsection{My Logbook}
+  \DiagramCredit{Laura Moreno Maza}
+  This diagram links route selection and attempt recording to the climber's
+  history. It also shows proposed features for exporting attempts, reviewing
+  progress and setting a climbing goal.
+}{Component-My-Logbook-Feature-Slices.png}
+
+\DiagramPage[\AIVLandscape]{
+  \subsection{Equipment}
+  \DiagramCredit{Mathis Poggi}
+  This diagram shows how checking an item's status supports returns and
+  maintenance. It also shows how servicing, reactivation and reservations
+  could fit into the equipment workflow.
+}{Component-Equipment-Feature-Slices.png}
+
+\ClassDiagramPage{
+  \section{Class Diagram}
+  The following pages show sections of one UML class diagram. When a
+  connector continues onto another sheet, its label gives the matching
+  relationship ID, sheet code and class name.
+  \subsection*{A1 -- Frontend shell}
+}{636 6490 3168 8032}
+
+\ClassDiagramPage{
+  \subsection*{A2 -- Frontend -- Shared objects}
+}{3576 6550 6108 8032}
+
+\ClassDiagramPage{
+  \subsection*{A3 -- Backend -- Runtime}
+}{6516 6106 9048 8032}
+
+\ClassDiagramPage{
+  \subsection*{A4 -- Backend -- Middleware objects}
+}{9456 7342 11988 8032}
+
+\ClassDiagramPage{
+  \subsection*{B1 -- Frontend -- Climbing Areas}
+}{636 4630 3168 5848}
+
+\ClassDiagramPage{
+  \subsection*{B2 -- Backend -- Climbing Areas}
+}{3576 4162 6108 5848}
+
+\ClassDiagramPage{
+  \subsection*{B3 -- Backend -- Responses}
+}{6516 4522 9048 5848}
+
+\ClassDiagramPage{
+  \subsection*{B4 -- Domain model}
+}{9456 4414 11988 5848}
+
+\ClassDiagramPage{
+  \subsection*{C1 -- Frontend -- Routes}
+}{636 2698 3168 3904}
+
+\ClassDiagramPage{
+  \subsection*{C2 -- Backend -- Routes}
+}{3576 3178 6108 3904}
+
+\ClassDiagramPage{
+  \subsection*{C3 -- Frontend -- Equipment}
+}{6888 2242 8676 3904}
+
+\ClassDiagramPage{
+  \subsection*{C4 -- Backend -- Equipment}
+}{9456 2746 11988 3904}
+
+\ClassDiagramPage{
+  \subsection*{D1 -- Frontend -- My Logbook}
+}{1008 574 2796 1984}
+
+\ClassDiagramPage{
+  \subsection*{D2 -- Backend -- My Logbook}
+}{3576 1186 6108 1984}
+
+\ClassDiagramPage{
+  \subsection*{D3 -- Backend -- Authentication}
+}{6516 274 9048 1984}
+
+\ClassDiagramPage{
+  \subsection*{D4 -- Proposed feature classes}
+}{9456 442 11988 1984}
+
+\end{document}

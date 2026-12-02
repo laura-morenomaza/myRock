@@ -162,5 +162,8 @@ Thumbs.db
 /frontend/node_modules/
 /frontend/dist/
 
-
 /docs/
+
+AGENTS.md
+
+data/.build
