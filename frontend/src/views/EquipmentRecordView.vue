@@ -1,7 +1,8 @@
 <script setup>
+import { apiBaseUrl } from "../api";
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-const apiUrl = "http://localhost:9000/api/equipment";
+const apiUrl = `${apiBaseUrl}/equipment`;
 const page = useRoute();
 const router = useRouter();
 const areas = ref([]);

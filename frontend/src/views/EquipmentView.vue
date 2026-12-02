@@ -1,7 +1,8 @@
 <script setup>
+import { apiBaseUrl } from "../api";
 import { computed, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
-const apiUrl = "http://localhost:9000/api/equipment";
+const apiUrl = `${apiBaseUrl}/equipment`;
 const areas = ref([]);
 const users = ref([]);
 const indoorGyms = computed(() => areas.value);

@@ -1,10 +1,11 @@
 <script setup>
+import { apiBaseUrl } from "../api";
 import { computed, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 const page = useRoute();
 const router = useRouter();
-const apiUrl = "http://localhost:9000/api/logbook";
+const apiUrl = `${apiBaseUrl}/logbook`;
 // Temporary account until login is connected.
 const userId = 2;
 const routes = ref([]);
