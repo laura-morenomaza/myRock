@@ -20,4 +20,16 @@ async function findCredentialsByEmail(email) {
     return rows[0] ?? null;
 }
 
-module.exports = { findUserById, findCredentialsByEmail };
+// Inserts a new climber into the database
+async function createClimber({ firstName, lastName, email, passwordHash, climbingLevel }) {
+    const [result] = await pool.execute(
+        `INSERT INTO \`User\`
+            (first_name, last_name, email, password_hash, user_role, climbing_level, registration_date)
+         VALUES (?, ?, ?, ?, 'climber', ?, CURRENT_DATE)`,
+        [firstName, lastName, email, passwordHash, climbingLevel]
+    );
+
+    return result.insertId;
+}
+
+module.exports = { findUserById, findCredentialsByEmail, createClimber };
