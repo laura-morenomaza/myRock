@@ -1,15 +1,14 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useRoute } from "vue-router";
-import data from "../../../data/database.json";
-
-// Areas and users are read-only.
-const areas = data.ClimbingArea;
-const users = data.User;
-const indoorGyms = areas.filter((area) => area.area_type === "indoor");
-
-// Copy equipment so this page never changes the source JSON.
-const equipmentList = ref(data.Equipment.map((item) => ({ ...item })));
+const apiUrl = "http://localhost:9000/api/equipment";
+const areas = ref([]);
+const users = ref([]);
+const indoorGyms = computed(() => areas.value);
+const equipmentList = ref([]);
+const loading = ref(true);
+const errorMessage = ref("");
+const busy = ref(false);
 const demoUserId = 4; // Oriane Bertone, until login is implemented.
 
 // pending = dropdown choices; applied = filters used by the list.
@@ -37,9 +36,32 @@ const maintenanceCount = computed(() =>
 
 // When returning from a record, select the item requested in the URL.
 const page = useRoute();
-const requestedId = Number(page.query.selected);
-const requestedItem = equipmentList.value.find((item) => item.equipment_id === requestedId);
-const selectedItem = ref(requestedItem || equipmentList.value[0] || null);
+const selectedItem = ref(null);
+
+async function getAllData() {
+  const loadedAreas = await sendWebRequest(apiUrl + "/gyms");
+  const loadedUsers = await sendWebRequest(apiUrl + "/borrowers");
+  const loadedEquipment = await sendWebRequest(apiUrl + "/list");
+  if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedEquipment)) {
+    throw new Error("Unexpected equipment response from the backend.");
+  }
+  const selectedId = Number(page.query.selected) || selectedItem.value?.equipment_id;
+  areas.value = loadedAreas;
+  users.value = loadedUsers;
+  equipmentList.value = loadedEquipment;
+  selectedItem.value = filteredEquipment.value.find((item) => item.equipment_id === selectedId)
+    || filteredEquipment.value[0] || null;
+}
+
+onMounted(async () => {
+  try {
+    await getAllData();
+  } catch (error) {
+    errorMessage.value = "Could not load equipment. " + error.message;
+  } finally {
+    loading.value = false;
+  }
+});
 
 // Buttons call these functions.
 function applyFilters() {
@@ -57,10 +79,32 @@ function resetFilters() {
   selectedItem.value = equipmentList.value[0] || null;
 }
 
-function borrowEquipment(item) {
-  if (getStatus(item) !== "Available") return;
-  item.user_id = demoUserId;
-  item.equipment_availability = false;
+async function borrowEquipment(item) {
+  if (busy.value || getStatus(item) !== "Available") return;
+  busy.value = true;
+  errorMessage.value = "";
+  try {
+    await sendWebRequest(apiUrl + "/borrow/" + item.equipment_id, "POST", { user_id: demoUserId });
+    await getAllData();
+  } catch (error) {
+    errorMessage.value = error.message;
+  } finally {
+    busy.value = false;
+  }
+}
+
+async function sendDelRequest(item) {
+  if (busy.value) return;
+  busy.value = true;
+  errorMessage.value = "";
+  try {
+    await sendWebRequest(apiUrl + "/del/" + item.equipment_id);
+    await getAllData();
+  } catch (error) {
+    errorMessage.value = error.message;
+  } finally {
+    busy.value = false;
+  }
 }
 
 // Helpers that format values for display.
@@ -90,19 +134,37 @@ function statusClass(item) {
 }
 
 function getGymName(areaId) {
-  const gym = areas.find((area) => area.area_id === areaId);
+  const gym = areas.value.find((area) => area.area_id === areaId);
   return gym ? gym.area_name : `Gym #${areaId}`;
 }
 
 function getBorrowerName(userId) {
   if (!userId) return "None";
-  const user = users.find((user) => user.user_id === userId);
+  const user = users.value.find((user) => user.user_id === userId);
   return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
 }
+async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+  const response = await fetch(url, {
+    credentials: "include",
+    method: methodParam,
+    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+    signal: signal,
+  });
+  const result = await response.json();
+  if (!response.ok) {
+    const error = new Error(result.error || `Response status: ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  return result;
+}
+
 </script>
 
 <template>
   <div class="equipment-page">
+    <p v-if="loading" role="status">Loading equipment…</p>
+    <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
     <!-- Top Header Row -->
     <div class="page-heading">
       <div class="header-text">
@@ -252,7 +314,7 @@ function getBorrowerName(userId) {
           <button
             type="button"
             class="action-button action-button-primary borrow-button"
-            :disabled="getStatus(selectedItem) !== 'Available'"
+            :disabled="busy || getStatus(selectedItem) !== 'Available'"
             @click="borrowEquipment(selectedItem)"
           >
             Borrow equipment
@@ -288,6 +350,8 @@ function getBorrowerName(userId) {
           <button
             type="button"
             class="crud-link crud-delete"
+            :disabled="busy"
+            @click="sendDelRequest(selectedItem)"
           >
             Delete
           </button>

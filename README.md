@@ -5,8 +5,8 @@
 - [Project members](#project-members)
 - [Project topic](#project-topic)
 - [Actors and permissions](#actors-and-permissions)
-- [CRUD functionality by page](#crud-functionality-by-page)
-- [NON-CRUD functions](#non-crud-functions)
+- [CRUD functionality](#crud-functionality)
+- [Non-CRUD functions](#non-crud-functions)
 
 ## Project members
 
@@ -16,7 +16,7 @@
 
 ## Project topic
 
-**myRock** is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, the equipment available in an indoor gym and every individual attempt made by a user. 
+**myRock** is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, and every individual attempt made by a user. Visitors can discover the catalog and climbing areas worldwide on a map. Registered climbers manage their own logbook and equipment loans, while administrators manage the shared catalog and user accounts.
 
 ## Actors and permissions
 
