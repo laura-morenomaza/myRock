@@ -42,17 +42,20 @@ function validateArea(body) {
             continue;
         }
 
-        // MySQL returns DECIMAL coordinates as strings when loading an existing area.
-        const number = typeof value === 'number' ||
-            (typeof value === 'string' && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim()))
-            ? Number(value) : NaN;
-        if (!Number.isFinite(number) || Math.abs(number) > limit) {
+        if (typeof value !== 'number' && typeof value !== 'string') {
+            return { error: `${label} must be a number.` };
+        }
+
+        const number = Number(value);
+        if (!Number.isFinite(number) || number < -limit || number > limit) {
             return { error: `${label} must be between ${-limit} and ${limit}.` };
         }
         area[field] = number;
     }
 
-    if ((area.latitude === null) !== (area.longitude === null)) {
+    const hasLatitude = area.latitude !== null;
+    const hasLongitude = area.longitude !== null;
+    if (hasLatitude !== hasLongitude) {
         return { error: 'Enter both coordinates or leave both blank.' };
     }
 
@@ -135,7 +138,7 @@ async function areaDeleteAction(request, response) {
         }
         return response.send(JSON.stringify({ rowsDeleted: deleted }));
     } catch (err) {
-        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') { // to be checked
             return response.status(409).json({
                 error: 'This climbing area cannot be deleted while it has routes or equipment.'
             });
