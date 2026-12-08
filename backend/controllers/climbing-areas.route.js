@@ -52,7 +52,9 @@ function validateArea(body) {
         area[field] = number;
     }
 
-    if ((area.latitude === null) !== (area.longitude === null)) {
+    const hasLatitude = area.latitude !== null;
+    const hasLongitude = area.longitude !== null;
+    if (hasLatitude !== hasLongitude) {
         return { error: 'Enter both coordinates or leave both blank.' };
     }
 

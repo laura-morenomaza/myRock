@@ -1,0 +1,51 @@
+\tikzset{
+  component/.style={
+    draw=RockCharcoal, fill=RockPaper, rounded corners=1mm,
+    text width=53mm, minimum height=27mm, inner sep=3mm,
+    align=center, font=\small
+  },
+  class box/.style={
+    draw=RockCharcoal, rectangle split, rectangle split parts=2,
+    rectangle split part fill={RockPaper,white}, text width=65mm,
+    align=left, inner xsep=4mm, inner ysep=3mm, font=\small
+  },
+  requires/.style={RockCharcoal, line width=0.65pt},
+  dependency/.style={-{Stealth[length=2mm]}, dashed, RockCharcoal, line width=0.65pt},
+  link label/.style={font=\small, align=center, text=RockCharcoal}
+}
+
+% Each assembly joins the consumer's required socket to the provider's ball.
+\newcommand{\ProvidedInterface}[3]{%
+  \coordinate (interface) at ($(#1.east)!0.5!(#2.west)$);
+  \draw[requires] (#1.east) -- ($(interface)+(-2.6mm,0)$);
+  \draw[requires] ($(interface)+(115:2.6mm)$)
+    arc[start angle=115,end angle=245,radius=2.6mm];
+  \draw[requires] (interface) circle[radius=1.1mm];
+  \draw[requires] ($(interface)+(1.1mm,0)$) -- (#2.west);
+  \node[link label, above=4mm] at (interface) {#3};
+  \node[link label, below=1.5mm] at ($(#1.east)!0.24!(#2.west)$) {requires};
+  \node[link label, below=1.5mm] at ($(#1.east)!0.76!(#2.west)$) {provides};
+}
+
+\newcommand{\FeatureComponents}[5]{%
+  \begin{tikzpicture}[node distance=43mm]
+    \node[component] (views) {\textbf{#1 views}\\[1.5mm]#2};
+    \node[component, right=of views] (api) {\textbf{#1 API}\\[1.5mm]#3};
+    \node[component, right=of api] (database) {\textbf{MySQL}\\[1.5mm]#4};
+    \ProvidedInterface{views}{api}{#5}
+    \ProvidedInterface{api}{database}{Read and write\\records}
+  \end{tikzpicture}%
+}
+
+\newcommand{\ClassBox}[4]{%
+  \node[class box, #2] (#1) {%
+    \centering\textbf{#3}\nodepart{second}#4};
+}
+
+\newcommand{\ClassLink}[3]{%
+  \draw[dependency] (#1.east) -- node[link label, above, midway] {#3} (#2.west);
+}
+
+\newenvironment{ClassDrawing}
+  {\begin{tikzpicture}[node distance=23mm]}
+  {\end{tikzpicture}}
