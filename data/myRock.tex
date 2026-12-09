@@ -101,7 +101,7 @@
 \NewDocumentCommand{\DiagramImage}{O{} m}{%
   \nointerlineskip
   \noindent\makebox[\textwidth][c]{%
-    \includegraphics[#1,width=\textwidth,height=\diagramheight,keepaspectratio]{Diagrams/#2}%
+    \includegraphics[#1,width=\textwidth,height=\diagramheight,keepaspectratio]{.report-assets/#2}%
   }\par
 }
 
@@ -110,7 +110,7 @@
   \DiagramPage[#1]{%
     \subsection*{Sheet #2 -- #3}
     #4%
-  }{Class-Model-Sheets.pdf}(page=#2)%
+  }{09_Class-Diagram/.Class-Model-Sheets.pdf}(page=#2)%
 }
 \newcommand{\IntroSubsection}[1]{%
   \subsection*{#1}%
@@ -162,7 +162,7 @@
 
     % Logo moved slightly lower
     \put(105,-52){%
-      \makebox(0,0){\includegraphics[width=111mm]{Diagrams/myrock-logo.png}}%
+      \makebox(0,0){\includegraphics[width=111mm]{.report-assets/.myrock-logo.png}}%
     }
 
     % Main title
@@ -318,14 +318,14 @@ Retiring a route preserves its attempt history.
   \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
   This conceptual diagram presents the five main entities of myRock
   and their relationships. Only indoor gyms own equipment.
-}{Entity-Relationship-Diagram.png}
+}{01_Entity-Relationship-Diagram/.Entity-Relationship-Diagram.png}
 
 \DiagramPage[\AIVLandscape]{
   \section{Table Structure Diagram}
   \DiagramCredit{Laura Moreno Maza, Mathis Poggi}
   This diagram shows how the five entities are stored in MySQL, including
   their columns, data types, and links between tables.
-}{Table-Structure-Diagram.png}
+}{02_Table-Structure-Diagram/.Table-Structure-Diagram.png}
 
 \DiagramPage{
   \section{Use-Case Diagrams}
@@ -335,7 +335,7 @@ Retiring a route preserves its attempt history.
   details, explore climbing areas on a worldwide map, log in, or create an
   account. Extension links show optional refinements of the main browsing use
   cases, such as searching or applying filters.
-}{Use-Case-Visitor.png}
+}{03_Use-Case-Diagram/.Use-Case-Visitor.png}
 
 \DiagramPage{
   \subsection{Climber}
@@ -345,7 +345,7 @@ Retiring a route preserves its attempt history.
   browse indoor-gym equipment, borrow or return equipment, and log out.
   The \texttt{include} links show required steps. The \texttt{extend} links show
   optional actions attached to a main use case.
-}{Use-Case-Climber.png}
+}{03_Use-Case-Diagram/.Use-Case-Climber.png}
 
 \DiagramPage{
   \subsection{Administrator}
@@ -354,14 +354,14 @@ Retiring a route preserves its attempt history.
   routes, and indoor-gym equipment. Specialised extension use cases cover
   closing, reopening, or retiring routes and changing equipment maintenance
   status.
-}{Use-Case-Administrator.png}
+}{03_Use-Case-Diagram/.Use-Case-Administrator.png}
 
 \DiagramPage[\AIVLandscape]{
   \section{Planned Gantt Chart}
   \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
   This Gantt chart presents the planned project schedule from week 1
   (12 October) to week 10 (14 December).
-}{Gantt-Planned.pdf}
+}{04_Gantt-Diagram/.Gantt-Planned.pdf}
 
 \DiagramPage{
   \section{Wireframes}
@@ -372,7 +372,7 @@ Retiring a route preserves its attempt history.
   the world map. Cards display each area's location and active route count,
   with Show, Edit and Delete actions. Add area provides access to creation;
   creation, editing and deletion are intended for administrators.
-}{Planning-and-Wireframes.pdf}(page=2)
+}{05_Wireframes/.Wireframes.pdf}(page=1)
 
 \DiagramPage{
   \subsection{Routes}
@@ -382,7 +382,7 @@ Retiring a route preserves its attempt history.
   controls narrow the results, while Reset clears the criteria. Each row offers
   Show, Edit and Delete actions, and Add route opens creation. Editing, creation
   and deletion are intended for administrators.
-}{Planning-and-Wireframes.pdf}(page=3)
+}{05_Wireframes/.Wireframes.pdf}(page=2)
 
 \DiagramPage{
   \subsection{Equipment}
@@ -393,7 +393,7 @@ Retiring a route preserves its attempt history.
   and My borrowing support authenticated climbers, while Add equipment, Edit and
   Delete are intended for administrators. The sign-in message explains the
   authentication requirement for borrowing.
-}{Planning-and-Wireframes.pdf}(page=4)
+}{05_Wireframes/.Wireframes.pdf}(page=3)
 
 \DiagramPage{
   \section{Activity Diagrams}
@@ -401,38 +401,38 @@ Retiring a route preserves its attempt history.
   A visitor selects Explore for a climbing area. The application opens the map
   when coordinates are available, displays the area's details when they are
   missing, or shows a message if the area cannot be loaded.
-}{Activity-Climbing-Areas.png}
+}{06_Activity-Diagram/.Activity-Climbing-Areas.png}
 
 \DiagramPage{
   \subsection{My Logbook -- Record Attempt}
   A climber selects a route and enters the attempt details. The application
   validates the input, saves the attempt and refreshes the logbook.
-}{Activity-My-Logbook.png}
+}{06_Activity-Diagram/.Activity-My-Logbook.png}
 
 \DiagramPage{
   \subsection{Equipment -- Mark for Maintenance}
   An administrator marks an available item for maintenance. The application
   checks the current status before updating the inventory.
-}{Activity-Equipment.png}
+}{06_Activity-Diagram/.Activity-Equipment.png}
 
 \DiagramPage[\AIVLandscape]{
   \section{Sequence Diagrams}
   \subsection{Climbing Areas -- Explore}
   The diagram follows the request from the climbing areas view to the backend
   and shows the responses for each outcome.
-}{Sequence-Climbing-Areas-Explore.png}
+}{07_Sequence-Diagram/.Sequence-Climbing-Areas-Explore.png}
 
 \DiagramPage[\AIIIPortrait]{
   \subsection{My Logbook -- Record Attempt}
   The diagram shows the exchanges that validate and store a climbing attempt,
   then return the saved record or an error to the climber.
-}{Sequence-My-Logbook-Record-attempt.png}
+}{07_Sequence-Diagram/.Sequence-My-Logbook-Record-attempt.png}
 
 \DiagramPage[\AIIIPortrait]{
   \subsection{Equipment -- Mark for Maintenance}
   The diagram shows how the application checks permission and item status,
   updates the equipment record and reports the result.
-}{Sequence-Equipment-Mark-for-maintenance.png}
+}{07_Sequence-Diagram/.Sequence-Equipment-Mark-for-maintenance.png}
 
 \DiagramPage[\AIVLandscape]{
   \section{Component Diagrams}
@@ -440,23 +440,23 @@ Retiring a route preserves its attempt history.
   \DiagramCredit{Taha Ezzahraoui}
   The catalog opens the selected area's details. The planned features
   let a climber explore the map, find nearby areas, and save favourites.
-}{Component-Diagrams.pdf}(page=1)
+}{08_Component-Diagram/.Component-Diagrams.pdf}(page=1)
 
 \DiagramPage[\AIVLandscape]{
   \subsection{My Logbook}
   \DiagramCredit{Laura Moreno Maza}
   The attempt form loads route choices. After saving, the climber returns
   to the history to view the attempt. A planned export saves the history as a file.
-}{Component-Diagrams.pdf}(page=2)
+}{08_Component-Diagram/.Component-Diagrams.pdf}(page=2)
 
 \DiagramPage[\AIVLandscape]{
   \subsection{Equipment}
   \DiagramCredit{Mathis Poggi}
   The inventory opens the selected item's details. From there, a climber
   can borrow available gear and an administrator can mark an item for maintenance.
-}{Component-Diagrams.pdf}(page=3)
+}{08_Component-Diagram/.Component-Diagrams.pdf}(page=3)
 
-% Generate the complete model and its sheets with Diagrams/class-model.py.
+% Generate the complete model and its sheets with .report-assets/.tools/class-model.py.
 \DiagramPage[\AIVLandscape]{
   \section{Class Diagram}
   \subsection*{Sheet 1 -- Frontend shell}
@@ -465,7 +465,7 @@ Retiring a route preserves its attempt history.
 
   All 15 sheets belong to one model. Each cross-sheet label names
   the class and the sheet at the other end of the relationship.
-}{Class-Model-Sheets.pdf}(page=1)
+}{09_Class-Diagram/.Class-Model-Sheets.pdf}(page=1)
 
 \ClassSheet{2}{Backend runtime}{%
   Express mounts the feature controllers. The repositories use the

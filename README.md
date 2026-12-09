@@ -4,12 +4,10 @@
 
 - [Project members](#project-members)
 - [Project topic](#project-topic)
+- [Project documentation](#project-documentation)
 - [Actors and permissions](#actors-and-permissions)
 - [CRUD functionality](#crud-functionality)
 - [Non-CRUD functions](#non-crud-functions)
-- [Project structure](#project-structure)
-- [Entities and attributes](#entities-and-attributes)
-- [Class diagram](CLASS_DIAGRAM.md)
 
 ## Project members
 
@@ -20,6 +18,16 @@
 ## Project topic
 
 **myRock** is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, and every individual attempt made by a user. Visitors can discover the catalog and climbing areas worldwide on a map. Registered climbers manage their own logbook and equipment loans, while administrators manage the shared catalog and user accounts.
+
+## Project documentation
+
+The [project report](data/myRock.pdf) includes the diagrams. Its LaTeX source is
+`data/myRock.tex`. The figures and editable Draw.io files are grouped by type
+under `data/.report-assets/`, which is kept locally and ignored by Git.
+
+With the assets available locally, rebuild from the repository root with
+`latexmk -cd -pdf -outdir=.build data/myRock.tex`. The rebuilt PDF is written
+to `data/.build/myRock.pdf`.
 
 ## Actors and permissions
 
@@ -38,21 +46,3 @@ CRUD stands for Create, Read, Update, and Delete. The permissions above govern a
 - **Catalog search and filtering.** Search areas by name or address and filter by indoor or outdoor type. Search routes by name and filter by type or exact difficulty. Area results show the number of active routes.
 
 - **Personal statistics.** Calculate total attempts, distinct routes completed, and success rate from the signed-in climber's logbook.
-
-## Project structure
-
-| Directory | Contents |
-| --- | --- |
-| [`backend/`](backend/README.md) | Express server, API routes in `controllers/`, application logic in `utils/logic/`, MySQL repositories in `utils/repository/`, and public server files in `static/` |
-| [`frontend/`](frontend/README.md) | Vue views in `src/views/`, page navigation in `src/router/`, images in `src/assets/`, and shared styles in `src/style.css` |
-| [`data/`](data/) | MySQL schema, constraints, seed data, example queries, and the JSON dataset used by the remaining prototype views |
-
-## Entities and attributes
-
-| Entity | Primary key | Foreign keys | Non-key fields |
-| --- | --- | --- | --- |
-| User | `user_id` | None | `first_name`, `last_name`, `email`, `password_hash`, `user_role`, `climbing_level`, `registration_date` |
-| ClimbingArea | `area_id` | None | `area_name`, `area_type`, `address`, `city`, `country`, `latitude`, `longitude` |
-| Route | `route_id` | `area_id` | `route_name`, `route_type`, `difficulty_level`, `wall_profile`, `route_status` |
-| ClimbingAttempt | `attempt_id` | `user_id`, `route_id` | `attempt_datetime`, `result`, `duration_seconds`, `perceived_difficulty`, `notes` |
-| Equipment | `equipment_id` | `area_id`, `user_id` (optional) | `equipment_type`, `equipment_weight`, `equipment_size`, `equipment_availability`, `equipment_condition` |

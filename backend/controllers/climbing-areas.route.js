@@ -58,7 +58,9 @@ function validateArea(body) {
         area[field] = number;
     }
 
-    if ((area.latitude === null) !== (area.longitude === null)) {
+    const hasLatitude = area.latitude !== null;
+    const hasLongitude = area.longitude !== null;
+    if (hasLatitude !== hasLongitude) {
         return { error: 'Enter both coordinates or leave both blank.' };
     }
 
@@ -141,7 +143,7 @@ async function areaDeleteAction(request, response) {
         }
         return response.send(JSON.stringify({ rowsDeleted: deleted }));
     } catch (err) {
-        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') { // to be checked
             return response.status(409).json({
                 error: 'This climbing area cannot be deleted while it has routes or equipment.'
             });
