@@ -4,6 +4,7 @@
 
 - [Project members](#project-members)
 - [Project topic](#project-topic)
+- [Project documentation](#project-documentation)
 - [Actors and permissions](#actors-and-permissions)
 - [CRUD functionality](#crud-functionality)
 - [Non-CRUD functions](#non-crud-functions)
@@ -17,6 +18,16 @@
 ## Project topic
 
 **myRock** is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, and every individual attempt made by a user. Visitors can discover the catalog and climbing areas worldwide on a map. Registered climbers manage their own logbook and equipment loans, while administrators manage the shared catalog and user accounts.
+
+## Project documentation
+
+The [project report](data/myRock.pdf) includes the diagrams. Its LaTeX source is
+`data/myRock.tex`. The figures and editable Draw.io files are grouped by type
+under `data/.report-assets/`, which is kept locally and ignored by Git.
+
+With the assets available locally, rebuild from the repository root with
+`latexmk -cd -pdf -outdir=.build data/myRock.tex`. The rebuilt PDF is written
+to `data/.build/myRock.pdf`.
 
 ## Actors and permissions
 

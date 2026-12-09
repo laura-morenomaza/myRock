@@ -160,6 +160,7 @@ Thumbs.db
 /frontend/dist/
 
 /docs/
+/output/
 
 AGENTS.md
 
@@ -172,12 +173,5 @@ AGENTS.md
 /data/*.synctex.gz
 /data/*.toc
 
-# Temporary files from diagram editing and generation
-/data/Diagrams/__pycache__/
-/data/Diagrams/*.drawio.bkp
-/data/Diagrams/*.drawio.dtmp
-
-# Old wireframe exports superseded by Planning-and-Wireframes.pdf
-/data/Diagrams/Climbing-Areas_Wireframe.png
-/data/Diagrams/Equipment_Wireframe.png
-/data/Diagrams/Routes_Wireframe.png
+# Local report assets
+/data/.report-assets/

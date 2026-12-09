@@ -21,8 +21,8 @@ SELECT
     g.latitude,
     g.longitude,
     COUNT(r.route_id) AS available_routes
-FROM `ClimbingArea` g
-LEFT JOIN `Route` r
+FROM ClimbingArea g
+LEFT JOIN Route r
     ON r.area_id = g.area_id
     AND r.route_status = 'active'
 WHERE (@area_search IS NULL
@@ -52,7 +52,7 @@ SELECT
         0
     ) AS success_rate,
     AVG(duration_seconds) AS average_duration_seconds
-FROM `ClimbingAttempt`
+FROM ClimbingAttempt
 WHERE user_id = @current_user_id;
 
 -- Search active route by name, type and difficulty level.
@@ -67,8 +67,8 @@ SELECT
     g.area_name,
     g.city,
     g.country
-FROM `Route` r
-JOIN `ClimbingArea` g ON r.area_id = g.area_id
+FROM Route r
+JOIN ClimbingArea g ON r.area_id = g.area_id
 WHERE r.route_status = 'active'
   AND (@route_area_id IS NULL OR r.area_id = @route_area_id)
   AND (@route_search IS NULL OR r.route_name LIKE CONCAT('%', @route_search, '%'))
@@ -89,9 +89,9 @@ SELECT
     r.route_type,
     r.difficulty_level,
     g.area_name
-FROM `ClimbingAttempt` ca
-JOIN `Route` r ON ca.route_id = r.route_id
-JOIN `ClimbingArea` g ON r.area_id = g.area_id
+FROM ClimbingAttempt ca
+JOIN Route r ON ca.route_id = r.route_id
+JOIN ClimbingArea g ON r.area_id = g.area_id
 WHERE ca.user_id = @current_user_id
 ORDER BY ca.attempt_datetime DESC, ca.attempt_id DESC;
 
@@ -106,9 +106,9 @@ SELECT
     e.equipment_size,
     e.equipment_availability,
     e.equipment_condition
-FROM `Equipment` e
-JOIN `ClimbingArea` g ON e.area_id = g.area_id
-LEFT JOIN `User` u ON e.user_id = u.user_id
+FROM Equipment e
+JOIN ClimbingArea g ON e.area_id = g.area_id
+LEFT JOIN User u ON e.user_id = u.user_id
 WHERE g.area_type = 'indoor'
 ORDER BY g.area_id, e.equipment_id;
 
