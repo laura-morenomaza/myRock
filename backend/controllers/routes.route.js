@@ -45,18 +45,14 @@ router.get('/show/:routeId', async (request, response) => {
     response.json(route);
 });
 
-router.post('/create', async (request, response) => {
+router.post(['/create', '/update/:routeId'], async (request, response) => {
     const { route, error } = validateRoute(request.body);
     if (error) return response.status(400).json({ error });
 
-    const routeId = await routesRepo.createRoute(route);
-    response.location(`${request.baseUrl}/show/${routeId}`).status(201).json({ routeId });
-});
-
-router.post('/update/:routeId', async (request, response) => {
-    const { route, error } = validateRoute(request.body);
-    if (error) return response.status(400).json({ error });
-
+    if (request.routeId === undefined) {
+        const routeId = await routesRepo.createRoute(route);
+        return response.location(`${request.baseUrl}/show/${routeId}`).status(201).json({ routeId });
+    }
     const updated = await routesRepo.updateRoute(request.routeId, route);
     if (!updated) return response.status(404).json({ error: 'Route not found.' });
     response.json({ updated });
