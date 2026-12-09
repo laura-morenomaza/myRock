@@ -4,13 +4,13 @@ CREATE DATABASE IF NOT EXISTS myrock
 USE myrock;
 
 -- Drop children before parents so foreign-key checks can remain enabled.
-DROP TABLE IF EXISTS `Equipment`;
-DROP TABLE IF EXISTS `ClimbingAttempt`;
-DROP TABLE IF EXISTS `Route`;
-DROP TABLE IF EXISTS `User`;
-DROP TABLE IF EXISTS `ClimbingArea`;
+DROP TABLE IF EXISTS Equipment;
+DROP TABLE IF EXISTS ClimbingAttempt;
+DROP TABLE IF EXISTS Route;
+DROP TABLE IF EXISTS User;
+DROP TABLE IF EXISTS ClimbingArea;
 
-CREATE TABLE `User` (
+CREATE TABLE User (
     user_id           INTEGER NOT NULL,
     first_name        VARCHAR(50) NOT NULL,
     last_name         VARCHAR(50) NOT NULL,
@@ -21,7 +21,7 @@ CREATE TABLE `User` (
     registration_date DATE NOT NULL
 ) ENGINE = InnoDB;
 
-CREATE TABLE `ClimbingArea` (
+CREATE TABLE ClimbingArea (
     area_id   INTEGER NOT NULL,
     area_name VARCHAR(80) NOT NULL,
     area_type VARCHAR(20) NOT NULL,
@@ -32,7 +32,7 @@ CREATE TABLE `ClimbingArea` (
     longitude DECIMAL(9,6) NULL
 ) ENGINE = InnoDB;
 
-CREATE TABLE `Route` (
+CREATE TABLE Route (
     route_id         INTEGER NOT NULL,
     area_id           INTEGER NOT NULL,
     route_name       VARCHAR(80) NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE `Route` (
     route_status     VARCHAR(20) NOT NULL
 ) ENGINE = InnoDB;
 
-CREATE TABLE `ClimbingAttempt` (
+CREATE TABLE ClimbingAttempt (
     attempt_id           INTEGER NOT NULL,
     user_id              INTEGER NOT NULL,
     route_id             INTEGER NOT NULL,
@@ -53,7 +53,7 @@ CREATE TABLE `ClimbingAttempt` (
     notes                VARCHAR(255) NULL
 ) ENGINE = InnoDB;
 
-CREATE TABLE `Equipment` (
+CREATE TABLE Equipment (
     equipment_id           INTEGER NOT NULL,
     area_id                 INTEGER NOT NULL,
     user_id                INTEGER NULL,

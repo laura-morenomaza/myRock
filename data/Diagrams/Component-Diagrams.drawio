@@ -1,0 +1,485 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="areas" name="cmp Climbing Areas">
+    <mxGraphModel grid="1" gridSize="4" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="435" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" vertex="1" parent="1" value="cmp Climbing Areas" style="shape=umlFrame;pointerEvents=0;connectable=0;width=240;height=27;fillColor=none;strokeColor=#242424;fontColor=#242424;fontFamily=Arial;fontSize=14;fontStyle=1;spacingLeft=10;verticalAlign=top;align=left;" connectable="0">
+          <mxGeometry as="geometry" x="18" y="18" width="1204" height="399" />
+        </mxCell>
+        <mxCell id="browse" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="54" y="100" width="255" height="58" />
+        </mxCell>
+        <mxCell id="item-1" vertex="1" parent="browse" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="219" height="16" />
+        </mxCell>
+        <mxCell id="item-2" vertex="1" parent="browse" value="Browse climbing areas" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="211" height="24" />
+        </mxCell>
+        <mxCell id="item-3" vertex="1" parent="browse" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="225" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="details" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="493" y="100" width="255" height="58" />
+        </mxCell>
+        <mxCell id="item-4" vertex="1" parent="details" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="219" height="16" />
+        </mxCell>
+        <mxCell id="item-5" vertex="1" parent="details" value="View area details" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="211" height="24" />
+        </mxCell>
+        <mxCell id="item-6" vertex="1" parent="details" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="225" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="map" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="930" y="100" width="255" height="58" />
+        </mxCell>
+        <mxCell id="item-7" vertex="1" parent="map" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="219" height="16" />
+        </mxCell>
+        <mxCell id="item-8" vertex="1" parent="map" value="Explore on a map *" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="211" height="24" />
+        </mxCell>
+        <mxCell id="item-9" vertex="1" parent="map" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="225" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="saved" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="54" y="290" width="255" height="58" />
+        </mxCell>
+        <mxCell id="item-10" vertex="1" parent="saved" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="219" height="16" />
+        </mxCell>
+        <mxCell id="item-11" vertex="1" parent="saved" value="Open saved areas *" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="211" height="24" />
+        </mxCell>
+        <mxCell id="item-12" vertex="1" parent="saved" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="225" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="favourite" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="493" y="290" width="255" height="58" />
+        </mxCell>
+        <mxCell id="item-13" vertex="1" parent="favourite" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="219" height="16" />
+        </mxCell>
+        <mxCell id="item-14" vertex="1" parent="favourite" value="Save to favourites *" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="211" height="24" />
+        </mxCell>
+        <mxCell id="item-15" vertex="1" parent="favourite" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="225" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="nearby" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="930" y="290" width="255" height="58" />
+        </mxCell>
+        <mxCell id="item-16" vertex="1" parent="nearby" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="219" height="16" />
+        </mxCell>
+        <mxCell id="item-17" vertex="1" parent="nearby" value="Find nearby areas *" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="211" height="24" />
+        </mxCell>
+        <mxCell id="item-18" vertex="1" parent="nearby" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="225" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="item-19" vertex="1" parent="browse" value="" tooltip="Requires Open the selected area" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="1" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-20" vertex="1" parent="details" value="" tooltip="Provides Open the selected area" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-21" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-19" target="item-20" value="Open the selected area">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-22" vertex="1" connectable="0" parent="item-21" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-23" vertex="1" connectable="0" parent="item-21" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=180;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-24" vertex="1" parent="details" value="" tooltip="Requires Centre the map on the area" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="1" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-25" vertex="1" parent="map" value="" tooltip="Provides Centre the map on the area" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-26" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-24" target="item-25" value="Centre the map on the area">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-27" vertex="1" connectable="0" parent="item-26" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-28" vertex="1" connectable="0" parent="item-26" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=180;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-29" vertex="1" parent="browse" value="" tooltip="Requires Show the saved list" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="1" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-30" vertex="1" parent="saved" value="" tooltip="Provides Show the saved list" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="0" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-31" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-29" target="item-30" value="Show the saved list">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="110.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-32" vertex="1" connectable="0" parent="item-31" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-33" vertex="1" connectable="0" parent="item-31" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=270;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-34" vertex="1" parent="details" value="" tooltip="Requires Save the selected area" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="1" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-35" vertex="1" parent="favourite" value="" tooltip="Provides Save the selected area" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="0" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-36" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-34" target="item-35" value="Save the selected area">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="110.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-37" vertex="1" connectable="0" parent="item-36" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-38" vertex="1" connectable="0" parent="item-36" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=270;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-39" vertex="1" parent="map" value="" tooltip="Requires Find nearby areas" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="1" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-40" vertex="1" parent="nearby" value="" tooltip="Provides Find nearby areas" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="0" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-41" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-39" target="item-40" value="Find nearby areas">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="84.5" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-42" vertex="1" connectable="0" parent="item-41" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-43" vertex="1" connectable="0" parent="item-41" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=270;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-44" vertex="1" parent="1" value="* Planned feature." style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#575757;fontSize=13;fontStyle=0;spacing=0;verticalAlign=middle;align=left;" connectable="0">
+          <mxGeometry as="geometry" x="54" y="372" width="410" height="23" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="logbook" name="cmp My Logbook">
+    <mxGraphModel grid="1" gridSize="4" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1190" pageHeight="422" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" vertex="1" parent="1" value="cmp My Logbook" style="shape=umlFrame;pointerEvents=0;connectable=0;width=240;height=27;fillColor=none;strokeColor=#242424;fontColor=#242424;fontFamily=Arial;fontSize=14;fontStyle=1;spacingLeft=10;verticalAlign=top;align=left;" connectable="0">
+          <mxGeometry as="geometry" x="18" y="18" width="1154" height="386" />
+        </mxCell>
+        <mxCell id="record" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="448" y="96" width="285" height="58" />
+        </mxCell>
+        <mxCell id="item-1" vertex="1" parent="record" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="249" height="16" />
+        </mxCell>
+        <mxCell id="item-2" vertex="1" parent="record" value="Record a climbing attempt" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="241" height="24" />
+        </mxCell>
+        <mxCell id="item-3" vertex="1" parent="record" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="255" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="route" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="54" y="96" width="240" height="58" />
+        </mxCell>
+        <mxCell id="item-4" vertex="1" parent="route" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="204" height="16" />
+        </mxCell>
+        <mxCell id="item-5" vertex="1" parent="route" value="Choose a route" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="196" height="24" />
+        </mxCell>
+        <mxCell id="item-6" vertex="1" parent="route" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="210" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="history" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="448" y="282" width="285" height="58" />
+        </mxCell>
+        <mxCell id="item-7" vertex="1" parent="history" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="249" height="16" />
+        </mxCell>
+        <mxCell id="item-8" vertex="1" parent="history" value="Review attempt history" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="241" height="24" />
+        </mxCell>
+        <mxCell id="item-9" vertex="1" parent="history" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="255" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="export" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="891" y="282" width="245" height="58" />
+        </mxCell>
+        <mxCell id="item-10" vertex="1" parent="export" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="209" height="16" />
+        </mxCell>
+        <mxCell id="item-11" vertex="1" parent="export" value="Save logbook export *" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="201" height="24" />
+        </mxCell>
+        <mxCell id="item-12" vertex="1" parent="export" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="215" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="item-13" vertex="1" parent="record" value="" tooltip="Requires Load routes for the form" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-14" vertex="1" parent="route" value="" tooltip="Provides Load routes for the form" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="1" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-15" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-13" target="item-14" value="Load routes for the form">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-16" vertex="1" connectable="0" parent="item-15" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-17" vertex="1" connectable="0" parent="item-15" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=360;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-18" vertex="1" parent="record" value="" tooltip="Requires Show the saved attempt" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="1" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-19" vertex="1" parent="history" value="" tooltip="Provides Show the saved attempt" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="0" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-20" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-18" target="item-19" value="Show the saved attempt">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="110.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-21" vertex="1" connectable="0" parent="item-20" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-22" vertex="1" connectable="0" parent="item-20" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=270;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-23" vertex="1" parent="history" value="" tooltip="Requires Save export" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="1" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-24" vertex="1" parent="export" value="" tooltip="Provides Save export" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-25" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-23" target="item-24" value="Save export">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-26" vertex="1" connectable="0" parent="item-25" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-27" vertex="1" connectable="0" parent="item-25" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=180;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-28" vertex="1" parent="1" value="* Planned feature." style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#575757;fontSize=13;fontStyle=0;spacing=0;verticalAlign=middle;align=left;" connectable="0">
+          <mxGeometry as="geometry" x="54" y="365" width="320" height="22" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="equipment" name="cmp Equipment">
+    <mxGraphModel grid="1" gridSize="4" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="430" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="frame" vertex="1" parent="1" value="cmp Equipment" style="shape=umlFrame;pointerEvents=0;connectable=0;width=240;height=27;fillColor=none;strokeColor=#242424;fontColor=#242424;fontFamily=Arial;fontSize=14;fontStyle=1;spacingLeft=10;verticalAlign=top;align=left;" connectable="0">
+          <mxGeometry as="geometry" x="18" y="18" width="1164" height="394" />
+        </mxCell>
+        <mxCell id="inventory" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="470" y="96" width="260" height="58" />
+        </mxCell>
+        <mxCell id="item-1" vertex="1" parent="inventory" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="224" height="16" />
+        </mxCell>
+        <mxCell id="item-2" vertex="1" parent="inventory" value="Browse equipment" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="216" height="24" />
+        </mxCell>
+        <mxCell id="item-3" vertex="1" parent="inventory" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="230" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="item" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="470" y="292" width="260" height="58" />
+        </mxCell>
+        <mxCell id="item-4" vertex="1" parent="item" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="224" height="16" />
+        </mxCell>
+        <mxCell id="item-5" vertex="1" parent="item" value="Inspect an item" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="216" height="24" />
+        </mxCell>
+        <mxCell id="item-6" vertex="1" parent="item" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="230" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="loans" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="50" y="292" width="254" height="58" />
+        </mxCell>
+        <mxCell id="item-7" vertex="1" parent="loans" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="218" height="16" />
+        </mxCell>
+        <mxCell id="item-8" vertex="1" parent="loans" value="Borrow the item" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="210" height="24" />
+        </mxCell>
+        <mxCell id="item-9" vertex="1" parent="loans" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="224" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="maintenance" vertex="1" parent="1" value="" style="rounded=0;fillColor=#fff5e5;strokeColor=#242424;" connectable="1">
+          <mxGeometry as="geometry" x="896" y="292" width="254" height="58" />
+        </mxCell>
+        <mxCell id="item-10" vertex="1" parent="maintenance" value="«component»" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=12;fontStyle=0;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="8" width="218" height="16" />
+        </mxCell>
+        <mxCell id="item-11" vertex="1" parent="maintenance" value="Mark for maintenance" style="text;html=1;overflow=visible;whiteSpace=wrap;strokeColor=none;fillColor=none;fontFamily=Arial;fontColor=#242424;fontSize=17;fontStyle=1;spacing=0;verticalAlign=middle;align=center;" connectable="0">
+          <mxGeometry as="geometry" x="12" y="27" width="210" height="24" />
+        </mxCell>
+        <mxCell id="item-12" vertex="1" parent="maintenance" value="" style="shape=component;jettyWidth=7;jettyHeight=3;fillColor=#ffffff;strokeColor=#242424;" connectable="0">
+          <mxGeometry as="geometry" x="224" y="25" width="16" height="16" />
+        </mxCell>
+        <mxCell id="item-13" vertex="1" parent="inventory" value="" tooltip="Requires Open the selected item" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="1" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-14" vertex="1" parent="item" value="" tooltip="Provides Open the selected item" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0.5" y="0" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-15" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-13" target="item-14" value="Open the selected item">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="110.0" y="0.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-16" vertex="1" connectable="0" parent="item-15" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-17" vertex="1" connectable="0" parent="item-15" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=270;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-18" vertex="1" parent="item" value="" tooltip="Requires Start a loan for this item" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-19" vertex="1" parent="loans" value="" tooltip="Provides Start a loan for this item" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="1" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-20" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-18" target="item-19" value="Start a loan for this item">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-21" vertex="1" connectable="0" parent="item-20" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-22" vertex="1" connectable="0" parent="item-20" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=360;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-23" vertex="1" parent="item" value="" tooltip="Requires Set the item condition" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="1" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-24" vertex="1" parent="maintenance" value="" tooltip="Provides Set the item condition" connectable="1" style="shape=rectangle;fillColor=#ffffff;strokeColor=#242424;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0.5" width="10" height="10">
+            <mxPoint x="-5" y="-5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-25" edge="1" parent="1" style="edgeStyle=none;strokeColor=#242424;rounded=0;html=1;startArrow=none;endArrow=none;endFill=0;dashed=0;fontSize=13;fontFamily=Arial;labelBackgroundColor=#ffffff;" source="item-23" target="item-24" value="Set the item condition">
+          <mxGeometry as="geometry" relative="1">
+            <mxPoint x="0.0" y="-18.0" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-26" vertex="1" connectable="0" parent="item-25" value="" style="shape=rectangle;strokeColor=none;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="item-27" vertex="1" connectable="0" parent="item-25" value="" style="shape=providedRequiredInterface;strokeColor=#242424;rotation=180;fillColor=#ffffff;pointerEvents=0;">
+          <mxGeometry as="geometry" relative="1" x="0" y="0" width="19" height="19">
+            <mxPoint x="-9.5" y="-9.5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

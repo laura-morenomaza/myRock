@@ -1,6 +1,6 @@
 const pool = require('../db.include.js');
 
-const routeSelection = `SELECT r.*, a.area_name FROM \`Route\` r
+const routeSelection = `SELECT r.*, a.area_name FROM Route r
     JOIN ClimbingArea a ON a.area_id = r.area_id`;
 
 function routeValues({ area_id, route_name, route_type, difficulty_level, wall_profile, route_status }) {
@@ -19,7 +19,7 @@ module.exports = {
     },
 
     async createRoute(route) {
-        const sql = `INSERT INTO \`Route\`
+        const sql = `INSERT INTO Route
             (area_id, route_name, route_type, difficulty_level, wall_profile, route_status)
             VALUES (?, ?, ?, ?, ?, ?)`;
         const [result] = await pool.execute(sql, routeValues(route));
@@ -27,14 +27,14 @@ module.exports = {
     },
 
     async updateRoute(routeId, route) {
-        const sql = `UPDATE \`Route\` SET area_id = ?, route_name = ?, route_type = ?,
+        const sql = `UPDATE Route SET area_id = ?, route_name = ?, route_type = ?,
             difficulty_level = ?, wall_profile = ?, route_status = ? WHERE route_id = ?`;
         const [result] = await pool.execute(sql, [...routeValues(route), routeId]);
         return result.affectedRows;
     },
 
     async deleteRoute(routeId) {
-        const [result] = await pool.execute('DELETE FROM `Route` WHERE route_id = ?', [routeId]);
+        const [result] = await pool.execute('DELETE FROM Route WHERE route_id = ?', [routeId]);
         return result.affectedRows;
     }
 };
