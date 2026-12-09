@@ -1,11 +1,12 @@
 <script setup>
+import { apiBaseUrl } from "../api";
   import { computed, reactive, ref, onMounted } from "vue";
 
   import indoorThumbnail from "../assets/images/logbook-indoor.png";
   import outdoorThumbnail from "../assets/images/logbook-outdoor.png";
 
   const attempts = ref([]);
-  const apiUrl = "http://localhost:9000/api/logbook";
+  const apiUrl = `${apiBaseUrl}/logbook`;
   // Temporary account until login is connected.
   const userId = 2;
   const routes = ref([]);

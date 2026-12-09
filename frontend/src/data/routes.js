@@ -1,4 +1,4 @@
-const apiUrl = process.env.VUE_APP_API_URL || "http://127.0.0.1:9000/api";
+import { apiBaseUrl as apiUrl } from "../api";
 
 export const routeTypes = [
   { value: "boulder", label: "Boulder" },
