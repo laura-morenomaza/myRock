@@ -23,6 +23,7 @@ class Class:
     source: str = ""
     attributes: tuple[str, ...] = ()
     operations: tuple[str, ...] = ()
+    stereotype: str = ""
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,18 @@ class Relationship:
     target: str
     action: str
     multiplicities: tuple[str, str] | None = None
+    kind: str = "dependency"
+
+
+# DOT positions each marker. The editable edge uses the matching Draw.io marker.
+MARKERS = {
+    "association": ("arrowhead=none", ""),
+    "aggregation": ("arrowhead=odiamond", "endArrow=diamond;endFill=0;endSize=8;"),
+    "composition": ("dir=both, arrowtail=diamond, arrowhead=none", "startArrow=diamond;startFill=1;startSize=8;"),
+    "inheritance": ("arrowhead=empty", "endArrow=block;endFill=0;endSize=9;"),
+    "realization": ("style=dashed, arrowhead=empty", "endArrow=block;endFill=0;endSize=9;"),
+    "dependency": ("style=dashed, arrowhead=vee", ""),
+}
 
 
 SHEETS = (
@@ -49,6 +62,15 @@ SHEETS = (
     "Domain model – Routes and climbing areas",
     "Authentication design",
     "Proposed feature classes",
+)
+
+LAURA = "Laura Moreno Maza"
+TAHA = "Taha Ezzahraoui"
+MATHIS = "Mathis Poggi"
+SHEET_CREATORS = (
+    LAURA, LAURA, TAHA, TAHA, LAURA, LAURA, LAURA, LAURA,
+    MATHIS, MATHIS, MATHIS, f"{LAURA}, {MATHIS}",
+    f"{LAURA}, {TAHA}", LAURA, f"{TAHA}, {MATHIS}",
 )
 
 
@@ -86,11 +108,15 @@ CLASSES = (
     ui(9, "EquipmentView"), ui(10, "EquipmentRecordView"),
     *server(11, "Equipment", "Equipment", "equipment"),
     *(Class(12, name, "data/1_creation.sql") for name in ("User", "ClimbingAttempt", "Equipment")),
+    Class(12, "Climber", stereotype="role"),
+    Class(12, "Administrator", stereotype="role"),
     *(Class(13, name, "data/1_creation.sql") for name in ("Route", "ClimbingArea")),
     Class(14, "AuthController", attributes=("− userAuth: UserAuth", "− users: UserRepository"),
           operations=("+ signIn(email, password)", "+ signOut()", "+ register(details)")),
     Class(14, "UserAuth", attributes=("− users: UserRepository",),
           operations=("+ verifyCredentials(email, password)", "+ restoreSession(userId)")),
+    Class(14, "AuthenticationService", operations=("+ verifyCredentials(email, password)", "+ restoreSession(userId)"),
+          stereotype="interface"),
     Class(14, "UserRepository", operations=("+ findByEmail(email)", "+ findById(userId)", "+ createUser(details)")),
     Class(15, "AreaFavourite", attributes=("− climberId: number", "− areaId: number"),
           operations=("+ save()",)),
@@ -103,6 +129,7 @@ CLASSES = (
 RELATIONSHIPS = (
     Relationship("FrontendBootstrap", "VueApplication", "Creates"),
     Relationship("FrontendBootstrap", "App", "Uses root"),
+    Relationship("VueApplication", "App", "Owns the mounted root", ("1", "0..1"), kind="composition"),
     Relationship("App", "Router", "Navigates via"),
     Relationship("Router", "HomeView", "Opens at /"),
     Relationship("Router", "ClimbingAreasView", "Opens"),
@@ -138,15 +165,18 @@ RELATIONSHIPS = (
     Relationship("EquipmentController", "EquipmentRepository", "Updates inventory or loans"),
     Relationship("EquipmentRepository", "DbPool", "Executes SQL"),
     Relationship("EquipmentRepository", "Equipment", "Reads or stores"),
-    Relationship("User", "ClimbingAttempt", "Records", ("1", "0..*")),
-    Relationship("ClimbingAttempt", "Route", "Concerns", ("0..*", "1")),
-    Relationship("User", "Equipment", "Borrows", ("0..1", "0..*")),
-    Relationship("Route", "ClimbingArea", "Located at", ("0..*", "1")),
-    Relationship("Equipment", "ClimbingArea", "Belongs to an indoor gym", ("0..*", "1")),
+    Relationship("User", "ClimbingAttempt", "Records", ("1", "0..*"), kind="association"),
+    Relationship("ClimbingAttempt", "Route", "Concerns", ("0..*", "1"), kind="association"),
+    Relationship("User", "Equipment", "Borrows", ("0..1", "0..*"), kind="association"),
+    Relationship("Route", "ClimbingArea", "Located at", ("0..*", "1"), kind="association"),
+    Relationship("Equipment", "ClimbingArea", "Belongs to an indoor gym", ("0..*", "1"), kind="aggregation"),
+    Relationship("Climber", "User", "", kind="inheritance"),
+    Relationship("Administrator", "Climber", "", kind="inheritance"),
     Relationship("ExpressServer", "AuthController", "Planned mount"),
-    Relationship("AuthController", "UserAuth", "Authenticates via"),
-    Relationship("AuthController", "UserRepository", "Registers users via"),
-    Relationship("UserAuth", "UserRepository", "Looks up users"),
+    Relationship("AuthController", "UserAuth", "Authenticates via", kind="association"),
+    Relationship("AuthController", "UserRepository", "Registers users via", kind="association"),
+    Relationship("UserAuth", "UserRepository", "Looks up users", kind="association"),
+    Relationship("UserAuth", "AuthenticationService", "", kind="realization"),
     Relationship("UserRepository", "User", "Reads or stores"),
     Relationship("AreaFavourite", "ClimbingArea", "Saves an area"),
     Relationship("EquipmentReservation", "Equipment", "Reserves an item"),
@@ -157,12 +187,6 @@ RELATIONSHIPS = (
 DIRECTORY = Path(__file__).resolve().parent
 PROJECT = DIRECTORY.parent.parent
 OWNER = {item.name: item.sheet for item in CLASSES}
-CROSS_LINKS = {
-    link: f"L{index:02}"
-    for index, link in enumerate(
-        (link for link in RELATIONSHIPS if OWNER[link.source] != OWNER[link.target]), 1
-    )
-}
 
 
 def inventory():
@@ -186,8 +210,9 @@ def inventory():
 def class_node(item, members):
     attributes, operations = members[item.name]
     name = escape(item.name)
-    if item.sheet >= 14:
-        name = f'<FONT POINT-SIZE="9">&#171;proposed&#187;</FONT><BR/>{name}'
+    stereotype = item.stereotype or ('proposed' if item.sheet >= 14 else '')
+    if stereotype:
+        name = f'<FONT POINT-SIZE="9">&#171;{stereotype}&#187;</FONT><BR/>{name}'
     rows = [f'<TR><TD BGCOLOR="{CREAM}"><B>{name}</B></TD></TR>']
     for title, lines in [('Attributes', attributes), ('Operations', operations)]:
         body = '<BR ALIGN="LEFT"/>'.join(escape(line) for line in lines) if lines else '—'
@@ -197,12 +222,11 @@ def class_node(item, members):
 
 
 def edge(source, target, link, label=None, cross=False):
-    options = [f'label={json.dumps(link.action if label is None else label)}']
+    marker = MARKERS[link.kind][0]
+    options = [f'label={json.dumps(link.action if label is None else label)}', marker, f'uml_kind="{link.kind}"']
     if link.multiplicities:
         a, b = link.multiplicities
-        options += ['arrowhead=none', f'taillabel="{a}"', f'headlabel="{b}"']
-    else:
-        options += ['style=dashed', 'arrowhead=vee']
+        options += [f'taillabel="{a}"', f'headlabel="{b}"']
     if cross:
         options += ['color="#575757"', 'fontcolor="#3d3d3d"']
     if link.target == "DbPool" and source == link.source and target == link.target:
@@ -218,9 +242,9 @@ def panel_edge(link, sheet):
         return ''
     outgoing = sheet == source_sheet
     other_sheet, other_class = (target_sheet, link.target) if outgoing else (source_sheet, link.source)
-    identifier = CROSS_LINKS[link]
+    identifier = f"continuation_{link.source}_{link.target}"
     direction = 'To' if outgoing else 'From'
-    label = json.dumps(f'{identifier}  {direction} sheet {other_sheet}\n{other_class}\n{link.action}')
+    label = json.dumps(f'{other_class}\n{direction} sheet {other_sheet}\n{link.action}')
     marker = f'{identifier} [label={label}, shape=box, style=filled, fillcolor="{CREAM}", color="#575757", fontsize=9, margin="0.13,0.07"];'
     source, target = (link.source, identifier) if outgoing else (identifier, link.target)
     return marker + '\n' + edge(source, target, link, label='', cross=True)
@@ -244,9 +268,8 @@ def diagram(members, sheet=None):
                 '}',
             ]
         for link in RELATIONSHIPS:
-            identifier = CROSS_LINKS.get(link)
-            label = f"{identifier}  {link.action}" if identifier else link.action
-            lines.append(edge(link.source, link.target, link, label, bool(identifier)))
+            cross = OWNER[link.source] != OWNER[link.target]
+            lines.append(edge(link.source, link.target, link, cross=cross))
     else:
         lines.extend(class_node(item, members) for item in CLASSES if item.sheet == sheet)
         lines.extend(panel_edge(link, sheet) for link in RELATIONSHIPS)
@@ -273,8 +296,10 @@ def export_chart(book, members, path, sheet=None):
     data = json.loads(check_output(['dot', '-Tjson'], input=diagram(members, sheet), text=True))
     _, _, width, height = map(float, data['bb'].split(','))
     title = f'class {sheet} – {SHEETS[sheet - 1]}' if sheet else 'class myRock – Complete class model'
-    page = Page(book, f'class-{sheet or "master"}', title, (ceil(width) + 72, ceil(height) + 96), path)
-    xy = lambda p: (p[0] + 36, height + 60 - p[1])
+    page = Page(book, f'class-{sheet or "master"}', title, (ceil(width) + 72, ceil(height) + 118), path)
+    creators = SHEET_CREATORS[sheet - 1] if sheet else f"{LAURA}, {TAHA}, {MATHIS}"
+    page.text((36, 49, width, 18), f"Created by {creators}", 13, align='left')
+    xy = lambda p: (p[0] + 36, height + 82 - p[1])
     nodes = {}
     for obj in data['objects']:
         key = obj['name']
@@ -338,13 +363,38 @@ def export_chart(book, members, path, sheet=None):
         target, target_box = nodes[obj['head']]
         route = next(cmd['points'] for cmd in obj['_draw_'] if cmd['op'] == 'b')
         points = list(map(xy, bezier_polyline(route)))
-        arrow = obj.get('arrowhead') != 'none'
-        if arrow:
-            tip = obj['pos'].split()[0]
-            if tip.startswith('e,'):
-                points.append(xy(tuple(map(float, tip.split(',')[1:]))))
-        page.edge(points, source, target, dashed=obj.get('style') == 'dashed', arrow=arrow,
-                  source_anchor=anchor(source_box, points[0]), target_anchor=anchor(target_box, points[-1]))
+        kind = obj['uml_kind']
+        marker = MARKERS[kind][1]
+        dashed = obj.get('style') == 'dashed'
+        endpoints = {part[0]: xy(tuple(map(float, part[2:].split(','))))
+                     for part in obj['pos'].split() if part.startswith(('s,', 'e,'))}
+        start = endpoints.get('s', points[0])
+        end = endpoints.get('e', points[-1])
+        if marker:
+            path = [start, *points[1:-1], end]
+        else:
+            path = [*points, end] if 'e' in endpoints else points
+        cell = page.edge(path, source, target, dashed=dashed, arrow=kind == 'dependency',
+                         source_anchor=anchor(source_box, start), target_anchor=anchor(target_box, end),
+                         paint=not marker)
+        if marker:
+            style = dict(entry.split('=', 1) for entry in cell.get('style').strip(';').split(';'))
+            style.update(entry.split('=', 1) for entry in marker.strip(';').split(';'))
+            cell.set('style', ''.join(f'{key}={value};' for key, value in style.items()))
+            page.paint_line(points, dashed)
+            for key in ('_tdraw_', '_hdraw_'):
+                for cmd in obj.get(key, []):
+                    if cmd['op'] in ('P', 'p'):
+                        corners = list(map(xy, cmd['points']))
+                        if cmd['op'] == 'P':
+                            page.ctx.move_to(*corners[0])
+                            for corner in corners[1:]:
+                                page.ctx.line_to(*corner)
+                            page.ctx.close_path()
+                            page.color(INK)
+                            page.ctx.fill()
+                        else:
+                            page.paint_line([*corners, corners[0]])
         for key in ('_ldraw_', '_hldraw_', '_tldraw_'):
             draw_labels(obj.get(key, []))
     page.finish()

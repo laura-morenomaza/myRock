@@ -109,7 +109,6 @@
 \NewDocumentCommand{\ClassSheet}{O{\AIVPortrait} m m m}{%
   \DiagramPage[#1]{%
     \subsection*{Sheet #2 -- #3}
-    \DiagramCredit{Laura Moreno Maza}
     #4%
   }{Class-Model-Sheets.pdf}(page=#2)%
 }
@@ -362,7 +361,7 @@ Retiring a route preserves its attempt history.
   \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
   This Gantt chart presents the planned project schedule from week 1
   (12 October) to week 10 (14 December).
-}{Planning-and-Wireframes.pdf}(page=1)
+}{Gantt-Planned.pdf}
 
 \DiagramPage{
   \section{Wireframes}
@@ -461,12 +460,11 @@ Retiring a route preserves its attempt history.
 \DiagramPage[\AIVLandscape]{
   \section{Class Diagram}
   \subsection*{Sheet 1 -- Frontend shell}
-  \DiagramCredit{Laura Moreno Maza}
   The Vue bootstrap creates the application and installs the router.
   The router opens the home page and the four feature views.
 
-  All 15 sheets belong to one model. Follow the matching link ID
-  on the sheet named in the continuation label.
+  All 15 sheets belong to one model. Each cross-sheet label names
+  the class and the sheet at the other end of the relationship.
 }{Class-Model-Sheets.pdf}(page=1)
 
 \ClassSheet{2}{Backend runtime}{%

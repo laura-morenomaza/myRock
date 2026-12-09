@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from diagram_canvas import CREAM, INK, MUTED, WHITE, Diagram, Page
 
 DIRECTORY = Path(__file__).resolve().parent
+GANTT_PDF = DIRECTORY / 'Gantt-Planned.pdf'
 
 
 def component(page, key, box, title):
@@ -199,31 +200,39 @@ def draw_equipment(book, image):
     page.finish()
 
 
-def gantt(book, image):
-    source = check_output(['pdftotext', '-layout', DIRECTORY / 'Gantt-Planned.pdf', '-'], text=True)
+def gantt(book):
+    source = check_output(['pdftotext', '-layout', GANTT_PDF, '-'], text=True)
     rows = re.findall(r'^(.*?)\s{2,}(Laura Moreno Maza|Taha Ezzahraoui|Mathis Poggi)\s+(\d+)\s+(\d+)\s*$', source, re.M)
     assert len(rows) == 32, 'The planned schedule should contain 32 tasks.'
-    width, height = 1260, 919
-    page = Page(book, 'gantt', 'Planned Gantt chart', (width, height), image)
-    xs = [42, 484, 666, 730, 794]
-    widths = (442, 182, 64, 64, *(42 for _ in range(10)))
-    labels = ('Task', 'Owner', 'Start', 'End', *(f'W{i}' for i in range(1, 11)))
-    x = xs[0]
-    for w, label in zip(widths, labels):
-        page.rect((x, 65, w, 28), CREAM)
-        page.text((x + 6, 65, w - 12, 28), label, 14, True)
-        x += w
-    for i, (task, owner, start, end) in enumerate(rows):
-        y = 93 + 24 * i
-        page.rect((42, y, 1172, 24), WHITE if i % 2 == 0 else '#fbfaf7', '#d2cbc1')
-        page.text((51, y, 428, 24), task, 14, align='left')
-        page.text((492, y, 166, 24), owner, 14, align='left')
-        for x, value in ((666, start), (730, end)):
-            page.text((x, y, 64, 24), value, 14)
-        for j in range(11):
-            page.rect((794 + 42 * j, y, .65, 24), '#d2cbc1', None)
-        page.rect((797 + 42 * (int(start) - 1), y + 5, 42 * (int(end) - int(start) + 1) - 6, 14), CREAM)
-    page.finish()
+    page = Page(book, 'gantt', 'Planned Gantt chart', (1055, 809), frame=False)
+    navy = '#243040'
+    owner_colors = {
+        'Laura Moreno Maza': '#2563eb',
+        'Taha Ezzahraoui': '#dc571f',
+        'Mathis Poggi': '#12836d',
+    }
+    row_height = 24
+    timeline_x, week_width = 622, 43
+    columns = ((169, 'Task'), (410.5, 'Owner'), (520.5, 'Start week'), (587.5, 'End week'))
+    page.rect((4, 6, 1047, 30), navy, None)
+    for center, title in columns:
+        page.text((center - 32, 7, 64, 30), title, 10, True, color=WHITE)
+    for week in range(10):
+        page.text((timeline_x - 1 + week * week_width, 7, week_width, 30),
+                  f'W{week + 1}', 10, True, color=WHITE)
+
+    for index, (task, owner, start, end) in enumerate(rows):
+        y = 36 + row_height * index
+        if index % 2 == 0:
+            page.rect((4, y, 1047, row_height), '#f1f5f9', None)
+        page.text((10, y + 1, 318, row_height), task.strip(), 10, align='left', color=navy)
+        page.text((340, y + 1, 140, row_height), owner, 10, True, 'left', owner_colors[owner])
+        for (center, _), week in zip(columns[2:], (start, end)):
+            page.text((center - 30, y + 1, 60, row_height), week, 10, color=navy)
+        start_week, end_week = int(start), int(end)
+        bar_x = timeline_x + week_width * (start_week - 1)
+        bar_width = week_width * (end_week - start_week + 1) - 2
+        page.rect((bar_x, y + 3, bar_width, 18), owner_colors[owner], None)
 
 
 def main():
@@ -235,10 +244,11 @@ def main():
         (DIRECTORY / 'Component-Diagrams.pdf').write_bytes((temporary / 'Component-Diagrams.pdf').read_bytes())
         book.write()
         book = Diagram(DIRECTORY / 'Planning-and-Wireframes.drawio')
-        files = [temporary / f'project-{n}.pdf' for n in range(4)]
-        for draw, image in zip((gantt, draw_areas, draw_routes, draw_equipment), files):
+        gantt(book)
+        files = [temporary / f'wireframe-{n}.pdf' for n in range(3)]
+        for draw, image in zip((draw_areas, draw_routes, draw_equipment), files):
             draw(book, image)
-        run(['pdfunite', *files, temporary / 'Planning-and-Wireframes.pdf'], check=True)
+        run(['pdfunite', GANTT_PDF, *files, temporary / 'Planning-and-Wireframes.pdf'], check=True)
         (DIRECTORY / 'Planning-and-Wireframes.pdf').write_bytes((temporary / 'Planning-and-Wireframes.pdf').read_bytes())
         book.write()
 
