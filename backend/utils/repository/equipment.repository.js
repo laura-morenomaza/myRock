@@ -41,7 +41,7 @@ module.exports = {
                 CASE WHEN u.user_id IS NULL THEN NULL ELSE CONCAT(u.first_name, ' ', u.last_name) END AS current_borrower
                 FROM Equipment e
                 INNER JOIN ClimbingArea a ON e.area_id = a.area_id
-                LEFT JOIN \`User\` u ON e.user_id = u.user_id
+                LEFT JOIN User u ON e.user_id = u.user_id
                 WHERE ${conditions.join(' AND ')}
                 ORDER BY a.area_id, e.equipment_id`;
             const [rows, fields] = await pool.execute(sql, params);
@@ -71,7 +71,7 @@ module.exports = {
     async getBorrowers() {
         try {
             let sql = `SELECT user_id, first_name, last_name, email, climbing_level
-                FROM \`User\`
+                FROM User
                 ORDER BY first_name, last_name`;
             const [rows, fields] = await pool.execute(sql);
             return rows;
@@ -89,7 +89,7 @@ module.exports = {
                 CASE WHEN u.user_id IS NULL THEN NULL ELSE CONCAT(u.first_name, ' ', u.last_name) END AS current_borrower
                 FROM Equipment e
                 INNER JOIN ClimbingArea a ON e.area_id = a.area_id
-                LEFT JOIN \`User\` u ON e.user_id = u.user_id
+                LEFT JOIN User u ON e.user_id = u.user_id
                 WHERE e.equipment_id = ?`;
             const [rows, fields] = await pool.execute(sql, [equipmentId]);
             if (rows.length == 1) {
