@@ -36,17 +36,22 @@ function validateArea(body) {
     area.area_type = body.area_type;
 
     for (const [field, label, limit] of [['latitude', 'Latitude', 90], ['longitude', 'Longitude', 180]]) {
-        const value = body[field];
-        if (value == null || (typeof value === 'string' && value.trim() === '')) {
+        const input = body[field];
+        const value = typeof input === 'string' ? input.trim() : input;
+        if (value == null || value === '') {
             area[field] = null;
             continue;
         }
 
-        if (typeof value !== 'number' && typeof value !== 'string') {
-            return { error: `${label} must be a number.` };
+        // MySQL can return coordinates as strings.
+        let number = value;
+        if (typeof value === 'string') {
+            const decimalCharacters = '0123456789.-';
+            if ([...value].every(character => decimalCharacters.includes(character))) {
+                number = Number(value);
+            }
         }
 
-        const number = Number(value);
         if (!Number.isFinite(number) || number < -limit || number > limit) {
             return { error: `${label} must be between ${-limit} and ${limit}.` };
         }
