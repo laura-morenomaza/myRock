@@ -159,8 +159,19 @@ Thumbs.db
 /frontend/node_modules/
 /frontend/dist/
 
-# Local reports, diagrams, logo exports and working documents
-/output/
 /docs/
+/output/
 
 AGENTS.md
+
+# LaTeX build files
+/data/.build/
+/data/*.aux
+/data/*.fdb_latexmk
+/data/*.fls
+/data/*.out
+/data/*.synctex.gz
+/data/*.toc
+
+# Local report assets
+/data/.report-assets/

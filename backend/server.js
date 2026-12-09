@@ -40,7 +40,8 @@ const allowedOrigins = new Set([
     'http://127.0.0.1:5179',
     'http://localhost:5179',
     'http://localhost:8080',
-    'http://127.0.0.1:8080'
+    'http://127.0.0.1:8080',
+    'https://myrock.mazita.fr'
 ]);
 app.use(cors({
     origin(origin, callback) {

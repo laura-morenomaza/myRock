@@ -1,10 +1,11 @@
 <script setup>
+import { apiBaseUrl } from "../api";
   import { computed, reactive, ref, watch } from "vue";
   import { useRoute, useRouter } from "vue-router";
 
   const page = useRoute();
   const router = useRouter();
-  const apiUrl = "http://localhost:9000/api/climbing-areas";
+  const apiUrl = `${apiBaseUrl}/climbing-areas`;
 
   const isNew = computed(() => page.name === "area-new");
 

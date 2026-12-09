@@ -1,7 +1,8 @@
 <script setup>
+import { apiBaseUrl } from "../api";
 import { computed, reactive, onMounted, ref } from "vue";
 
-const apiUrl = "http://localhost:9000/api/climbing-areas";
+const apiUrl = `${apiBaseUrl}/climbing-areas`;
 const areas = ref([]);
 const loading = ref(true);
 const loadError = ref("");

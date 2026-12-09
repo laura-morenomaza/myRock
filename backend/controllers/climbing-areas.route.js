@@ -36,23 +36,31 @@ function validateArea(body) {
     area.area_type = body.area_type;
 
     for (const [field, label, limit] of [['latitude', 'Latitude', 90], ['longitude', 'Longitude', 180]]) {
-        const value = body[field];
-        if (value == null || (typeof value === 'string' && value.trim() === '')) {
+        const input = body[field];
+        const value = typeof input === 'string' ? input.trim() : input;
+        if (value == null || value === '') {
             area[field] = null;
             continue;
         }
 
-        // MySQL returns DECIMAL coordinates as strings when loading an existing area.
-        const number = typeof value === 'number' ||
-            (typeof value === 'string' && /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value.trim()))
-            ? Number(value) : NaN;
-        if (!Number.isFinite(number) || Math.abs(number) > limit) {
+        // MySQL can return coordinates as strings.
+        let number = value;
+        if (typeof value === 'string') {
+            const decimalCharacters = '0123456789.-';
+            if ([...value].every(character => decimalCharacters.includes(character))) {
+                number = Number(value);
+            }
+        }
+
+        if (!Number.isFinite(number) || number < -limit || number > limit) {
             return { error: `${label} must be between ${-limit} and ${limit}.` };
         }
         area[field] = number;
     }
 
-    if ((area.latitude === null) !== (area.longitude === null)) {
+    const hasLatitude = area.latitude !== null;
+    const hasLongitude = area.longitude !== null;
+    if (hasLatitude !== hasLongitude) {
         return { error: 'Enter both coordinates or leave both blank.' };
     }
 
@@ -135,7 +143,7 @@ async function areaDeleteAction(request, response) {
         }
         return response.send(JSON.stringify({ rowsDeleted: deleted }));
     } catch (err) {
-        if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+        if (err.code === 'ER_ROW_IS_REFERENCED_2') { // to be checked
             return response.status(409).json({
                 error: 'This climbing area cannot be deleted while it has routes or equipment.'
             });

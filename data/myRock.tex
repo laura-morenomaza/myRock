@@ -1,0 +1,541 @@
+% Build from data with two runs of pdflatex myRock.tex.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=18mm,includefoot,footskip=10mm]{geometry}
+\usepackage{xcolor}
+\usepackage[final]{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tocloft}
+\renewcommand{\familydefault}{\sfdefault}
+
+\definecolor{RockOrange}{HTML}{DC4205}
+\definecolor{RockCharcoal}{HTML}{27282B}
+\definecolor{RockPaper}{HTML}{F7F4EF}
+\definecolor{RockMuted}{HTML}{67666A}
+
+\hypersetup{
+  pdftitle={myRock - Project documentation},
+  pdfauthor={Taha Ezzahraoui, Laura Moreno Maza, Mathis Poggi}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% Footer
+% ---------------------------------------------------------------------------
+
+\makeatletter
+\def\ps@myrock{%
+  \def\@oddhead{}%
+  \def\@evenhead{}%
+  \def\@oddfoot{%
+    \vbox{%
+      \color{RockOrange}\hrule height 0.5pt
+      \vskip5pt
+      \hbox to\textwidth{%
+        \normalfont\scriptsize\color{RockMuted}\rlap{myRock}%
+        \hfil
+        \color{RockCharcoal}\bfseries\thepage
+        \hfil
+        \normalfont\color{RockMuted}\llap{Project documentation}%
+      }%
+    }%
+  }%
+  \let\@evenfoot\@oddfoot
+}
+\makeatother
+
+\pagestyle{myrock}
+
+
+% Diagram page presets, with paper and text area updated together for pdfLaTeX.
+\newcommand{\DiagramPaper}[2]{%
+  \clearpage
+  \setlength{\paperwidth}{#1}%
+  \setlength{\paperheight}{#2}%
+  \pdfpagewidth=\paperwidth
+  \pdfpageheight=\paperheight
+  \newgeometry{
+    layoutwidth=#1,layoutheight=#2,margin=12mm,
+    includefoot,footskip=9mm
+  }%
+}
+
+\newcommand{\AIVPortrait}{\DiagramPaper{210mm}{297mm}}
+\newcommand{\AIVLandscape}{\DiagramPaper{297mm}{210mm}}
+\newcommand{\AIIIPortrait}{\DiagramPaper{297mm}{420mm}}
+
+\newsavebox{\diagramheading}
+\newlength{\diagramheight}
+\newlength{\diagramheadingwidth}
+
+% Optional argument: paper preset. The heading can include section commands.
+% A final optional filename places a second short diagram below the first.
+% Parentheses may pass graphics options for the first image.
+\NewDocumentCommand{\DiagramPage}{O{\AIVPortrait} +m m o D(){}}{%
+  #1%
+  \setlength{\diagramheadingwidth}{\textwidth}%
+  \ifdim\diagramheadingwidth>230mm
+    \setlength{\diagramheadingwidth}{230mm}%
+  \fi
+  \begin{lrbox}{\diagramheading}%
+    \begin{minipage}{\diagramheadingwidth}%
+      \color{RockCharcoal}%
+      #2\par
+    \end{minipage}%
+  \end{lrbox}%
+  \noindent\usebox{\diagramheading}\par
+  \vspace{4mm}%
+  \setlength{\diagramheight}{%
+    \dimexpr\textheight-\ht\diagramheading-\dp\diagramheading-8mm\relax
+  }%
+  \IfValueT{#4}{\setlength{\diagramheight}{\dimexpr\diagramheight/2-2mm\relax}}%
+  \DiagramImage[#5]{#3}%
+  \IfValueT{#4}{\vspace{4mm}\DiagramImage{#4}}%
+}
+
+\NewDocumentCommand{\DiagramImage}{O{} m}{%
+  \nointerlineskip
+  \noindent\makebox[\textwidth][c]{%
+    \includegraphics[#1,width=\textwidth,height=\diagramheight,keepaspectratio]{.report-assets/#2}%
+  }\par
+}
+
+\newcommand{\DiagramCredit}[1]{{\small\textbf{Created by:} #1\par}}
+\NewDocumentCommand{\ClassSheet}{O{\AIVPortrait} m m m}{%
+  \DiagramPage[#1]{%
+    \subsection*{Sheet #2 -- #3}
+    #4%
+  }{09_Class-Diagram/.Class-Model-Sheets.pdf}(page=#2)%
+}
+\newcommand{\IntroSubsection}[1]{%
+  \subsection*{#1}%
+  \addcontentsline{toc}{subsection}{#1}%
+}
+
+\tocloftpagestyle{myrock}
+\setcounter{tocdepth}{2}
+\setlength{\cftbeforesecskip}{5pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftsubsecindent}{1.5em}
+\setlength{\cftsubsecnumwidth}{2.6em}
+\setlength{\cftaftertoctitleskip}{10pt}
+
+\begin{document}
+
+\color{RockCharcoal}
+
+% ---------------------------------------------------------------------------
+% Cover page
+% ---------------------------------------------------------------------------
+
+\AddToHookNext{shipout/background}{%
+
+  \begingroup
+  \setlength{\unitlength}{1mm}%
+
+  \begin{picture}(0,0)
+
+    % Background
+    \put(0,-297){%
+      \color{RockPaper}\rule{210mm}{297mm}%
+    }
+
+    % Orange line at the top
+    \put(0,-4){%
+      \color{RockOrange}\rule{210mm}{4mm}%
+    }
+
+    % Dark bottom area
+    \put(0,-297){%
+      \color{RockCharcoal}\rule{210mm}{102mm}%
+    }
+
+    % Orange decoration above team area
+    \put(88,-199){%
+      \color{RockOrange}\rule{34mm}{4mm}%
+    }
+
+    % Logo moved slightly lower
+    \put(105,-52){%
+      \makebox(0,0){\includegraphics[width=111mm]{.report-assets/.myrock-logo.png}}%
+    }
+
+    % Main title
+    \put(105,-101){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \fontsize{30}{36}\selectfont
+        \bfseries
+        Project documentation
+      }%
+    }
+
+    % Application description made larger
+    \put(105,-132){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \fontsize{18}{22}\selectfont
+        Climbing Tracking Application
+      }%
+    }
+
+    % Orange separator
+    \put(97,-153){%
+      \color{RockOrange}\rule{16mm}{0.8mm}%
+    }
+
+    % Team
+    \put(105,-219){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \small
+        \bfseries
+        \color{white}
+        Project team
+      }%
+    }
+
+    \put(105,-234){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \large
+        \color{white}
+        Taha Ezzahraoui
+      }%
+    }
+
+    \put(105,-245){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \large
+        \color{white}
+        Laura Moreno Maza
+      }%
+    }
+
+    \put(105,-256){%
+      \makebox(0,0)[c]{%
+        \sffamily
+        \large
+        \color{white}
+        Mathis Poggi
+      }%
+    }
+
+    % Academic year
+    \put(186,-282){%
+      \makebox(0,0)[r]{%
+        \sffamily
+        \small
+        \color{white}
+        Academic year 2026--2027
+      }%
+    }
+
+  \end{picture}
+
+  \endgroup
+}
+
+\hypersetup{pageanchor=false}
+
+\thispagestyle{empty}
+
+\null
+\clearpage
+
+\hypersetup{pageanchor=true}
+
+\setcounter{page}{1}
+
+% ---------------------------------------------------------------------------
+% Table of contents
+% ---------------------------------------------------------------------------
+
+\tableofcontents
+
+\clearpage
+\section*{Presentation of myRock}
+\addcontentsline{toc}{section}{Presentation of myRock}
+
+\IntroSubsection{Project members}
+
+\begin{itemize}
+\item Taha Ezzahraoui
+\item Laura Moreno Maza
+\item Mathis Poggi
+\end{itemize}
+
+\IntroSubsection{Project topic}
+
+\textbf{myRock} is a climbing logbook for indoor and outdoor climbing. The web application records climbing areas, their boulders and routes, and every individual attempt made by a user. Visitors can discover the catalog and climbing areas worldwide on a map. Registered climbers manage their own logbook and equipment loans, while administrators manage the shared catalog and user accounts.
+
+\IntroSubsection{Actors and permissions}
+
+\begin{itemize}
+  \item \textbf{Visitor.} Browse climbing areas and routes, view their
+  details, and explore areas with known coordinates on the worldwide map.
+  Visitors can register with a unique email address and log in.
+
+  \item \textbf{Climber.} Retain public access, manage their own climbing
+  attempts, and view personal statistics. Climbers can check equipment
+  availability, borrow available items, return items they borrowed,
+  and log out.
+
+  \item \textbf{Administrator.} Inherit climber permissions and manage
+  climbing areas, routes, equipment, and user accounts. Logbook access
+  remains limited to their own attempts.
+\end{itemize}
+
+\IntroSubsection{CRUD functionality}
+
+CRUD stands for Create, Read, Update, and Delete. The permissions above
+govern access to stored records. Foreign keys use
+\texttt{ON DELETE RESTRICT} to prevent deletion of referenced records.
+Retiring a route preserves its attempt history.
+
+\IntroSubsection{Non-CRUD functions}
+
+\begin{itemize}
+  \item \textbf{Catalog search and filtering.} Search areas by name or
+  address and filter by indoor or outdoor type. Search routes by name
+  and filter by type or exact difficulty. Area results show the number
+  of active routes.
+
+  \item \textbf{Personal statistics.} Calculate total attempts, distinct
+  routes completed, and success rate from the signed-in climber's
+  logbook.
+\end{itemize}
+
+
+\DiagramPage{
+  \section{Entity--Relationship Diagram}
+  \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
+  This conceptual diagram presents the five main entities of myRock
+  and their relationships. Only indoor gyms own equipment.
+}{01_Entity-Relationship-Diagram/.Entity-Relationship-Diagram.png}
+
+\DiagramPage[\AIVLandscape]{
+  \section{Table Structure Diagram}
+  \DiagramCredit{Laura Moreno Maza, Mathis Poggi}
+  This diagram shows how the five entities are stored in MySQL, including
+  their columns, data types, and links between tables.
+}{02_Table-Structure-Diagram/.Table-Structure-Diagram.png}
+
+\DiagramPage{
+  \section{Use-Case Diagrams}
+  \subsection{Visitor}
+  \DiagramCredit{Taha Ezzahraoui}
+  Visitors can browse, search, and filter climbing areas and routes, view their
+  details, explore climbing areas on a worldwide map, log in, or create an
+  account. Extension links show optional refinements of the main browsing use
+  cases, such as searching or applying filters.
+}{03_Use-Case-Diagram/.Use-Case-Visitor.png}
+
+\DiagramPage{
+  \subsection{Climber}
+  \DiagramCredit{Laura Moreno Maza}
+  Authenticated climbers inherit visitor features. They can record, edit, and
+  delete their own attempts, consult their personal logbook and statistics,
+  browse indoor-gym equipment, borrow or return equipment, and log out.
+  The \texttt{include} links show required steps. The \texttt{extend} links show
+  optional actions attached to a main use case.
+}{03_Use-Case-Diagram/.Use-Case-Climber.png}
+
+\DiagramPage{
+  \subsection{Administrator}
+  \DiagramCredit{Mathis Poggi}
+  Administrators inherit climber capabilities and manage users, climbing areas,
+  routes, and indoor-gym equipment. Specialised extension use cases cover
+  closing, reopening, or retiring routes and changing equipment maintenance
+  status.
+}{03_Use-Case-Diagram/.Use-Case-Administrator.png}
+
+\DiagramPage[\AIVLandscape]{
+  \section{Planned Gantt Chart}
+  \DiagramCredit{Taha Ezzahraoui, Laura Moreno Maza}
+  This Gantt chart presents the planned project schedule from week 1
+  (12 October) to week 10 (14 December).
+}{04_Gantt-Diagram/.Gantt-Planned.pdf}
+
+\DiagramPage{
+  \section{Wireframes}
+  \subsection{Climbing Areas}
+  \DiagramCredit{Laura Moreno Maza}
+  This wireframe presents the Climbing Areas catalog with shared navigation,
+  search by name, city or country, an indoor/outdoor type filter, and access to
+  the world map. Cards display each area's location and active route count,
+  with Show, Edit and Delete actions. Add area provides access to creation;
+  creation, editing and deletion are intended for administrators.
+}{05_Wireframes/.Wireframes.pdf}(page=1)
+
+\DiagramPage{
+  \subsection{Routes}
+  \DiagramCredit{Taha Ezzahraoui}
+  This wireframe organises the Routes catalog as a table with route name,
+  climbing area, type, difficulty, wall profile and status. Search and filter
+  controls narrow the results, while Reset clears the criteria. Each row offers
+  Show, Edit and Delete actions, and Add route opens creation. Editing, creation
+  and deletion are intended for administrators.
+}{05_Wireframes/.Wireframes.pdf}(page=2)
+
+\DiagramPage{
+  \subsection{Equipment}
+  \DiagramCredit{Mathis Poggi}
+  This wireframe pairs an indoor-gym equipment inventory with a detail panel
+  for the selected item. Gym and availability filters help users browse equipment;
+  the panel displays size, weight, condition and current borrower. Borrow equipment
+  and My borrowing support authenticated climbers, while Add equipment, Edit and
+  Delete are intended for administrators. The sign-in message explains the
+  authentication requirement for borrowing.
+}{05_Wireframes/.Wireframes.pdf}(page=3)
+
+\DiagramPage{
+  \section{Activity Diagrams}
+  \subsection{Climbing Areas -- Explore}
+  A visitor selects Explore for a climbing area. The application opens the map
+  when coordinates are available, displays the area's details when they are
+  missing, or shows a message if the area cannot be loaded.
+}{06_Activity-Diagram/.Activity-Climbing-Areas.png}
+
+\DiagramPage{
+  \subsection{My Logbook -- Record Attempt}
+  A climber selects a route and enters the attempt details. The application
+  validates the input, saves the attempt and refreshes the logbook.
+}{06_Activity-Diagram/.Activity-My-Logbook.png}
+
+\DiagramPage{
+  \subsection{Equipment -- Mark for Maintenance}
+  An administrator marks an available item for maintenance. The application
+  checks the current status before updating the inventory.
+}{06_Activity-Diagram/.Activity-Equipment.png}
+
+\DiagramPage[\AIVLandscape]{
+  \section{Sequence Diagrams}
+  \subsection{Climbing Areas -- Explore}
+  The diagram follows the request from the climbing areas view to the backend
+  and shows the responses for each outcome.
+}{07_Sequence-Diagram/.Sequence-Climbing-Areas-Explore.png}
+
+\DiagramPage[\AIIIPortrait]{
+  \subsection{My Logbook -- Record Attempt}
+  The diagram shows the exchanges that validate and store a climbing attempt,
+  then return the saved record or an error to the climber.
+}{07_Sequence-Diagram/.Sequence-My-Logbook-Record-attempt.png}
+
+\DiagramPage[\AIIIPortrait]{
+  \subsection{Equipment -- Mark for Maintenance}
+  The diagram shows how the application checks permission and item status,
+  updates the equipment record and reports the result.
+}{07_Sequence-Diagram/.Sequence-Equipment-Mark-for-maintenance.png}
+
+\DiagramPage[\AIVLandscape]{
+  \section{Component Diagrams}
+  \subsection{Climbing Areas}
+  \DiagramCredit{Taha Ezzahraoui}
+  The catalog opens the selected area's details. The planned features
+  let a climber explore the map, find nearby areas, and save favourites.
+}{08_Component-Diagram/.Component-Diagrams.pdf}(page=1)
+
+\DiagramPage[\AIVLandscape]{
+  \subsection{My Logbook}
+  \DiagramCredit{Laura Moreno Maza}
+  The attempt form loads route choices. After saving, the climber returns
+  to the history to view the attempt. A planned export saves the history as a file.
+}{08_Component-Diagram/.Component-Diagrams.pdf}(page=2)
+
+\DiagramPage[\AIVLandscape]{
+  \subsection{Equipment}
+  \DiagramCredit{Mathis Poggi}
+  The inventory opens the selected item's details. From there, a climber
+  can borrow available gear and an administrator can mark an item for maintenance.
+}{08_Component-Diagram/.Component-Diagrams.pdf}(page=3)
+
+% Generate the complete model and its sheets with .report-assets/.tools/class-model.py.
+\DiagramPage[\AIVLandscape]{
+  \section{Class Diagram}
+  \subsection*{Sheet 1 -- Frontend shell}
+  The Vue bootstrap creates the application and installs the router.
+  The router opens the home page and the four feature views.
+
+  All 15 sheets belong to one model. Each cross-sheet label names
+  the class and the sheet at the other end of the relationship.
+}{09_Class-Diagram/.Class-Model-Sheets.pdf}(page=1)
+
+\ClassSheet{2}{Backend runtime}{%
+  Express mounts the feature controllers. The repositories use the
+  shared connection pool to execute SQL against MySQL.
+}
+
+\ClassSheet[\AIVLandscape]{3}{Climbing Areas UI}{%
+  The catalog loads and filters the climbing-area cards. The record view
+  manages the selected area's form and details.
+}
+
+\ClassSheet{4}{Climbing Areas backend}{%
+  The controller handles area and map requests. The repository reads and
+  writes areas and counts their active routes.
+}
+
+\ClassSheet{5}{Routes UI}{%
+  The list and record views share a catalog client that sends API requests
+  for route details, updates, and deletions.
+}
+
+\ClassSheet{6}{Routes backend}{%
+  The controller validates requests before the repository reads, writes,
+  or deletes route records.
+}
+
+\ClassSheet[\AIVLandscape]{7}{My Logbook UI}{%
+  The logbook view displays the attempt history and statistics. The record
+  view loads route choices and saves individual attempts.
+}
+
+\ClassSheet{8}{My Logbook backend}{%
+  The controller exposes the attempt, area, and route endpoints. The
+  repository reads the catalog and persists the attempt data.
+}
+
+\ClassSheet{9}{Equipment inventory UI}{%
+  The inventory view loads equipment, gyms, and borrower details. It
+  tracks the selected item and requests borrowing or deletion.
+}
+
+\ClassSheet{10}{Equipment record UI}{%
+  The record view displays equipment details, supports creation and
+  editing, and returns items from the borrowing view.
+}
+
+\ClassSheet{11}{Equipment backend}{%
+  The controller exposes the inventory, loan, and maintenance operations.
+  The repository stores equipment details and updates loan and condition status.
+}
+
+\ClassSheet{12}{Domain model -- Climbers, attempts, and equipment}{%
+  Users record attempts and may borrow equipment. Follow the continuation
+  labels to the route attempted or the indoor gym that owns the equipment.
+}
+
+\ClassSheet[\AIVLandscape]{13}{Domain model -- Routes and climbing areas}{%
+  Each route belongs to a climbing area. The multiplicities show how routes,
+  attempts, and equipment records connect across the two domain sheets.
+}
+
+\ClassSheet{14}{Authentication design}{%
+  This proposed design shows how registration and sign-in use a user
+  repository to look up and create accounts.
+}
+
+\ClassSheet{15}{Proposed feature classes}{%
+  The proposed classes represent saved climbing areas, equipment
+  reservations, and service records. Their associations continue to the
+  domain model.
+}
+
+\end{document}
