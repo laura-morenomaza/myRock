@@ -165,4 +165,5 @@ async function areaListAction(request, response) {
     response.send(JSON.stringify(areas));
 }
 
+
 module.exports = router;

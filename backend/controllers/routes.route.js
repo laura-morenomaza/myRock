@@ -1,5 +1,14 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router();
 const routesRepo = require('../utils/repository/routes.repository.js');
+
+router.param('routeId', validateRouteId);
+router.get('/list', listRoutes);
+router.get('/show/:routeId', showRoute);
+router.post(['/create', '/update/:routeId'], saveRoute);
+router.delete('/delete/:routeId', deleteRoute);
+router.use(handleRouteError);
+
 
 function parseId(value) {
     if (typeof value !== 'number' && !(typeof value === 'string' && /^\d+$/.test(value))) return null;
@@ -31,21 +40,23 @@ function validateRoute(body) {
     return { route };
 }
 
-router.param('routeId', (request, response, next, value) => {
+function validateRouteId(request, response, next, value) {
     request.routeId = parseId(value);
     if (!request.routeId) return response.status(400).json({ error: 'Invalid route ID.' });
     next();
-});
+};
 
-router.get('/list', async (request, response) => response.json(await routesRepo.getAllRoutes()));
+async function listRoutes(request, response) {
+    return response.json(await routesRepo.getAllRoutes());
+}
 
-router.get('/show/:routeId', async (request, response) => {
+async function showRoute(request, response) {
     const route = await routesRepo.getRouteById(request.routeId);
     if (!route) return response.status(404).json({ error: 'Route not found.' });
     response.json(route);
-});
+};
 
-router.post(['/create', '/update/:routeId'], async (request, response) => {
+async function saveRoute(request, response) {
     const { route, error } = validateRoute(request.body);
     if (error) return response.status(400).json({ error });
 
@@ -56,15 +67,15 @@ router.post(['/create', '/update/:routeId'], async (request, response) => {
     const updated = await routesRepo.updateRoute(request.routeId, route);
     if (!updated) return response.status(404).json({ error: 'Route not found.' });
     response.json({ updated });
-});
+};
 
-router.delete('/delete/:routeId', async (request, response) => {
+async function deleteRoute(request, response) {
     const deleted = await routesRepo.deleteRoute(request.routeId);
     if (!deleted) return response.status(404).json({ error: 'Route not found.' });
     response.status(204).end();
-});
+};
 
-router.use((error, request, response, next) => {
+function handleRouteError(error, request, response, next) {
     if (error.code === 'ER_NO_REFERENCED_ROW_2') {
         return response.status(409).json({ error: 'This climbing area no longer exists.' });
     }
@@ -72,6 +83,7 @@ router.use((error, request, response, next) => {
         return response.status(409).json({ error: 'This route has linked attempts. Retire it to preserve its history.' });
     }
     next(error);
-});
+};
+
 
 module.exports = router;

@@ -7,9 +7,9 @@ router.get('/routes', routeListAction);
 router.get('/areas', areaListAction);
 router.get('/show/:attemptId', attemptShowAction);
 router.get('/del/:attemptId', attemptDelAction);
-
 router.post('/add', attemptAddAction);
 router.post('/update/:attemptId', attemptUpdateAction);
+
 
 async function routeListAction(request, response) {
     var routes = await logbookRepo.getAllRoutes();
@@ -74,5 +74,6 @@ async function attemptUpdateAction(request, response) {
     let result = { attemptUpdated: attemptUpdated };
     response.send(JSON.stringify(result));
 }
+
 
 module.exports = router;

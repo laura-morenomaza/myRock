@@ -16,6 +16,7 @@ router.post('/reactivate/:equipmentId', equipmentReactivateAction);
 router.get('/del/:equipmentId', equipmentDeleteAction);
 router.delete('/delete/:equipmentId', equipmentDeleteAction);
 
+
 const VALID_CONDITIONS = new Set(['new', 'good', 'needs_maintenance']);
 
 function isValidId(id) {
@@ -273,7 +274,6 @@ async function equipmentDeleteAction(request, response) {
     }
     return response.send(JSON.stringify({ rowsDeleted: deleted }));
 }
-
 
 
 module.exports = router;
