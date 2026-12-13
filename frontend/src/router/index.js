@@ -7,15 +7,15 @@ import RoutesView from '../views/RoutesView.vue'
 import RouteRecordView from '../views/RouteRecordView.vue'
 import LogbookView from '../views/LogbookView.vue'
 import LogbookRecordView from '../views/LogbookRecordView.vue'
-
 import EquipmentRecordView from '../views/EquipmentRecordView.vue'
+import LoginView from '../views/LoginView.vue'
+import SignupView from '../views/SignupView.vue'
 
 export default createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes: [
     { path: '/', component: HomeView },
 
-    // Each record view handles Show, Add and Edit using the route name.
     { path: '/climbing-areas', name: 'areas-list', component: ClimbingAreasView },
     { path: '/climbing-areas/new', name: 'area-new', component: ClimbingAreaRecordView },
     { path: '/climbing-areas/:id/edit', name: 'area-edit', component: ClimbingAreaRecordView },
@@ -37,5 +37,8 @@ export default createRouter({
     { path: '/equipment/borrowing', name: 'equipment-borrowing', component: EquipmentRecordView },
     { path: '/equipment/:id', name: 'equipment-show', component: EquipmentRecordView },
     { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentRecordView },
+
+    { path: '/auth', name: 'login', component: LoginView },
+    { path: '/signup', name: 'signup', component: SignupView },
   ],
 })

@@ -1,6 +1,6 @@
 <script setup>
 import { useRoute, useRouter } from "vue-router";
-/* The path is calculated relative to the folder containing the file where you are writing the import. */
+// The path is calculated relative to the folder containing the file where you are writing the import.
 import logo from "./assets/images/myrock-logo.svg";
 
 const router = useRouter();
@@ -19,7 +19,7 @@ const page = useRoute();
         <RouterLink to="/routes/list/all" active-class="active" :class="{ active: page.path.startsWith('/routes') }" :aria-current="page.path.startsWith('/routes') ? 'page' : undefined">Routes</RouterLink>
         <RouterLink to="/my-logbook" active-class="active" :class="{ active: page.path.startsWith('/my-logbook') }">My Logbook</RouterLink>
         <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
-        <router-link to="/auth">Auth demos</router-link>
+        <RouterLink :to="{ name: 'login' }" active-class="active">Login</RouterLink>
       </nav>
     </header>
 
