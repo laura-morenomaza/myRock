@@ -54,10 +54,10 @@ app.use(cors({
     methods: ['GET', 'POST', 'DELETE']
 }));
 
-// setup passport = authentication (left commented for the auth branch)
-// const auth = require("./utils/users.auth");
-// auth.initializeAuthentications(app);
-// app.use("/auth", require("./controllers/auth.route"));
+// Setup passport for authentification
+const auth = require('./utils/users.auth.js');
+auth.initializeAuthentications(app);
+app.use('/auth', require('./controllers/auth.route.js'));
 
 // Setup additional routes
 app.use('/static', express.static(__dirname + '/static'));
