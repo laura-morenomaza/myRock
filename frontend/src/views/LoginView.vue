@@ -1,46 +1,58 @@
-<script setup>
-import { ref } from 'vue';
+<script>
 import { authBaseUrl } from '../api';
-
-const email = ref('');
-const password = ref('');
-const signingIn = ref(false);
-const error = ref('');
-const confirmation = ref('');
 
 const loginUrl = new URL('login', authBaseUrl);
 
-async function logIn() {
-  if (signingIn.value) return;
+export default {
+  name: 'LoginView',
 
-  signingIn.value = true;
-  error.value = '';
-  confirmation.value = '';
+  data() {
+    return {
+      email: '',
+      password: '',
+      signingIn: false,
+      error: '',
+      confirmation: ''
+    };
+  },
 
-  try {
-    const response = await fetch(loginUrl, {
-      method: 'POST',
-      credentials: 'include', // Lets the browser keep the session cookie
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.value, password: password.value })
-    });
-    const data = await response.json();
+  methods: {
+    async logIn() {
+      if (this.signingIn) return;
 
-    if (!response.ok) {
-      error.value = response.status < 500 && data.error
-        ? data.error
-        : 'Could not log in. Please try again.';
-      return;
+      this.signingIn = true;
+      this.error = '';
+      this.confirmation = '';
+
+      try {
+        const response = await fetch(loginUrl, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: this.email,
+            password: this.password
+          })
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          this.error = response.status < 500 && data.error
+            ? data.error
+            : 'Could not log in. Please try again.';
+          return;
+        }
+
+        this.password = '';
+        this.confirmation = `Signed in as ${data.user.first_name}.`;
+      } catch {
+        this.error = 'Could not log in. Please try again.';
+      } finally {
+        this.signingIn = false;
+      }
     }
-
-    password.value = '';
-    confirmation.value = `Signed in as ${data.user.first_name}.`;
-  } catch {
-    error.value = 'Could not log in. Please try again.';
-  } finally {
-    signingIn.value = false;
   }
-}
+};
 </script>
 
 <template>
