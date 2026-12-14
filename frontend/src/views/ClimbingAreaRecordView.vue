@@ -1,113 +1,113 @@
-<script setup>
+<script>
 import { apiBaseUrl } from "../api";
-  import { computed, reactive, ref, watch } from "vue";
-  import { useRoute, useRouter } from "vue-router";
 
-  const page = useRoute();
-  const router = useRouter();
-  const apiUrl = `${apiBaseUrl}/climbing-areas`;
+const apiUrl = `${apiBaseUrl}/climbing-areas`;
+const emptyArea = () => ({
+  area_name: "",
+  area_type: "",
+  address: "",
+  city: "",
+  country: "",
+  latitude: "",
+  longitude: "",
+});
 
-  const isNew = computed(() => page.name === "area-new");
-
-  const isEditing = computed(() => page.name === "area-edit");
-
-  const isForm = computed(() => isNew.value || isEditing.value);
-
-  const area = ref(null);
-  const loading = ref(false);
-  const loadError = ref("");
-  const saving = ref(false);
-  const saveError = ref("");
-
-  const emptyArea = () => ({
-    area_name: "",
-    area_type: "",
-    address: "",
-    city: "",
-    country: "",
-    latitude: "",
-    longitude: "",
-  });
-
-  const form = reactive(emptyArea());
-
-  async function sendEditRequest() {
-    if (!isForm.value || saving.value) return;
-    const routeName = page.name;
-    const areaId = page.params.id;
-    const creating = isNew.value;
-    // The teacher uses ID 0 to create a record through the update endpoint.
-    const id = creating ? "0" : encodeURIComponent(areaId);
-    const stillOnForm = () => page.name === routeName && page.params.id === areaId;
-    saving.value = true;
-    saveError.value = "";
-
-    try {
-      var response = await sendWebRequest(apiUrl + "/update/" + id, "POST", form);
-      const savedId = creating ? response.areaId : areaId;
-      if (stillOnForm()) {
-        await router.push({ name: "area-show", params: { id: savedId } });
+export default {
+  name: "ClimbingAreaRecordView",
+  data() {
+    return { area: null, loading: false, loadError: "", saving: false, saveError: "", form: emptyArea() };
+  },
+  computed: {
+    isNew() {
+      return this.$route.name === "area-new";
+    },
+    isEditing() {
+      return this.$route.name === "area-edit";
+    },
+    isForm() {
+      return this.isNew || this.isEditing;
+    },
+    recordLocation() {
+      return [this.$route.name, this.$route.params.id];
+    },
+  },
+  methods: {
+    async sendEditRequest() {
+      if (!this.isForm || this.saving) return;
+      const routeName = this.$route.name;
+      const areaId = this.$route.params.id;
+      const creating = this.isNew;
+      // The update endpoint uses ID 0 to create a record.
+      const id = creating ? "0" : encodeURIComponent(areaId);
+      const stillOnForm = () => this.$route.name === routeName && this.$route.params.id === areaId;
+      this.saving = true;
+      this.saveError = "";
+      try {
+        var response = await this.sendWebRequest(apiUrl + "/update/" + id, "POST", this.form);
+        const savedId = creating ? response.areaId : areaId;
+        if (stillOnForm()) {
+          await this.$router.push({
+            name: "area-show",
+            params: {
+              id: savedId,
+            },
+          });
+        }
+      } catch (error) {
+        if (stillOnForm()) {
+          this.saveError = error.message;
+        }
+      } finally {
+        this.saving = false;
       }
-    } catch (error) {
-      if (stillOnForm()) {
-        saveError.value = error.message;
+    },
+    async refreshOneArea([routeName, areaId], _, onCleanup) {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      this.area = null;
+      this.loadError = "";
+      this.saveError = "";
+      this.loading = routeName !== "area-new";
+      Object.assign(this.form, emptyArea());
+      if (routeName === "area-new") return;
+      try {
+        const url = `${apiUrl}/show/${encodeURIComponent(areaId)}`;
+        var record = await this.sendWebRequest(url, "GET", null, controller.signal);
+        if (controller.signal.aborted) return;
+        this.area = record;
+        for (const field of Object.keys(this.form)) {
+          this.form[field] = record[field] ?? "";
+        }
+      } catch (error) {
+        if (!controller.signal.aborted && error.status !== 404) {
+          this.loadError = "Could not load this climbing area.";
+          console.error(error);
+        }
+      } finally {
+        if (!controller.signal.aborted) this.loading = false;
       }
-    } finally {
-      saving.value = false;
-    }
-  }
-
-  async function refreshOneArea([routeName, areaId], _, onCleanup) {
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-
-    area.value = null;
-    loadError.value = "";
-    saveError.value = "";
-    loading.value = routeName !== "area-new";
-    Object.assign(form, emptyArea());
-
-    if (routeName === "area-new") return;
-
-    try {
-      const url = `${apiUrl}/show/${encodeURIComponent(areaId)}`;
-      var record = await sendWebRequest(url, "GET", null, controller.signal);
-      if (controller.signal.aborted) return;
-      area.value = record;
-      for (const field of Object.keys(form)) {
-        form[field] = record[field] ?? "";
+    },
+    async sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+      const response = await fetch(url, {
+        credentials: "include",
+        method: methodParam,
+        body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+        signal: signal,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        const error = new Error(result.error || `Response status: ${response.status}`);
+        error.status = response.status;
+        throw error;
       }
-    } catch (error) {
-      if (!controller.signal.aborted && error.status !== 404) {
-        loadError.value = "Could not load this climbing area.";
-        console.error(error);
-      }
-    } finally {
-      if (!controller.signal.aborted) loading.value = false;
-    }
-  }
-
-  watch(() => [page.name, page.params.id], refreshOneArea, { immediate: true });
-
-async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
-  const response = await fetch(url, {
-    credentials: "include",
-    method: methodParam,
-    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
-    signal: signal,
-  });
-  const result = await response.json();
-  if (!response.ok) {
-    const error = new Error(result.error || `Response status: ${response.status}`);
-    error.status = response.status;
-    throw error;
-  }
-  console.log("<FETCH>");
-  console.log(result);
-  console.log("</FETCH>");
-  return result;
-}
-
+      console.log("<FETCH>");
+      console.log(result);
+      console.log("</FETCH>");
+      return result;
+    },
+  },
+  watch: { recordLocation: { handler: "refreshOneArea", immediate: true } },
+};
 </script>
 
 <template>

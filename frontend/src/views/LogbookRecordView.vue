@@ -1,115 +1,145 @@
-<script setup>
+<script>
 import { apiBaseUrl } from "../api";
-import { computed, reactive, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
 
-const page = useRoute();
-const router = useRouter();
 const apiUrl = `${apiBaseUrl}/logbook`;
 // Temporary account until login is connected.
 const userId = 2;
-const routes = ref([]);
-const areas = ref([]);
-const attempt = ref(null);
-const loading = ref(true);
-const saving = ref(false);
-const errorMessage = ref("");
-const findRoute = (routeId) => routes.value.find((route) => route.route_id === routeId);
-const areaForRoute = (routeId) => areas.value.find((area) => area.area_id === findRoute(routeId)?.area_id);
-const isNew = computed(() => page.name === "attempt-new");
-const isEditing = computed(() => page.name === "attempt-edit");
-const isForm = computed(() => isNew.value || isEditing.value);
-const emptyAttempt = () => ({ route_id: "", attempt_datetime: "", result: "", duration_seconds: "", perceived_difficulty: "", notes: "" });
-const form = reactive(emptyAttempt());
+const emptyAttempt = () => ({
+  route_id: "",
+  attempt_datetime: "",
+  result: "",
+  duration_seconds: "",
+  perceived_difficulty: "",
+  notes: "",
+});
 
-// datetime-local needs local time without the UTC suffix returned by MySQL.
-function localDatetime(value) {
-    const date = new Date(value.replace(" ", "T"));
-    const pad = (number) => String(number).padStart(2, "0");
-    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
-async function refreshOneAttempt() {
-    loading.value = true;
-    errorMessage.value = "";
-    attempt.value = null;
-    Object.assign(form, emptyAttempt());
-    // Ignore an earlier response if the visitor changes pages while it is loading.
-    const currentPath = page.path;
-    const attemptId = page.params.id;
-    const creating = isNew.value;
-    try {
-        const loadedRoutes = await sendWebRequest(apiUrl + "/routes");
-        const loadedAreas = await sendWebRequest(apiUrl + "/areas");
-        const oneAttempt = creating ? null : await sendWebRequest(apiUrl + "/show/" + attemptId);
-        if (page.path !== currentPath) return;
-        routes.value = loadedRoutes;
-        areas.value = loadedAreas;
-        attempt.value = oneAttempt || null;
+export default {
+  name: "LogbookRecordView",
+  data() {
+    return {
+      routes: [],
+      areas: [],
+      attempt: null,
+      loading: true,
+      saving: false,
+      errorMessage: "",
+      form: emptyAttempt(),
+    };
+  },
+  computed: {
+    isNew() {
+      return this.$route.name === "attempt-new";
+    },
+    isEditing() {
+      return this.$route.name === "attempt-edit";
+    },
+    isForm() {
+      return this.isNew || this.isEditing;
+    },
+    recordLocation() {
+      return [this.$route.name, this.$route.params.id];
+    },
+  },
+  methods: {
+    findRoute(routeId) {
+      return this.routes.find((route) => route.route_id === routeId);
+    },
+    areaForRoute(routeId) {
+      return this.areas.find((area) => area.area_id === this.findRoute(routeId)?.area_id);
+    },
+    // datetime-local needs local time without the UTC suffix returned by MySQL.
+    localDatetime(value) {
+      const date = new Date(value.replace(" ", "T"));
+      const pad = (number) => String(number).padStart(2, "0");
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
+        date.getHours()
+      )}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    },
+    async refreshOneAttempt() {
+      this.loading = true;
+      this.errorMessage = "";
+      this.attempt = null;
+      Object.assign(this.form, emptyAttempt());
+      // Ignore an earlier response if the visitor changes pages while it is loading.
+      const currentPath = this.$route.path;
+      const attemptId = this.$route.params.id;
+      const creating = this.isNew;
+      try {
+        const loadedRoutes = await this.sendWebRequest(apiUrl + "/routes");
+        const loadedAreas = await this.sendWebRequest(apiUrl + "/areas");
+        const oneAttempt = creating ? null : await this.sendWebRequest(apiUrl + "/show/" + attemptId);
+        if (this.$route.path !== currentPath) return;
+        this.routes = loadedRoutes;
+        this.areas = loadedAreas;
+        this.attempt = oneAttempt || null;
         if (oneAttempt) {
-            Object.assign(form, {
-                route_id: String(oneAttempt.route_id),
-                attempt_datetime: localDatetime(oneAttempt.attempt_datetime),
-                result: oneAttempt.result,
-                duration_seconds: oneAttempt.duration_seconds ?? "",
-                perceived_difficulty: oneAttempt.perceived_difficulty ?? "",
-                notes: oneAttempt.notes ?? "",
-            });
+          Object.assign(this.form, {
+            route_id: String(oneAttempt.route_id),
+            attempt_datetime: this.localDatetime(oneAttempt.attempt_datetime),
+            result: oneAttempt.result,
+            duration_seconds: oneAttempt.duration_seconds ?? "",
+            perceived_difficulty: oneAttempt.perceived_difficulty ?? "",
+            notes: oneAttempt.notes ?? "",
+          });
         }
-    } catch (error) {
-        if (page.path !== currentPath) return;
-        errorMessage.value = "Could not load this attempt. Check that the backend is running.";
+      } catch (error) {
+        if (this.$route.path !== currentPath) return;
+        this.errorMessage = "Could not load this attempt. Check that the backend is running.";
         console.error(error);
-    } finally {
-        if (page.path === currentPath) loading.value = false;
-    }
-}
-
-async function sendEditRequest() {
-    if (saving.value) return;
-    saving.value = true;
-    errorMessage.value = "";
-    try {
+      } finally {
+        if (this.$route.path === currentPath) this.loading = false;
+      }
+    },
+    async sendEditRequest() {
+      if (this.saving) return;
+      this.saving = true;
+      this.errorMessage = "";
+      try {
         const values = {
-            user_id: isNew.value ? userId : attempt.value.user_id,
-            route_id: Number(form.route_id),
-            attempt_datetime: form.attempt_datetime.replace("T", " "),
-            result: form.result,
-            duration_seconds: form.duration_seconds === "" ? null : Number(form.duration_seconds),
-            perceived_difficulty: form.perceived_difficulty === "" ? null : Number(form.perceived_difficulty),
-            notes: form.notes === "" ? null : form.notes,
+          user_id: this.isNew ? userId : this.attempt.user_id,
+          route_id: Number(this.form.route_id),
+          attempt_datetime: this.form.attempt_datetime.replace("T", " "),
+          result: this.form.result,
+          duration_seconds: this.form.duration_seconds === "" ? null : Number(this.form.duration_seconds),
+          perceived_difficulty:
+            this.form.perceived_difficulty === "" ? null : Number(this.form.perceived_difficulty),
+          notes: this.form.notes === "" ? null : this.form.notes,
         };
         let url = apiUrl + "/add";
-        if (!isNew.value) url = apiUrl + "/update/" + page.params.id;
-        await sendWebRequest(url, "POST", values);
-        await router.push({ name: "logbook-list" });
-    } catch (error) {
-        errorMessage.value = "Could not save this attempt. Please check the values and try again.";
+        if (!this.isNew) url = apiUrl + "/update/" + this.$route.params.id;
+        await this.sendWebRequest(url, "POST", values);
+        await this.$router.push({
+          name: "logbook-list",
+        });
+      } catch (error) {
+        this.errorMessage = "Could not save this attempt. Please check the values and try again.";
         console.error(error);
-    } finally {
-        saving.value = false;
-    }
-}
-
-async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null) {
-    const response = await fetch(url, {
+      } finally {
+        this.saving = false;
+      }
+    },
+    async sendWebRequest(url, methodParam = "GET", bodyObjParam = null) {
+      const response = await fetch(url, {
         credentials: "include",
         method: methodParam,
         body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
-    });
-    if (!response.ok) {
+      });
+      if (!response.ok) {
         throw new Error(`Response status: ${response.status}`);
-    }
-    const result = await response.json();
-    console.log(result);
-    return result;
-}
-
-watch(() => [page.name, page.params.id], refreshOneAttempt, { immediate: true });
-
-function formatDate(value) {
-    return new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short" }).format(new Date(value.replace(" ", "T")));
-}
+      }
+      const result = await response.json();
+      console.log(result);
+      return result;
+    },
+    formatDate(value) {
+      return new Intl.DateTimeFormat("en-GB", {
+        dateStyle: "long",
+        timeStyle: "short",
+      }).format(new Date(value.replace(" ", "T")));
+    },
+  },
+  watch: { recordLocation: { handler: "refreshOneAttempt", immediate: true } },
+};
 </script>
 
 <template>

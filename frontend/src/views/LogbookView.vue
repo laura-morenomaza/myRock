@@ -1,109 +1,116 @@
-<script setup>
+<script>
 import { apiBaseUrl } from "../api";
-  import { computed, reactive, ref, onMounted } from "vue";
+import indoorThumbnail from "../assets/images/logbook-indoor.png";
+import outdoorThumbnail from "../assets/images/logbook-outdoor.png";
 
-  import indoorThumbnail from "../assets/images/logbook-indoor.png";
-  import outdoorThumbnail from "../assets/images/logbook-outdoor.png";
+const apiUrl = `${apiBaseUrl}/logbook`;
+// Temporary account until login is connected.
+const userId = 2;
 
-  const attempts = ref([]);
-  const apiUrl = `${apiBaseUrl}/logbook`;
-  // Temporary account until login is connected.
-  const userId = 2;
-  const routes = ref([]);
-  const areas = ref([]);
-  const loading = ref(true);
-  const errorMessage = ref("");
-  const deletingId = ref(null);
-
-  const completedAttempts = computed(() =>
-      attempts.value.filter((attempt) => attempt.result === "completed")
-  );
-
-  const completedRoutes = computed(() =>
-      new Set(completedAttempts.value.map((attempt) => attempt.route_id)).size
-  );
-
-  const successRate = computed(() =>
-      attempts.value.length
-          ? Math.round(completedAttempts.value.length / attempts.value.length * 100)
-          : 0
-  );
-
-  // Find a route with the corresponding ID.
-  function findRoute(routeId) {
-    return routes.value.find((route) => route.route_id === routeId);
-  }
-
-  function areaForRoute(routeId) {
-    const route = findRoute(routeId);
-    return areas.value.find((area) => area.area_id === route?.area_id);
-  }
-
-  const filters = reactive({ route: "", area: "", result: "" });
-  const visibleAttempts = computed(() => attempts.value
-    .filter((attempt) => !filters.route || String(attempt.route_id) === filters.route)
-    .filter((attempt) => !filters.area || String(areaForRoute(attempt.route_id)?.area_id) === filters.area)
-    .filter((attempt) => !filters.result || attempt.result === filters.result)
-    .sort((a, b) => b.attempt_datetime.localeCompare(a.attempt_datetime))
-  );
-
-  function resetFilters() {
-    filters.route = "";
-    filters.area = "";
-    filters.result = "";
-  }
-
-  function formatDate(value) {
-    return new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" })
-      .format(new Date(value.replace(" ", "T")));
-  }
-
-  async function getAllData() {
-    loading.value = true;
-    errorMessage.value = "";
-    try {
-      routes.value = await sendWebRequest(apiUrl + "/routes");
-      areas.value = await sendWebRequest(apiUrl + "/areas");
-      attempts.value = await sendWebRequest(apiUrl + "/user/" + userId);
-    } catch (error) {
-      errorMessage.value = "Could not load the logbook. Check that the backend is running.";
-      console.error(error);
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  async function sendDelRequest(attemptId) {
-    if (deletingId.value !== null) return;
-    deletingId.value = attemptId;
-    errorMessage.value = "";
-    try {
-      await sendWebRequest(apiUrl + "/del/" + attemptId);
-      await getAllData();
-    } catch (error) {
-      errorMessage.value = "Could not delete this attempt. Please try again.";
-      console.error(error);
-    } finally {
-      deletingId.value = null;
-    }
-  }
-
-async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null) {
-    const response = await fetch(url, {
+export default {
+  name: "LogbookView",
+  data() {
+    return {
+      indoorThumbnail,
+      outdoorThumbnail,
+      attempts: [],
+      routes: [],
+      areas: [],
+      loading: true,
+      errorMessage: "",
+      deletingId: null,
+      filters: {
+        route: "",
+        area: "",
+        result: "",
+      },
+    };
+  },
+  computed: {
+    completedAttempts() {
+      return this.attempts.filter((attempt) => attempt.result === "completed");
+    },
+    completedRoutes() {
+      return new Set(this.completedAttempts.map((attempt) => attempt.route_id)).size;
+    },
+    successRate() {
+      return this.attempts.length ? Math.round((this.completedAttempts.length / this.attempts.length) * 100) : 0;
+    },
+    visibleAttempts() {
+      return this.attempts
+        .filter((attempt) => !this.filters.route || String(attempt.route_id) === this.filters.route)
+        .filter(
+          (attempt) =>
+            !this.filters.area || String(this.areaForRoute(attempt.route_id)?.area_id) === this.filters.area
+        )
+        .filter((attempt) => !this.filters.result || attempt.result === this.filters.result)
+        .sort((a, b) => b.attempt_datetime.localeCompare(a.attempt_datetime));
+    },
+  },
+  methods: {
+    findRoute(routeId) {
+      return this.routes.find((route) => route.route_id === routeId);
+    },
+    areaForRoute(routeId) {
+      const route = this.findRoute(routeId);
+      return this.areas.find((area) => area.area_id === route?.area_id);
+    },
+    resetFilters() {
+      this.filters.route = "";
+      this.filters.area = "";
+      this.filters.result = "";
+    },
+    formatDate(value) {
+      return new Intl.DateTimeFormat("en-GB", {
+        dateStyle: "medium",
+      }).format(new Date(value.replace(" ", "T")));
+    },
+    async getAllData() {
+      this.loading = true;
+      this.errorMessage = "";
+      try {
+        this.routes = await this.sendWebRequest(apiUrl + "/routes");
+        this.areas = await this.sendWebRequest(apiUrl + "/areas");
+        this.attempts = await this.sendWebRequest(apiUrl + "/user/" + userId);
+      } catch (error) {
+        this.errorMessage = "Could not load the logbook. Check that the backend is running.";
+        console.error(error);
+      } finally {
+        this.loading = false;
+      }
+    },
+    async sendDelRequest(attemptId) {
+      if (this.deletingId !== null) return;
+      this.deletingId = attemptId;
+      this.errorMessage = "";
+      try {
+        await this.sendWebRequest(apiUrl + "/del/" + attemptId);
+        await this.getAllData();
+      } catch (error) {
+        this.errorMessage = "Could not delete this attempt. Please try again.";
+        console.error(error);
+      } finally {
+        this.deletingId = null;
+      }
+    },
+    async sendWebRequest(url, methodParam = "GET", bodyObjParam = null) {
+      const response = await fetch(url, {
         credentials: "include",
         method: methodParam,
         body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
-    });
-    if (!response.ok) {
+      });
+      if (!response.ok) {
         throw new Error(`Response status: ${response.status}`);
-    }
-    const result = await response.json();
-    console.log(result);
-    return result;
-}
-
-  onMounted(getAllData);
-
+      }
+      const result = await response.json();
+      console.log(result);
+      return result;
+    },
+  },
+  mounted() {
+    this.getAllData();
+  },
+};
 </script>
 
 <template>

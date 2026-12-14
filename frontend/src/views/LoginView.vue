@@ -1,10 +1,12 @@
 <script>
+import AuthCard from '../components/AuthCard.vue';
 import { authBaseUrl } from '../api';
 
 const loginUrl = new URL('login', authBaseUrl);
 
 export default {
   name: 'LoginView',
+  components: { AuthCard },
 
   data() {
     return {
@@ -56,28 +58,26 @@ export default {
 </script>
 
 <template>
-  <main class="auth-page">
-    <section class="auth-card" aria-labelledby="login-title">
-      <h1 id="login-title">Continue your ascent.</h1>
-      <p class="auth-description">Access your routes and climbing attempts.</p>
+  <AuthCard title-id="login-title">
+    <h1 id="login-title">Continue your ascent.</h1>
+    <p class="auth-description">Access your routes and climbing attempts.</p>
 
-      <form class="auth-form" @submit.prevent="logIn">
-        <label>
-          <span class="sr-only">Email address</span>
-          <input v-model="email" name="email" type="email" placeholder="Email address" autocomplete="username" required>
-        </label>
-        <label>
-          <span class="sr-only">Password</span>
-          <input v-model="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
-        </label>
-        <button class="action-button action-button-primary" type="submit" :disabled="signingIn">
-          {{ signingIn ? 'Logging in…' : 'Login' }}
-        </button>
-      </form>
+    <form class="auth-form" @submit.prevent="logIn">
+      <label>
+        <span class="sr-only">Email address</span>
+        <input v-model="email" name="email" type="email" placeholder="Email address" autocomplete="username" required>
+      </label>
+      <label>
+        <span class="sr-only">Password</span>
+        <input v-model="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+      </label>
+      <button class="action-button action-button-primary" type="submit" :disabled="signingIn">
+        {{ signingIn ? 'Logging in…' : 'Login' }}
+      </button>
+    </form>
 
-      <p v-if="error" class="auth-message auth-error" role="alert">{{ error }}</p>
-      <p class="auth-message" role="status">{{ confirmation }}</p>
-      <p class="auth-switch">New to myRock? <RouterLink :to="{ name: 'signup' }">Create an account</RouterLink></p>
-    </section>
-  </main>
+    <p v-if="error" class="auth-message auth-error" role="alert">{{ error }}</p>
+    <p class="auth-message" role="status">{{ confirmation }}</p>
+    <p class="auth-switch">New to myRock? <RouterLink :to="{ name: 'signup' }">Create an account</RouterLink></p>
+  </AuthCard>
 </template>

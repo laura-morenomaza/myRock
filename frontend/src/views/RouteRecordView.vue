@@ -1,75 +1,110 @@
-<script setup>
-import { computed, reactive, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import {
-  requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel,
-} from "../data/routes";
+<script>
+import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../data/routes";
 
-const page = useRoute();
-const router = useRouter();
-const isNew = computed(() => page.name === "route-new");
-const isForm = computed(() => isNew.value || page.name === "route-edit");
-const route = ref(null);
-const areas = ref([]);
-const loading = ref(false);
-const loadError = ref("");
-const saving = ref(false);
-const saveError = ref("");
 const emptyRoute = () => ({
-  route_name: "", area_id: "", route_type: "", difficulty_level: "", wall_profile: "", route_status: "",
+  route_name: "",
+  area_id: "",
+  route_type: "",
+  difficulty_level: "",
+  wall_profile: "",
+  route_status: "",
 });
-const form = reactive(emptyRoute());
 
-watch(() => [page.name, page.params.id], async ([name, id], _, onCleanup) => {
-  const controller = new AbortController();
-  onCleanup(() => controller.abort());
-  const options = { signal: controller.signal };
-  route.value = null;
-  areas.value = [];
-  loading.value = true;
-  loadError.value = "";
-  saveError.value = "";
-  Object.assign(form, emptyRoute());
-
-  try {
-    const [record, climbingAreas] = await Promise.all([
-      name === "route-new" ? null : requestCatalogue(`/routes/show/${encodeURIComponent(id)}`, options),
-      isForm.value ? requestCatalogue("/logbook/areas", options) : [],
-    ]);
-    if (controller.signal.aborted) return;
-    route.value = record;
-    areas.value = climbingAreas;
-    if (record) for (const field of Object.keys(form)) form[field] = record[field];
-  } catch (error) {
-    if (!controller.signal.aborted && error.status !== 404) loadError.value = "Could not load the route details.";
-  } finally {
-    if (!controller.signal.aborted) loading.value = false;
-  }
-}, { immediate: true });
-
-async function saveRoute() {
-  if (saving.value) return;
-  const currentPage = router.currentRoute.value;
-  const path = isNew.value ? "/routes/create" : `/routes/update/${encodeURIComponent(page.params.id)}`;
-  saving.value = true;
-  saveError.value = "";
-  try {
-    const result = await requestCatalogue(path, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
-    });
-    if (router.currentRoute.value === currentPage) {
-      await router.push({ name: "route-show", params: { id: result.routeId ?? currentPage.params.id } });
-    }
-  } catch (error) {
-    if (router.currentRoute.value === currentPage) {
-      saveError.value = error.status ? error.message : "Could not save the route. Try again.";
-    }
-  } finally {
-    saving.value = false;
-  }
-}
+export default {
+  name: "RouteRecordView",
+  data() {
+    return {
+      routeTypes,
+      wallProfiles,
+      routeStatuses,
+      route: null,
+      areas: [],
+      loading: false,
+      loadError: "",
+      saving: false,
+      saveError: "",
+      form: emptyRoute(),
+    };
+  },
+  computed: {
+    isNew() {
+      return this.$route.name === "route-new";
+    },
+    isForm() {
+      return this.isNew || this.$route.name === "route-edit";
+    },
+    recordLocation() {
+      return [this.$route.name, this.$route.params.id];
+    },
+  },
+  methods: {
+    optionLabel,
+    async saveRoute() {
+      if (this.saving) return;
+      const currentPage = this.$router.currentRoute.value;
+      const path = this.isNew ? "/routes/create" : `/routes/update/${encodeURIComponent(this.$route.params.id)}`;
+      this.saving = true;
+      this.saveError = "";
+      try {
+        const result = await requestCatalogue(path, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(this.form),
+        });
+        if (this.$router.currentRoute.value === currentPage) {
+          await this.$router.push({
+            name: "route-show",
+            params: {
+              id: result.routeId ?? currentPage.params.id,
+            },
+          });
+        }
+      } catch (error) {
+        if (this.$router.currentRoute.value === currentPage) {
+          this.saveError = error.status ? error.message : "Could not save the route. Try again.";
+        }
+      } finally {
+        this.saving = false;
+      }
+    },
+    async refreshOneRoute([name, id], _, onCleanup) {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      const options = {
+        signal: controller.signal,
+      };
+      this.route = null;
+      this.areas = [];
+      this.loading = true;
+      this.loadError = "";
+      this.saveError = "";
+      Object.assign(this.form, emptyRoute());
+      try {
+        const [record, climbingAreas] = await Promise.all([
+          name === "route-new" ? null : requestCatalogue(`/routes/show/${encodeURIComponent(id)}`, options),
+          this.isForm ? requestCatalogue("/logbook/areas", options) : [],
+        ]);
+        if (controller.signal.aborted) return;
+        this.route = record;
+        this.areas = climbingAreas;
+        if (record) for (const field of Object.keys(this.form)) this.form[field] = record[field];
+      } catch (error) {
+        if (!controller.signal.aborted && error.status !== 404)
+          this.loadError = "Could not load the route details.";
+      } finally {
+        if (!controller.signal.aborted) this.loading = false;
+      }
+    },
+  },
+  watch: {
+    recordLocation: {
+      handler: "refreshOneRoute",
+      immediate: true,
+    },
+  },
+};
 </script>
 
 <template>

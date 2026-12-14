@@ -1,68 +1,92 @@
-<script setup>
-import { computed, onMounted, reactive, ref } from "vue";
-import {
-  requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel,
-} from "../data/routes";
+<script>
+import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../data/routes";
 
-const areas = ref([]);
-const routes = ref([]);
-const loading = ref(true);
-const loadError = ref("");
-const deletingId = ref(null);
-const deleteError = ref("");
-const deleteMessage = ref("");
-const emptyFilters = () => ({ name: "", area: "", type: "", difficulty: "", profile: "", status: "" });
-const filters = reactive(emptyFilters());
-const appliedFilters = ref(emptyFilters());
-const grades = computed(() => [...new Set(routes.value.map((route) => route.difficulty_level))].sort());
-const visibleRoutes = computed(() => {
-  const filter = appliedFilters.value;
-  return routes.value.filter((route) =>
-    route.route_name.toLocaleLowerCase().includes(filter.name.trim().toLocaleLowerCase()) &&
-    (!filter.area || route.area_id === Number(filter.area)) &&
-    (!filter.type || route.route_type === filter.type) &&
-    (!filter.difficulty || route.difficulty_level === filter.difficulty) &&
-    (!filter.profile || route.wall_profile === filter.profile) &&
-    (!filter.status || route.route_status === filter.status)
-  );
+const emptyFilters = () => ({
+  name: "",
+  area: "",
+  type: "",
+  difficulty: "",
+  profile: "",
+  status: "",
 });
 
-onMounted(async () => {
-  try {
-    [routes.value, areas.value] = await Promise.all([
-      requestCatalogue("/routes/list"), requestCatalogue("/logbook/areas"),
-    ]);
-  } catch {
-    loadError.value = "Could not load the routes catalogue. Reload the page to try again.";
-  } finally {
-    loading.value = false;
-  }
-});
-
-async function deleteRoute(route) {
-  if (deletingId.value !== null || !window.confirm(`Delete ${route.route_name}?`)) return;
-  deletingId.value = route.route_id;
-  deleteError.value = "";
-  deleteMessage.value = "";
-  try {
-    await requestCatalogue(`/routes/delete/${route.route_id}`, { method: "DELETE" });
-    routes.value = routes.value.filter((record) => record.route_id !== route.route_id);
-    deleteMessage.value = `${route.route_name} was deleted.`;
-  } catch (error) {
-    deleteError.value = error.status ? error.message : "Could not delete the route. Try again.";
-  } finally {
-    deletingId.value = null;
-  }
-}
-
-function applyFilters() {
-  appliedFilters.value = { ...filters };
-}
-
-function resetFilters() {
-  Object.assign(filters, emptyFilters());
-  applyFilters();
-}
+export default {
+  name: "RoutesView",
+  data() {
+    return {
+      routeTypes,
+      wallProfiles,
+      routeStatuses,
+      areas: [],
+      routes: [],
+      loading: true,
+      loadError: "",
+      deletingId: null,
+      deleteError: "",
+      deleteMessage: "",
+      filters: emptyFilters(),
+      appliedFilters: emptyFilters(),
+    };
+  },
+  computed: {
+    grades() {
+      return [...new Set(this.routes.map((route) => route.difficulty_level))].sort();
+    },
+    visibleRoutes() {
+      const filter = this.appliedFilters;
+      return this.routes.filter(
+        (route) =>
+          route.route_name.toLocaleLowerCase().includes(filter.name.trim().toLocaleLowerCase()) &&
+          (!filter.area || route.area_id === Number(filter.area)) &&
+          (!filter.type || route.route_type === filter.type) &&
+          (!filter.difficulty || route.difficulty_level === filter.difficulty) &&
+          (!filter.profile || route.wall_profile === filter.profile) &&
+          (!filter.status || route.route_status === filter.status)
+      );
+    },
+  },
+  methods: {
+    optionLabel,
+    async deleteRoute(route) {
+      if (this.deletingId !== null || !window.confirm(`Delete ${route.route_name}?`)) return;
+      this.deletingId = route.route_id;
+      this.deleteError = "";
+      this.deleteMessage = "";
+      try {
+        await requestCatalogue(`/routes/delete/${route.route_id}`, {
+          method: "DELETE",
+        });
+        this.routes = this.routes.filter((record) => record.route_id !== route.route_id);
+        this.deleteMessage = `${route.route_name} was deleted.`;
+      } catch (error) {
+        this.deleteError = error.status ? error.message : "Could not delete the route. Try again.";
+      } finally {
+        this.deletingId = null;
+      }
+    },
+    applyFilters() {
+      this.appliedFilters = {
+        ...this.filters,
+      };
+    },
+    resetFilters() {
+      Object.assign(this.filters, emptyFilters());
+      this.applyFilters();
+    },
+  },
+  async mounted() {
+    try {
+      [this.routes, this.areas] = await Promise.all([
+        requestCatalogue("/routes/list"),
+        requestCatalogue("/logbook/areas"),
+      ]);
+    } catch {
+      this.loadError = "Could not load the routes catalogue. Reload the page to try again.";
+    } finally {
+      this.loading = false;
+    }
+  },
+};
 </script>
 
 <template>

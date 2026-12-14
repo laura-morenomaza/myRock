@@ -1,217 +1,241 @@
-<script setup>
+<script>
 import { apiBaseUrl } from "../api";
-import { computed, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+
 const apiUrl = `${apiBaseUrl}/equipment`;
-const page = useRoute();
-const router = useRouter();
-const areas = ref([]);
-const users = ref([]);
-const indoorGyms = computed(() => areas.value);
-const equipmentList = ref([]);
-const loading = ref(true);
-const loadError = ref("");
-const actionError = ref("");
-const saving = ref(false);
-const busy = ref(false);
 
-const equipmentId = computed(() => Number(page.params.id));
-const isBorrowingMode = computed(() => page.name === "equipment-borrowing");
-const isEditMode = computed(() => page.name === "equipment-edit");
-const isShowMode = computed(() => page.name === "equipment-show");
-const currentEquipment = ref(null);
-
-// Use the same return link for Back, Cancel and Submit.
-const backToEquipment = computed(() => ({
-  path: "/equipment",
-  query: currentEquipment.value ? { selected: equipmentId.value } : {},
-}));
-
-// Find borrowed equipment, then users with at least one borrowed item.
-const allBorrowedEquipment = computed(() => equipmentList.value.filter((item) =>
-  item.user_id !== null && getStatus(item) === "Borrowed"
-));
-const activeBorrowers = computed(() => users.value.filter((user) =>
-  getUserBorrowedItems(user.user_id).length > 0
-));
-const selectedBorrower = ref(null);
-const form = ref({});
-
-async function getAllData(signal) {
-  const loadedAreas = await sendWebRequest(apiUrl + "/gyms", "GET", null, signal);
-  const loadedUsers = await sendWebRequest(apiUrl + "/borrowers", "GET", null, signal);
-  const loadedEquipment = await sendWebRequest(apiUrl + "/list", "GET", null, signal);
-  if (signal?.aborted) return;
-  if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedEquipment)) {
-    throw new Error("Unexpected equipment response from the backend.");
-  }
-  areas.value = loadedAreas;
-  users.value = loadedUsers;
-  equipmentList.value = loadedEquipment;
-  const selectedId = selectedBorrower.value?.user_id;
-  selectedBorrower.value = activeBorrowers.value.find((user) => user.user_id === selectedId)
-    || activeBorrowers.value[0] || null;
-}
-
-async function refreshOneEquipment(signal) {
-  if (!isEditMode.value && !isShowMode.value) return;
-  const record = await sendWebRequest(apiUrl + "/show/" + equipmentId.value, "GET", null, signal);
-  if (signal.aborted) return;
-  currentEquipment.value = record;
-  if (isEditMode.value) form.value = { ...record };
-}
-
-watch(() => page.fullPath, async (_, previous, onCleanup) => {
-  const controller = new AbortController();
-  onCleanup(() => controller.abort());
-  loading.value = true;
-  loadError.value = "";
-  actionError.value = "";
-  currentEquipment.value = null;
-  form.value = {};
-  try {
-    await getAllData(controller.signal);
-    if (controller.signal.aborted) return;
-    form.value = {
-      equipment_type: "climbing_shoes",
-      area_id: indoorGyms.value[0]?.area_id || "",
-      equipment_size: "EU 38",
-      equipment_weight: 0.45,
-      equipment_condition: "good",
-      user_id: null,
+export default {
+  name: "EquipmentRecordView",
+  data() {
+    return {
+      areas: [],
+      users: [],
+      equipmentList: [],
+      loading: true,
+      loadError: "",
+      actionError: "",
+      saving: false,
+      busy: false,
+      currentEquipment: null,
+      selectedBorrower: null,
+      form: {},
     };
-    await refreshOneEquipment(controller.signal);
-  } catch (error) {
-    if (!controller.signal.aborted && error.status !== 404) {
-      loadError.value = "Could not load equipment. " + error.message;
-    }
-  } finally {
-    if (!controller.signal.aborted) loading.value = false;
-  }
-}, { immediate: true });
-
-function getUserBorrowedItems(userId) {
-  return allBorrowedEquipment.value.filter((item) => item.user_id === userId);
-}
-
-async function returnBorrowedItem(item) {
-  if (busy.value) return;
-  busy.value = true;
-  actionError.value = "";
-  const currentPath = page.fullPath;
-  try {
-    await sendWebRequest(apiUrl + "/return/" + item.equipment_id, "POST", { user_id: item.user_id });
-    if (page.fullPath === currentPath) await getAllData();
-  } catch (error) {
-    if (page.fullPath === currentPath) actionError.value = error.message;
-  } finally {
-    busy.value = false;
-  }
-}
-
-function onConditionChange() {
-  if (form.value.equipment_condition === "needs_maintenance") form.value.user_id = null;
-}
-
-async function sendEditRequest() {
-  if (saving.value || loading.value) return;
-  saving.value = true;
-  actionError.value = "";
-  const currentPath = page.fullPath;
-  const id = isEditMode.value ? equipmentId.value : 0;
-  try {
-    const values = {
-      area_id: form.value.area_id,
-      user_id: form.value.user_id,
-      equipment_type: form.value.equipment_type,
-      equipment_weight: form.value.equipment_weight,
-      equipment_size: form.value.equipment_size,
-      equipment_condition: form.value.equipment_condition,
-      equipment_availability: form.value.user_id === null && form.value.equipment_condition !== "needs_maintenance",
-    };
-    const result = await sendWebRequest(apiUrl + "/update/" + id, "POST", values);
-    if (page.fullPath === currentPath) {
-      await router.push({ path: "/equipment", query: { selected: id || result.equipmentId } });
-    }
-  } catch (error) {
-    if (page.fullPath === currentPath) actionError.value = error.message;
-  } finally {
-    saving.value = false;
-  }
-}
-
-async function sendDelRequest(item) {
-  if (busy.value) return;
-  busy.value = true;
-  actionError.value = "";
-  const currentPath = page.fullPath;
-  try {
-    await sendWebRequest(apiUrl + "/del/" + item.equipment_id);
-    if (page.fullPath === currentPath) await router.push({ path: "/equipment" });
-  } catch (error) {
-    if (page.fullPath === currentPath) actionError.value = error.message;
-  } finally {
-    busy.value = false;
-  }
-}
-
-function getGymAddress(areaId) {
-  const gym = areas.value.find((area) => area.area_id === areaId);
-  return gym ? `${gym.address}, ${gym.city}, ${gym.country}` : "Unknown";
-}
-
-// Helpers that format values for display.
-function formatText(value) {
-  if (!value) return "Equipment";
-  const text = value.replaceAll("_", " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function formatNumber(id) {
-  return String(id).padStart(2, "0");
-}
-
-function formatSize(size) {
-  if (!size || size === "one_size") return "One size";
-  return size.replaceAll(" x ", " × ");
-}
-
-function getStatus(item) {
-  if (item.equipment_condition === "needs_maintenance") return "Maintenance";
-  if (!item.equipment_availability || item.user_id !== null) return "Borrowed";
-  return "Available";
-}
-
-function statusClass(item) {
-  return "banner-" + getStatus(item).toLowerCase();
-}
-
-function getGymName(areaId) {
-  const gym = areas.value.find((area) => area.area_id === areaId);
-  return gym ? gym.area_name : `Gym #${areaId}`;
-}
-
-function getBorrowerName(userId) {
-  if (!userId) return "None";
-  const user = users.value.find((user) => user.user_id === userId);
-  return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
-}
-async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
-  const response = await fetch(url, {
-    credentials: "include",
-    method: methodParam,
-    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
-    signal: signal,
-  });
-  const result = await response.json();
-  if (!response.ok) {
-    const error = new Error(result.error || `Response status: ${response.status}`);
-    error.status = response.status;
-    throw error;
-  }
-  return result;
-}
-
+  },
+  computed: {
+    indoorGyms() {
+      return this.areas;
+    },
+    equipmentId() {
+      return Number(this.$route.params.id);
+    },
+    isBorrowingMode() {
+      return this.$route.name === "equipment-borrowing";
+    },
+    isEditMode() {
+      return this.$route.name === "equipment-edit";
+    },
+    isShowMode() {
+      return this.$route.name === "equipment-show";
+    },
+    // Use the same return link for Back, Cancel and Submit.
+    backToEquipment() {
+      return {
+        path: "/equipment",
+        query: this.currentEquipment
+          ? {
+              selected: this.equipmentId,
+            }
+          : {},
+      };
+    },
+    // Find borrowed equipment, then users with at least one borrowed item.
+    allBorrowedEquipment() {
+      return this.equipmentList.filter((item) => item.user_id !== null && this.getStatus(item) === "Borrowed");
+    },
+    activeBorrowers() {
+      return this.users.filter((user) => this.getUserBorrowedItems(user.user_id).length > 0);
+    },
+  },
+  methods: {
+    async getAllData(signal) {
+      const loadedAreas = await this.sendWebRequest(apiUrl + "/gyms", "GET", null, signal);
+      const loadedUsers = await this.sendWebRequest(apiUrl + "/borrowers", "GET", null, signal);
+      const loadedEquipment = await this.sendWebRequest(apiUrl + "/list", "GET", null, signal);
+      if (signal?.aborted) return;
+      if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedEquipment)) {
+        throw new Error("Unexpected equipment response from the backend.");
+      }
+      this.areas = loadedAreas;
+      this.users = loadedUsers;
+      this.equipmentList = loadedEquipment;
+      const selectedId = this.selectedBorrower?.user_id;
+      this.selectedBorrower =
+        this.activeBorrowers.find((user) => user.user_id === selectedId) || this.activeBorrowers[0] || null;
+    },
+    async refreshOneEquipment(signal) {
+      if (!this.isEditMode && !this.isShowMode) return;
+      const record = await this.sendWebRequest(apiUrl + "/show/" + this.equipmentId, "GET", null, signal);
+      if (signal.aborted) return;
+      this.currentEquipment = record;
+      if (this.isEditMode)
+        this.form = {
+          ...record,
+        };
+    },
+    getUserBorrowedItems(userId) {
+      return this.allBorrowedEquipment.filter((item) => item.user_id === userId);
+    },
+    async returnBorrowedItem(item) {
+      if (this.busy) return;
+      this.busy = true;
+      this.actionError = "";
+      const currentPath = this.$route.fullPath;
+      try {
+        await this.sendWebRequest(apiUrl + "/return/" + item.equipment_id, "POST", {
+          user_id: item.user_id,
+        });
+        if (this.$route.fullPath === currentPath) await this.getAllData();
+      } catch (error) {
+        if (this.$route.fullPath === currentPath) this.actionError = error.message;
+      } finally {
+        this.busy = false;
+      }
+    },
+    onConditionChange() {
+      if (this.form.equipment_condition === "needs_maintenance") this.form.user_id = null;
+    },
+    async sendEditRequest() {
+      if (this.saving || this.loading) return;
+      this.saving = true;
+      this.actionError = "";
+      const currentPath = this.$route.fullPath;
+      const id = this.isEditMode ? this.equipmentId : 0;
+      try {
+        const values = {
+          area_id: this.form.area_id,
+          user_id: this.form.user_id,
+          equipment_type: this.form.equipment_type,
+          equipment_weight: this.form.equipment_weight,
+          equipment_size: this.form.equipment_size,
+          equipment_condition: this.form.equipment_condition,
+          equipment_availability:
+            this.form.user_id === null && this.form.equipment_condition !== "needs_maintenance",
+        };
+        const result = await this.sendWebRequest(apiUrl + "/update/" + id, "POST", values);
+        if (this.$route.fullPath === currentPath) {
+          await this.$router.push({
+            path: "/equipment",
+            query: {
+              selected: id || result.equipmentId,
+            },
+          });
+        }
+      } catch (error) {
+        if (this.$route.fullPath === currentPath) this.actionError = error.message;
+      } finally {
+        this.saving = false;
+      }
+    },
+    async sendDelRequest(item) {
+      if (this.busy) return;
+      this.busy = true;
+      this.actionError = "";
+      const currentPath = this.$route.fullPath;
+      try {
+        await this.sendWebRequest(apiUrl + "/del/" + item.equipment_id);
+        if (this.$route.fullPath === currentPath)
+          await this.$router.push({
+            path: "/equipment",
+          });
+      } catch (error) {
+        if (this.$route.fullPath === currentPath) this.actionError = error.message;
+      } finally {
+        this.busy = false;
+      }
+    },
+    getGymAddress(areaId) {
+      const gym = this.areas.find((area) => area.area_id === areaId);
+      return gym ? `${gym.address}, ${gym.city}, ${gym.country}` : "Unknown";
+    },
+    formatText(value) {
+      if (!value) return "Equipment";
+      const text = value.replaceAll("_", " ");
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    },
+    formatNumber(id) {
+      return String(id).padStart(2, "0");
+    },
+    formatSize(size) {
+      if (!size || size === "one_size") return "One size";
+      return size.replaceAll(" x ", " × ");
+    },
+    getStatus(item) {
+      if (item.equipment_condition === "needs_maintenance") return "Maintenance";
+      if (!item.equipment_availability || item.user_id !== null) return "Borrowed";
+      return "Available";
+    },
+    statusClass(item) {
+      return "banner-" + this.getStatus(item).toLowerCase();
+    },
+    getGymName(areaId) {
+      const gym = this.areas.find((area) => area.area_id === areaId);
+      return gym ? gym.area_name : `Gym #${areaId}`;
+    },
+    getBorrowerName(userId) {
+      if (!userId) return "None";
+      const user = this.users.find((user) => user.user_id === userId);
+      return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
+    },
+    async sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+      const response = await fetch(url, {
+        credentials: "include",
+        method: methodParam,
+        body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+        signal: signal,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        const error = new Error(result.error || `Response status: ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    },
+    async refreshEquipmentPage(_, _previous, onCleanup) {
+      const controller = new AbortController();
+      onCleanup(() => controller.abort());
+      this.loading = true;
+      this.loadError = "";
+      this.actionError = "";
+      this.currentEquipment = null;
+      this.form = {};
+      try {
+        await this.getAllData(controller.signal);
+        if (controller.signal.aborted) return;
+        this.form = {
+          equipment_type: "climbing_shoes",
+          area_id: this.indoorGyms[0]?.area_id || "",
+          equipment_size: "EU 38",
+          equipment_weight: 0.45,
+          equipment_condition: "good",
+          user_id: null,
+        };
+        await this.refreshOneEquipment(controller.signal);
+      } catch (error) {
+        if (!controller.signal.aborted && error.status !== 404) {
+          this.loadError = "Could not load equipment. " + error.message;
+        }
+      } finally {
+        if (!controller.signal.aborted) this.loading = false;
+      }
+    },
+  },
+  watch: {
+    "$route.fullPath": {
+      handler: "refreshEquipmentPage",
+      immediate: true,
+    },
+  },
+};
 </script>
 
 <template>

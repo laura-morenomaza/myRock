@@ -1,8 +1,13 @@
-<script setup>
-/* The path is calculated relative to the folder containing the file where you are writing the import. */
+<script>
 import hero from "../assets/images/hero.png";
 
-defineEmits(["browse-areas"]);
+export default {
+  name: "HomeView",
+  emits: ["browse-areas"],
+  data() {
+    return { hero };
+  },
+};
 </script>
 
 <template>

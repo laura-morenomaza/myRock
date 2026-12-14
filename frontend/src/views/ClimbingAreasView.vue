@@ -1,106 +1,116 @@
-<script setup>
+<script>
 import { apiBaseUrl } from "../api";
-import { computed, reactive, onMounted, ref } from "vue";
 
 const apiUrl = `${apiBaseUrl}/climbing-areas`;
-const areas = ref([]);
-const loading = ref(true);
-const loadError = ref("");
-const deletingId = ref(null);
-const deleteError = ref("");
-const deleteMessage = ref("");
-const countries = computed(() =>
-  [...new Set(areas.value.map((area) => area.country))].sort()
-);
-const filters = reactive({ name: "", type: "", country: "" });
 
-const visibleAreas = computed(() => {
-  const searchedName = filters.name.trim().toLocaleLowerCase();
-
-  return areas.value.filter((area) =>
-    area.area_name.toLocaleLowerCase().includes(searchedName) &&
-    (!filters.type || area.area_type === filters.type) &&
-    (!filters.country || area.country === filters.country)
-  );
-});
-
-async function getAllData() {
-  loading.value = true;
-  loadError.value = "";
-  try {
-    var climbingAreas = await sendWebRequest(apiUrl + "/list");
-    if (!Array.isArray(climbingAreas)) {
-      throw new Error("The server returned an unexpected climbing areas response.");
-    }
-    areas.value = climbingAreas;
-  } catch (error) {
-    loadError.value = "Could not load climbing areas. Check that the backend is running and try refreshing the page.";
-    console.error(error);
-  } finally {
-    loading.value = false;
-  }
-}
-
-onMounted(getAllData);
-
-function showDeleteBlocked(area) {
-  window.alert(`${area.area_name} cannot be deleted while it has linked routes or equipment. Remove or reassign them first.`);
-}
-
-async function sendDelRequest(area) {
-  if (deletingId.value !== null) return;
-  if (area.has_dependencies) {
-    showDeleteBlocked(area);
-    return;
-  }
-  if (!window.confirm(`Delete ${area.area_name}?`)) return;
-
-  deletingId.value = area.area_id;
-  deleteError.value = "";
-  deleteMessage.value = "";
-
-  try {
-    var response = await sendWebRequest(apiUrl + "/del/" + area.area_id);
-    console.log(response);
-    deleteMessage.value = `${area.area_name} was deleted.`;
-    await getAllData();
-  } catch (error) {
-    if (error.status === 409) {
-      area.has_dependencies = true;
-      showDeleteBlocked(area);
-      return;
-    }
-    deleteError.value = error.message || "Could not delete this climbing area.";
-  } finally {
-    deletingId.value = null;
-  }
-}
-
-function resetFilters() {
-  filters.name = "";
-  filters.type = "";
-  filters.country = "";
-}
-
-async function sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
-  const response = await fetch(url, {
-    credentials: "include",
-    method: methodParam,
-    body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
-    signal: signal,
-  });
-  const result = await response.json();
-  if (!response.ok) {
-    const error = new Error(result.error || `Response status: ${response.status}`);
-    error.status = response.status;
-    throw error;
-  }
-  console.log("<FETCH>");
-  console.log(result);
-  console.log("</FETCH>");
-  return result;
-}
-
+export default {
+  name: "ClimbingAreasView",
+  data() {
+    return {
+      areas: [],
+      loading: true,
+      loadError: "",
+      deletingId: null,
+      deleteError: "",
+      deleteMessage: "",
+      filters: {
+        name: "",
+        type: "",
+        country: "",
+      },
+    };
+  },
+  computed: {
+    countries() {
+      return [...new Set(this.areas.map((area) => area.country))].sort();
+    },
+    visibleAreas() {
+      const searchedName = this.filters.name.trim().toLocaleLowerCase();
+      return this.areas.filter(
+        (area) =>
+          area.area_name.toLocaleLowerCase().includes(searchedName) &&
+          (!this.filters.type || area.area_type === this.filters.type) &&
+          (!this.filters.country || area.country === this.filters.country)
+      );
+    },
+  },
+  methods: {
+    async getAllData() {
+      this.loading = true;
+      this.loadError = "";
+      try {
+        var climbingAreas = await this.sendWebRequest(apiUrl + "/list");
+        if (!Array.isArray(climbingAreas)) {
+          throw new Error("The server returned an unexpected climbing areas response.");
+        }
+        this.areas = climbingAreas;
+      } catch (error) {
+        this.loadError =
+          "Could not load climbing areas. Check that the backend is running and try refreshing the page.";
+        console.error(error);
+      } finally {
+        this.loading = false;
+      }
+    },
+    showDeleteBlocked(area) {
+      window.alert(
+        `${area.area_name} cannot be deleted while it has linked routes or equipment. Remove or reassign them first.`
+      );
+    },
+    async sendDelRequest(area) {
+      if (this.deletingId !== null) return;
+      if (area.has_dependencies) {
+        this.showDeleteBlocked(area);
+        return;
+      }
+      if (!window.confirm(`Delete ${area.area_name}?`)) return;
+      this.deletingId = area.area_id;
+      this.deleteError = "";
+      this.deleteMessage = "";
+      try {
+        var response = await this.sendWebRequest(apiUrl + "/del/" + area.area_id);
+        console.log(response);
+        this.deleteMessage = `${area.area_name} was deleted.`;
+        await this.getAllData();
+      } catch (error) {
+        if (error.status === 409) {
+          area.has_dependencies = true;
+          this.showDeleteBlocked(area);
+          return;
+        }
+        this.deleteError = error.message || "Could not delete this climbing area.";
+      } finally {
+        this.deletingId = null;
+      }
+    },
+    resetFilters() {
+      this.filters.name = "";
+      this.filters.type = "";
+      this.filters.country = "";
+    },
+    async sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
+      const response = await fetch(url, {
+        credentials: "include",
+        method: methodParam,
+        body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
+        signal: signal,
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        const error = new Error(result.error || `Response status: ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      console.log("<FETCH>");
+      console.log(result);
+      console.log("</FETCH>");
+      return result;
+    },
+  },
+  mounted() {
+    this.getAllData();
+  },
+};
 </script>
 
 <template>
