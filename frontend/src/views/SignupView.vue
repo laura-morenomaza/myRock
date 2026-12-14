@@ -1,39 +1,54 @@
-<script setup>
-import { reactive, ref } from 'vue';
+<script>
 import { authBaseUrl } from '../api';
 
-const profile = reactive({ firstName: '', lastName: '', email: '', password: '', climbingLevel: '' });
-const creatingAccount = ref(false);
-const accountCreated = ref(false);
-const error = ref('');
+export default {
+  name: 'SignupView',
 
-async function signUp() {
-  if (creatingAccount.value) return;
+  data() {
+    return {
+      profile: {
+        firstName: '',
+        lastName: '',
+        email: '',
+        password: '',
+        climbingLevel: ''
+      },
+      creatingAccount: false,
+      accountCreated: false,
+      error: ''
+    };
+  },
 
-  creatingAccount.value = true;
-  error.value = '';
+  methods: {
+    async signUp() {
+      if (this.creatingAccount) return;
 
-  try {
-    const response = await fetch(new URL('signup', authBaseUrl), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(profile)
-    });
+      this.creatingAccount = true;
+      this.error = '';
 
-    if (!response.ok) {
-      const data = await response.json();
-      error.value = data.error;
-      return;
+      try {
+        const response = await fetch(new URL('signup', authBaseUrl), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(this.profile)
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          this.error = data.error;
+          return;
+        }
+
+        this.profile.password = '';
+        this.accountCreated = true;
+      } catch {
+        this.error = 'Could not create your account. Please try again.';
+      } finally {
+        this.creatingAccount = false;
+      }
     }
-
-    profile.password = '';
-    accountCreated.value = true;
-  } catch {
-    error.value = 'Could not create your account. Please try again.';
-  } finally {
-    creatingAccount.value = false;
   }
-}
+};
 </script>
 
 <template>
