@@ -7,6 +7,7 @@ router.post('/signup', signupPostAction);
 router.post('/login', loginPostAction);
 router.get('/status', statusGetAction);
 router.post('/logout', logoutPostAction);
+router.post('/guest', guestPostAction);
 router.use(handleError);
 
 async function signupPostAction(request, response) {
@@ -28,9 +29,48 @@ function statusGetAction(request, response) {
 }
 
 function logoutPostAction(request, response, next) {
+    const { path, domain, httpOnly, secure, sameSite } = request.session.cookie;
+
+    // Ends the Passport login
     request.logout(error => {
         if (error) return next(error);
-        response.json({ user: null });
+
+        // Removes the serverside session
+        request.session.destroy(error => {
+            if (error) return next(error);
+
+            // Removes the clientside session
+            response.clearCookie('connect.sid', {
+                path, domain, httpOnly, secure, sameSite
+            });
+            return response.json({ user: null });
+        });
+    });
+}
+
+// Generate a demo Logbook and Equipment inventory, put them in a new guest session, and tell the browser the session is ready
+async function guestPostAction(request, response, next) {
+    // Check whether the browser is signed in to a regular account 
+    if (request.isAuthenticated()) {
+        return response.status(409).json({
+            error: 'Log out before starting a guest session.'
+        });
+    }
+
+    // Generate the demo data
+    const guestData = await authService.createGuestData();
+
+    // Create a session and put the data inside it
+    request.session.regenerate(error => {
+        if (error) return next(error);
+
+        request.session.guest = guestData;
+
+        // Tell the browser the session is ready
+        return response.status(201).json({
+            user: null, // No registered account signed in
+            guest: request.session.guest // Gives Vue the guest data created
+        });
     });
 }
 

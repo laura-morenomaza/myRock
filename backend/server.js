@@ -25,7 +25,7 @@ const { randomBytes } = require('node:crypto');
 const session = require('express-session');
 app.use(session({
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    saveUninitialized: true,
+    saveUninitialized: false, // Don't save a session when opening the website as a visitor
     resave: false,
     cookie: {
         maxAge: 1000 * 60 * 60 * 24,
