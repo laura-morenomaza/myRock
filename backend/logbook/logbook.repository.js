@@ -55,10 +55,10 @@ module.exports = {
         }
     },
 
-    async delOneAttempt(attemptId){
+    async delOneAttempt(attemptId, userId){
         try {
-            let sql = "DELETE FROM ClimbingAttempt WHERE attempt_id = ?";
-            const [okPacket, fields] = await pool.execute(sql, [attemptId]);
+            let sql = "DELETE FROM ClimbingAttempt WHERE attempt_id = ? AND user_id = ?";
+            const [okPacket, fields] = await pool.execute(sql, [attemptId, userId]);
             console.log("Delete " + JSON.stringify(okPacket));
             return okPacket.affectedRows;
         }

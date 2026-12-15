@@ -2,12 +2,13 @@ const express = require('express');
 const router = express.Router();
 const usersService = require('../users/users.service.js');
 const authService = require('./auth.service.js');
+const { serializeGuestChanges } = require('../utils/users.auth.js');
 
 router.post('/signup', signupPostAction);
-router.post('/login', loginPostAction);
+router.post('/login', serializeGuestChanges, loginPostAction);
 router.get('/status', statusGetAction);
-router.post('/logout', logoutPostAction);
-router.post('/guest', guestPostAction);
+router.post('/logout', serializeGuestChanges, logoutPostAction);
+router.post('/guest', serializeGuestChanges, guestPostAction);
 router.use(handleError);
 
 async function signupPostAction(request, response) {
@@ -25,7 +26,14 @@ async function loginPostAction(request, response, next) {
 
 function statusGetAction(request, response) {
     response.set('Cache-Control', 'no-store');
-    response.json({ user: request.user ?? null });
+
+    const status = { user: request.user ?? null };
+
+    if (request.session.guest) {
+        status.guest = request.session.guest;
+    }
+
+    return response.json(status);
 }
 
 function logoutPostAction(request, response, next) {

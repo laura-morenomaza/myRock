@@ -1,6 +1,6 @@
 <script>
 import AuthCard from '../components/AuthCard.vue';
-import { authBaseUrl, currentUser } from '../api';
+import { authBaseUrl, currentUser, currentGuest } from '../api';
 
 const loginUrl = new URL('login', authBaseUrl);
 
@@ -47,11 +47,40 @@ export default {
 
         this.password = '';
         currentUser.value = data.user;
+        currentGuest.value = null; // Clears the Vue's guest state when someone signs in with a registered account
         this.confirmation = `Signed in as ${data.user.first_name}.`;
       } catch {
         this.error = 'Could not log in. Please try again.';
       } finally {
         this.signingIn = false;
+      }
+    },
+
+    async continueAsGuest() {
+      if (this.signingIn) return;
+
+      this.signingIn = true;
+      this.error = '';
+
+      try {
+        const response = await fetch(new URL('guest', authBaseUrl), {
+        method: 'POST',
+        credentials: 'include'
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        this.error = data.error || 'Could not start a guest session.';
+        return;
+      }
+
+      currentGuest.value = data.guest;
+      await this.$router.push('/');
+      } catch {
+          this.error = 'Could not start a guest session. Please try again.';
+      } finally {
+          this.signingIn = false;
       }
     }
   }
@@ -76,6 +105,8 @@ export default {
         {{ signingIn ? 'Logging in…' : 'Login' }}
       </button>
     </form>
+
+    <button type="button" class="action-button action-button-outline" :disabled="signingIn" @click="continueAsGuest">Continue as guest</button>
 
     <p v-if="error" class="auth-message auth-error" role="alert">{{ error }}</p>
     <p class="auth-message" role="status">{{ confirmation }}</p>

@@ -2,6 +2,7 @@ import { ref } from 'vue';
 
 let apiBaseUrl;
 export const currentUser = ref(null);
+export const currentGuest = ref(null);
 
 if (process.env.VUE_APP_API_URL) {
   apiBaseUrl = process.env.VUE_APP_API_URL;
@@ -26,6 +27,7 @@ export async function loadCurrentUser() {
 
     const data = await response.json();
     currentUser.value = data.user;
+    currentGuest.value = data.guest ?? null;
 }
 
 export { apiBaseUrl, authBaseUrl };

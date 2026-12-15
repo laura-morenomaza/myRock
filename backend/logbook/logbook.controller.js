@@ -1,14 +1,15 @@
 const express = require('express');
 const router = express.Router();
 const logbookService = require('./logbook.service.js');
+const { serializeGuestChanges } = require('../utils/users.auth.js');
 
-router.get('/me', requireLogin, attemptListAction);
-router.post('/add', requireLogin, attemptAddAction);
+router.get('/me', requireLogbookSession, attemptListAction);
+router.post('/add', requireLogbookSession, serializeGuestChanges, attemptAddAction);
 router.get('/routes', routeListAction);
 router.get('/areas', areaListAction);
-router.get('/show/:attemptId', requireLogin, attemptShowAction);
-router.delete('/del/:attemptId', requireLogin, attemptDelAction);
-router.post('/update/:attemptId', requireLogin, attemptUpdateAction);
+router.get('/show/:attemptId', requireLogbookSession, attemptShowAction);
+router.delete('/del/:attemptId', requireLogbookSession, serializeGuestChanges, attemptDelAction);
+router.post('/update/:attemptId', requireLogbookSession, serializeGuestChanges, attemptUpdateAction);
 router.use(handleError);
 
 async function routeListAction(request, response) {
@@ -19,53 +20,68 @@ async function areaListAction(request, response) {
     response.send(JSON.stringify(await logbookService.listAreas()));
 }
 
-function requireLogin(request, response, next) {
-    if (!request.isAuthenticated()) {
-        return response.status(401).json({ error: 'Log in to view your logbook.' });
+function requireLogbookSession(request, response, next) {
+    if (request.session.guest || request.isAuthenticated()) {
+        return next();
     }
 
-    next();
+    return response.status(401).json({ error: 'Log in to view your logbook.' });
 }
 
 async function attemptListAction(request, response) {
-    const attempts = await logbookService.listAttempts(request.user.user_id);
+    const guest = request.session.guest;
+
+    const attempts = guest
+        ? guest.attempts // A guest gets the demo attempts stored in their session
+        : await logbookService.listAttempts(request.user.user_id); // A signed-in climber gets their saved attempts from MySQL
+
     response.set('Cache-Control', 'no-store');
     return response.json(attempts);
 }
 
 async function attemptShowAction(request, response) {
-    const attempt = await logbookService.getAttempt(
-        request.params.attemptId,
-        request.user.user_id
-    );
+    const { attemptId } = request.params;
+    const guest = request.session.guest;
+    const attempt = guest
+        ? logbookService.getGuestAttempt(guest, attemptId)
+        : await logbookService.getAttempt(attemptId, request.user.user_id);
 
     response.set('Cache-Control', 'no-store');
     return response.json(attempt);
 }
 
 async function attemptDelAction(request, response) {
-    const rowsDeleted = await logbookService.deleteAttempt(request.params.attemptId);
-    response.send(JSON.stringify({ rowsDeleted }));
-}
-
-async function attemptDelAction(request, response) {
-    const rowsDeleted = await logbookService.deleteAttempt( // Waits for the service to finish
-        request.params.attemptId, // Attempt ID from the URL
-        request.user.user_id // User ID Passport loaded from the session
-    );
+    const { attemptId } = request.params;
+    const guest = request.session.guest;
+    const rowsDeleted = guest
+        ? logbookService.deleteGuestAttempt(guest, attemptId)
+        : await logbookService.deleteAttempt(attemptId, request.user.user_id);
 
     return response.json({ rowsDeleted });
 }
 
 async function attemptAddAction(request, response) {
+    const guest = request.session.guest;
+    if (guest) {
+        const attemptId = logbookService.addGuestAttempt(guest, request.body);
+        return response.json({ attemptId });
+    }
+
     const attemptId = await logbookService.addAttempt(request.user.user_id, request.body);
-    response.send(JSON.stringify({ attemptId }));
+    return response.send(JSON.stringify({ attemptId }));
 }
 
 async function attemptUpdateAction(request, response) {
+    const { attemptId } = request.params;
+    const guest = request.session.guest;
+    if (guest) {
+        const attemptUpdated = logbookService.updateGuestAttempt(guest, attemptId, request.body);
+        return response.json({ attemptUpdated });
+    }
+
     try {
         const attemptUpdated = await logbookService.updateAttempt(
-            request.params.attemptId,
+            attemptId,
             request.user.user_id,
             request.body
         );

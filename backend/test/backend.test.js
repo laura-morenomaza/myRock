@@ -26,7 +26,7 @@ function dbError(code) { return Object.assign(new Error('database constraint'), 
 let server, base;
 before(async () => {
     const app = express();
-    app.use(express.json());
+    app.use(express.json({ type: ['application/json', 'text/plain'] }));
     const session = require('express-session');
     app.use(session({ secret: 'test-secret', resave: false, saveUninitialized: false }));
     require('../utils/users.auth.js').initializeAuthentications(app);
@@ -106,12 +106,10 @@ test('route validation and history protection work without HTTP', async t => {
 });
 
 test('logbook update preserves omitted optional fields but accepts explicit null', async t => {
-    stub(t, 'logbook', 'getOneAttempt', async () => ({ duration_seconds: 90, perceived_difficulty: 3, notes: 'saved' }));
+    stub(t, 'logbook', 'getOneAttempt', async () => ({ user_id: 2, duration_seconds: 90, perceived_difficulty: 3, notes: 'saved' }));
     const calls = [];
-    const loggedOut = await http('/api/logbook/update/1', 'POST', {});
-    assert.equal(loggedOut.status, 401);
-    assert.deepEqual(loggedOut.body, { error: 'Log in to view your logbook.' });
-    const input = { user_id: 2, route_id: 3, attempt_datetime: '2026-12-15', result: 'completed' };
+    stub(t, 'logbook', 'editOneAttempt', async (...values) => { calls.push(values); return 1; });
+    const input = { route_id: 3, attempt_datetime: '2026-12-15', result: 'completed' };
     await logbook.updateAttempt('1', 2, input);
     await logbook.updateAttempt('1', 2, { ...input, notes: null });
     assert.deepEqual(calls[0].slice(5), [90, 3, 'saved']);
@@ -166,10 +164,9 @@ test('HTTP maps domain failures and forwards unexpected exceptions', async t => 
     assert.equal((await http('/api/equipment/borrow/1', 'POST', { user_id: 2 })).status, 409);
     stub(t, 'climbing-areas', 'getMapAreas', async () => { throw new Error('offline'); });
     assert.equal((await http('/api/climbing-areas/map')).status, 500);
-    stub(t, 'logbook', 'getOneAttempt', async () => false);
-    const missing = await http('/api/logbook/update/1', 'POST', {});
-    assert.equal(missing.status, 404); assert.deepEqual(missing.body, { error: 'Attempt not found.' });
-    assert.match(missing.headers.get('content-type'), /text\/html/);
+    const loggedOut = await http('/api/logbook/update/1', 'POST', {});
+    assert.equal(loggedOut.status, 401);
+    assert.deepEqual(loggedOut.body, { error: 'Log in to view your logbook.' });
 });
 
 test('HTTP decodes equipment query strings into service filters', async t => {
@@ -210,8 +207,74 @@ test('HTTP login, status and logout retain Passport sessions', async t => {
     }, headers);
     assert.deepEqual(addedAttempt.body, { attemptId: 12 });
 
+    stub(t, 'logbook', 'getOneAttempt', async () => false);
+    const missing = await http('/api/logbook/update/1', 'POST', {}, headers);
+    assert.equal(missing.status, 404);
+    assert.deepEqual(missing.body, { error: 'Attempt not found.' });
+    assert.match(missing.headers.get('content-type'), /text\/html/);
+
+    t.mock.method(require.cache[poolPath].exports, 'execute', async (sql, params) => {
+        assert.equal(sql, 'DELETE FROM ClimbingAttempt WHERE attempt_id = ? AND user_id = ?');
+        assert.deepEqual(params, ['12', user.user_id]);
+        return [{ affectedRows: 1 }];
+    });
+    assert.deepEqual((await http('/api/logbook/del/12', 'DELETE', undefined, headers)).body, { rowsDeleted: 1 });
+
     assert.deepEqual((await http('/auth/logout', 'POST', {}, headers)).body, { user: null });
     assert.deepEqual((await http('/auth/status', 'GET', undefined, headers)).body, { user: null });
     assert.equal((await http('/api/logbook/me', 'GET', undefined, headers)).status, 401);
     assert.equal((await http('/api/logbook/add', 'POST', {}, headers)).status, 401);
+});
+
+test('HTTP guest Logbook changes stay in their session until logout', async t => {
+    stub(t, 'logbook', 'getAllRoutes', async () => [{ route_id: 3 }]);
+    stub(t, 'equipment', 'getIndoorGyms', async () => [{ area_id: 7 }]);
+    const guest = await http('/auth/guest', 'POST');
+    assert.equal(guest.status, 201);
+    const headers = { Cookie: guest.headers.get('set-cookie').split(';')[0], 'Content-Type': 'text/plain' };
+    const demo = guest.body.guest.attempts.at(-1);
+    const shownDemo = await http(`/api/logbook/show/${demo.attempt_id}`, 'GET', undefined, headers);
+    assert.equal(shownDemo.status, 200);
+    assert.deepEqual(shownDemo.body, demo);
+
+    assert.equal((await http('/api/logbook/del/4', 'DELETE', undefined, headers)).status, 200);
+    const input = { route_id: 3, attempt_datetime: '2026-12-15 12:00:00', result: 'completed', notes: 'Guest test' };
+    assert.equal((await http('/api/logbook/add', 'POST', {}, headers)).status, 400);
+    const [first, second] = await Promise.all([
+        http('/api/logbook/add', 'POST', input, headers),
+        http('/api/logbook/add', 'POST', { ...input, notes: 'Second tab' }, headers)
+    ]);
+    assert.equal(first.status, 200);
+    assert.equal(second.status, 200);
+    assert.deepEqual([first.body.attemptId, second.body.attemptId].sort(), [5, 6]);
+
+    const attemptId = first.body.attemptId;
+    const shown = await http(`/api/logbook/show/${attemptId}`, 'GET', undefined, headers);
+    assert.equal(shown.body.notes, 'Guest test');
+    assert.equal(shown.body.attempt_datetime, '2026-12-15T12:00:00');
+    const updated = await http(`/api/logbook/update/${attemptId}`, 'POST', {
+        ...input, result: 'failed', notes: null, attempt_id: 1, user_id: 42
+    }, headers);
+    assert.deepEqual(updated.body, { attemptUpdated: 1 });
+    const list = await http('/api/logbook/me', 'GET', undefined, headers);
+    const edited = list.body.find(attempt => attempt.attempt_id === attemptId);
+    assert.equal(edited.result, 'failed');
+    assert.equal(edited.notes, null);
+    assert.equal(edited.user_id, undefined);
+    assert.ok(list.body.some(attempt => attempt.attempt_id === second.body.attemptId));
+
+    const otherGuest = await http('/auth/guest', 'POST');
+    const otherHeaders = { Cookie: otherGuest.headers.get('set-cookie').split(';')[0] };
+    assert.equal((await http(`/api/logbook/show/${attemptId}`, 'GET', undefined, otherHeaders)).status, 404);
+    assert.equal((await http(`/api/logbook/update/${attemptId}`, 'POST', input, otherHeaders)).status, 404);
+    assert.equal((await http(`/api/logbook/del/${attemptId}`, 'DELETE', undefined, otherHeaders)).status, 404);
+
+    const deleted = await http(`/api/logbook/del/${attemptId}`, 'DELETE', undefined, headers);
+    assert.deepEqual(deleted.body, { rowsDeleted: 1 });
+    assert.equal((await http(`/api/logbook/show/${attemptId}`, 'GET', undefined, headers)).status, 404);
+    const logout = await http('/auth/logout', 'POST', undefined, headers);
+    assert.equal(logout.status, 200);
+    assert.ok(logout.headers.get('set-cookie').startsWith('connect.sid=;'));
+    assert.deepEqual((await http('/auth/status', 'GET', undefined, headers)).body, { user: null });
+    assert.equal((await http(`/api/logbook/show/${second.body.attemptId}`, 'GET', undefined, headers)).status, 401);
 });

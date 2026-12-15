@@ -1,6 +1,6 @@
 <script>
 import logo from './assets/images/myrock-logo.svg';
-import { authBaseUrl, currentUser, loadCurrentUser } from './api';  
+import { authBaseUrl, currentUser, loadCurrentUser, currentGuest } from './api';  
 
 export default {
   name: 'App',
@@ -24,6 +24,7 @@ export default {
       }
 
       currentUser.value = null;
+      currentGuest.value = null;  
       } catch {
         this.logoutError = 'Could not log out. Please try again.';
       }
@@ -41,6 +42,10 @@ export default {
 
     signedInUser() {
       return currentUser.value;
+    },
+
+    guestSession() {
+      return currentGuest.value;
     }
   },
 
@@ -67,9 +72,10 @@ export default {
         <RouterLink to="/my-logbook" active-class="active" :class="{ active: isLogbookPage }">My Logbook</RouterLink>
         <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
         
-        <div v-if="signedInUser">
-        <span>Signed in as {{ signedInUser.first_name }}</span>
-        <button type="button" @click="logOut">Log out</button>
+        <div v-if="signedInUser || guestSession">
+          <span v-if="signedInUser">Signed in as {{ signedInUser.first_name }}</span>
+          <span v-else>Guest</span>
+          <button type="button" @click="logOut">Log out</button>
         </div>
         <RouterLink v-else :to="{ name: 'login' }" active-class="active">Login</RouterLink>
       </nav>

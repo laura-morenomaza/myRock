@@ -42,7 +42,7 @@ export default {
             !this.filters.area || String(this.areaForRoute(attempt.route_id)?.area_id) === this.filters.area
         )
         .filter((attempt) => !this.filters.result || attempt.result === this.filters.result)
-        .sort((a, b) => b.attempt_datetime.localeCompare(a.attempt_datetime));
+        .sort((a, b) => Date.parse(b.attempt_datetime.replace(" ", "T")) - Date.parse(a.attempt_datetime.replace(" ", "T")));
     },
   },
   methods: {
