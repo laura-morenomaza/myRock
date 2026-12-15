@@ -1,5 +1,5 @@
 const passport = require('passport');
-const { findUserById } = require('./repository/users.repository.js');
+const { findUserById } = require('../users/users.service.js');
 
 // Save the user ID in the session 
 function initializeAuthentications(app) {

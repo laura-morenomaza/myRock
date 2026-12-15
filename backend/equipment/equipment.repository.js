@@ -1,4 +1,4 @@
-const pool = require('../db.include.js');
+const pool = require('../utils/db.include.js');
 
 module.exports = {
     getBlankEquipment() {

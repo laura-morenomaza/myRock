@@ -1,4 +1,4 @@
-const pool = require('../db.include.js');
+const pool = require('../utils/db.include.js');
 
 const routeSelection = `SELECT r.*, a.area_name FROM Route r
     JOIN ClimbingArea a ON a.area_id = r.area_id`;

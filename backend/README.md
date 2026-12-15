@@ -29,14 +29,14 @@ npm start
 | Path | Responsibility |
 | --- | --- |
 | `server.js` | Server startup, middleware and API registration |
-| `controllers/*.route.js` | HTTP endpoints, request validation and responses |
-| `utils/logic/myrock.logic.js` | Application operations combining repository calls |
-| `utils/repository/*.repository.js` | SQL queries and database results |
+| `<feature>/*.controller.js` | HTTP endpoints, request handling and responses |
+| `<feature>/*.service.js` | Business validation and operations combining repository calls |
+| `<feature>/*.repository.js` | SQL queries and database results |
 | `utils/db.include.js` | Shared MySQL connection pool |
 
 ## ClimbingArea
 
-Handled by [`controllers/climbing-areas.route.js`](controllers/climbing-areas.route.js).
+Handled by [`climbing-areas/climbing-areas.controller.js`](climbing-areas/climbing-areas.controller.js).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ An area with routes or equipment returns `409` on deletion. Equipment must be re
 
 ## Route
 
-Handled by [`controllers/routes.route.js`](controllers/routes.route.js).
+Handled by [`routes/routes.controller.js`](routes/routes.controller.js).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ A route with climbing attempts returns `409` on deletion. Set its status to `ret
 
 ## ClimbingAttempt — logbook
 
-Handled by [`controllers/logbook.route.js`](controllers/logbook.route.js).
+Handled by [`logbook/logbook.controller.js`](logbook/logbook.controller.js).
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ Create and update bodies require `user_id`, `route_id`, `attempt_datetime` and `
 
 ## Equipment
 
-Handled by [`controllers/equipment.route.js`](controllers/equipment.route.js).
+Handled by [`equipment/equipment.controller.js`](equipment/equipment.controller.js).
 
 | Method | Path | Operation |
 | --- | --- | --- |

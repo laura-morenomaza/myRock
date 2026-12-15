@@ -57,14 +57,14 @@ app.use(cors({
 // Setup passport for authentification
 const auth = require('./utils/users.auth.js');
 auth.initializeAuthentications(app);
-app.use('/auth', require('./controllers/auth.route.js'));
+app.use('/auth', require('./auth/auth.controller.js'));
 
 // Setup additional routes
 app.use('/static', express.static(__dirname + '/static'));
-app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
-app.use('/api/routes', require('./controllers/routes.route.js'));
-app.use('/api/logbook', require('./controllers/logbook.route.js'));
-app.use('/api/equipment', require('./controllers/equipment.route.js'));
+app.use('/api/climbing-areas', require('./climbing-areas/climbing-areas.controller.js'));
+app.use('/api/routes', require('./routes/routes.controller.js'));
+app.use('/api/logbook', require('./logbook/logbook.controller.js'));
+app.use('/api/equipment', require('./equipment/equipment.controller.js'));
 
 // Default health route
 app.get('/', (request, response) => {
