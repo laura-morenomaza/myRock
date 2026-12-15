@@ -105,7 +105,6 @@ export default {
         let url = apiUrl + "/add";
         if (!this.isNew) {
           url = apiUrl + "/update/" + this.$route.params.id;
-          values.user_id = this.attempt.user_id; // Add the existing owner ID of the attempt to the JSON body
         }
         await this.sendWebRequest(url, "POST", values);
         await this.$router.push({

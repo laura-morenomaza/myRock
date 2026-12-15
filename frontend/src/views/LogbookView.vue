@@ -82,7 +82,7 @@ export default {
       this.deletingId = attemptId;
       this.errorMessage = "";
       try {
-        await this.sendWebRequest(apiUrl + "/del/" + attemptId);
+        await this.sendWebRequest(apiUrl + "/del/" + attemptId, "DELETE");
         await this.getAllData();
       } catch (error) {
         this.errorMessage = "Could not delete this attempt. Please try again.";

@@ -7,22 +7,44 @@ async function addAttempt(userId, input) {
     );
 }
 
-async function updateAttempt(attemptId, input) {
-    const attempt = await logbookRepo.getOneAttempt(attemptId);
-    if (attempt === false) throw Object.assign(new Error('Attempt not found.'), { code: 'NOT_FOUND' });
-    // Older clients omit optional fields; keep their saved values.
+async function updateAttempt(attemptId, userId, input) {
+    const attempt = await getAttempt(attemptId, userId);
     const values = { ...attempt, ...input };
+
     return logbookRepo.editOneAttempt(
-        attemptId, input.user_id, input.route_id, input.attempt_datetime, input.result,
-        values.duration_seconds, values.perceived_difficulty, values.notes
+        attemptId, userId, input.route_id, input.attempt_datetime,
+        input.result, values.duration_seconds, values.perceived_difficulty,
+        values.notes
     );
 }
 
+async function getAttempt(attemptId, userId) {
+    const attempt = await logbookRepo.getOneAttempt(attemptId);
+
+    if (!attempt || attempt.user_id !== userId) {
+        const error = new Error('Attempt not found.');
+        error.code = 'NOT_FOUND';
+        throw error;
+    }
+
+    return attempt;
+}
+
+async function deleteAttempt(attemptId, userId) {
+    const rowsDeleted = await logbookRepo.delOneAttempt(attemptId, userId);
+
+    if (rowsDeleted === 0) {
+        const error = new Error('Attempt not found.');
+        error.code = 'NOT_FOUND';
+        throw error;
+    }
+
+    return rowsDeleted;
+}
+
 module.exports = {
-    addAttempt, updateAttempt,
+    addAttempt, updateAttempt, getAttempt, deleteAttempt,
     listRoutes: () => logbookRepo.getAllRoutes(),
     listAreas: () => logbookRepo.getAllAreas(),
     listAttempts: userId => logbookRepo.getAttemptByUser(userId),
-    getAttempt: attemptId => logbookRepo.getOneAttempt(attemptId),
-    deleteAttempt: attemptId => logbookRepo.delOneAttempt(attemptId)
 };

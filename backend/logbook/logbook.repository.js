@@ -91,16 +91,17 @@ module.exports = {
 
     async editOneAttempt(attemptId, userId, routeId, attemptDatetime, result, durationSeconds, perceivedDifficulty, notes){
         try {
-            let sql = "UPDATE ClimbingAttempt SET user_id=?, route_id=?, attempt_datetime=?, result=?, duration_seconds=?, perceived_difficulty=?, notes=? WHERE attempt_id=?";
-            const [okPacket, fields] = await pool.execute(sql, [
-                userId,
+            let sql = "UPDATE ClimbingAttempt SET route_id=?, attempt_datetime=?, result=?, duration_seconds=?, perceived_difficulty=?, notes=? WHERE attempt_id=? AND user_id=?";
+            const [okPacket, fields] = await pool.execute(sql, 
+            [
                 routeId,
                 attemptDatetime,
                 result,
                 durationSeconds,
                 perceivedDifficulty,
                 notes,
-                attemptId
+                attemptId,
+                userId
             ]);
             console.log("UPDATE " + JSON.stringify(okPacket));
             return okPacket.affectedRows;

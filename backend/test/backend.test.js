@@ -108,10 +108,12 @@ test('route validation and history protection work without HTTP', async t => {
 test('logbook update preserves omitted optional fields but accepts explicit null', async t => {
     stub(t, 'logbook', 'getOneAttempt', async () => ({ duration_seconds: 90, perceived_difficulty: 3, notes: 'saved' }));
     const calls = [];
-    stub(t, 'logbook', 'editOneAttempt', async (...args) => { calls.push(args); return 1; });
+    const loggedOut = await http('/api/logbook/update/1', 'POST', {});
+    assert.equal(loggedOut.status, 401);
+    assert.deepEqual(loggedOut.body, { error: 'Log in to view your logbook.' });
     const input = { user_id: 2, route_id: 3, attempt_datetime: '2026-12-15', result: 'completed' };
-    await logbook.updateAttempt('1', input);
-    await logbook.updateAttempt('1', { ...input, notes: null });
+    await logbook.updateAttempt('1', 2, input);
+    await logbook.updateAttempt('1', 2, { ...input, notes: null });
     assert.deepEqual(calls[0].slice(5), [90, 3, 'saved']);
     assert.deepEqual(calls[1].slice(5), [90, 3, null]);
 });

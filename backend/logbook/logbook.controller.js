@@ -6,10 +6,9 @@ router.get('/me', requireLogin, attemptListAction);
 router.post('/add', requireLogin, attemptAddAction);
 router.get('/routes', routeListAction);
 router.get('/areas', areaListAction);
-router.get('/show/:attemptId', attemptShowAction);
-router.get('/del/:attemptId', attemptDelAction);
-router.post('/add', attemptAddAction);
-router.post('/update/:attemptId', attemptUpdateAction);
+router.get('/show/:attemptId', requireLogin, attemptShowAction);
+router.delete('/del/:attemptId', requireLogin, attemptDelAction);
+router.post('/update/:attemptId', requireLogin, attemptUpdateAction);
 router.use(handleError);
 
 async function routeListAction(request, response) {
@@ -35,12 +34,27 @@ async function attemptListAction(request, response) {
 }
 
 async function attemptShowAction(request, response) {
-    response.send(JSON.stringify(await logbookService.getAttempt(request.params.attemptId)));
+    const attempt = await logbookService.getAttempt(
+        request.params.attemptId,
+        request.user.user_id
+    );
+
+    response.set('Cache-Control', 'no-store');
+    return response.json(attempt);
 }
 
 async function attemptDelAction(request, response) {
     const rowsDeleted = await logbookService.deleteAttempt(request.params.attemptId);
     response.send(JSON.stringify({ rowsDeleted }));
+}
+
+async function attemptDelAction(request, response) {
+    const rowsDeleted = await logbookService.deleteAttempt( // Waits for the service to finish
+        request.params.attemptId, // Attempt ID from the URL
+        request.user.user_id // User ID Passport loaded from the session
+    );
+
+    return response.json({ rowsDeleted });
 }
 
 async function attemptAddAction(request, response) {
@@ -50,7 +64,11 @@ async function attemptAddAction(request, response) {
 
 async function attemptUpdateAction(request, response) {
     try {
-        const attemptUpdated = await logbookService.updateAttempt(request.params.attemptId, request.body);
+        const attemptUpdated = await logbookService.updateAttempt(
+            request.params.attemptId,
+            request.user.user_id,
+            request.body
+        );
         response.send(JSON.stringify({ attemptUpdated }));
     } catch (error) {
         // Preserve the legacy endpoint's response content type.
