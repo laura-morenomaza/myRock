@@ -1,6 +1,6 @@
 <script>
 import AuthCard from '../components/AuthCard.vue';
-import { authBaseUrl } from '../api';
+import { authBaseUrl, currentUser } from '../api';
 
 const loginUrl = new URL('login', authBaseUrl);
 
@@ -46,6 +46,7 @@ export default {
         }
 
         this.password = '';
+        currentUser.value = data.user;
         this.confirmation = `Signed in as ${data.user.first_name}.`;
       } catch {
         this.error = 'Could not log in. Please try again.';

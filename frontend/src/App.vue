@@ -1,11 +1,33 @@
 <script>
 import logo from './assets/images/myrock-logo.svg';
+import { authBaseUrl, currentUser, loadCurrentUser } from './api';  
 
 export default {
   name: 'App',
 
   data() {
     return { logo };
+  },
+
+  methods: {
+  async logOut() {
+    this.logoutError = '';
+
+    try {
+      const response = await fetch(new URL('logout', authBaseUrl), {
+        method: 'POST',
+        credentials: 'include' // Sends the session cookie so Express knows which session to log out
+      });
+
+      if (!response.ok) {
+        throw new Error('Could not log out.');
+      }
+
+      currentUser.value = null;
+      } catch {
+        this.logoutError = 'Could not log out. Please try again.';
+      }
+    }
   },
 
   computed: {
@@ -15,6 +37,18 @@ export default {
 
     isLogbookPage() {
       return this.$route.path.startsWith('/my-logbook');
+    },
+
+    signedInUser() {
+      return currentUser.value;
+    }
+  },
+
+  async mounted() {
+    try {
+      await loadCurrentUser();
+    } catch (error) {
+      console.error(error.message);
     }
   }
 };
@@ -32,9 +66,16 @@ export default {
         <RouterLink to="/routes/list/all" active-class="active" :class="{ active: isRoutesPage }" :aria-current="isRoutesPage ? 'page' : undefined">Routes</RouterLink>
         <RouterLink to="/my-logbook" active-class="active" :class="{ active: isLogbookPage }">My Logbook</RouterLink>
         <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
-        <RouterLink :to="{ name: 'login' }" active-class="active">Login</RouterLink>
+        
+        <div v-if="signedInUser">
+        <span>Signed in as {{ signedInUser.first_name }}</span>
+        <button type="button" @click="logOut">Log out</button>
+        </div>
+        <RouterLink v-else :to="{ name: 'login' }" active-class="active">Login</RouterLink>
       </nav>
     </header>
+
+    <p v-if="logoutError" class="auth-error" role="alert">{{ logoutError }}</p>
 
     <RouterView @browse-areas="$router.push('/climbing-areas')" />
 

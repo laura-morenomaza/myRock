@@ -2,8 +2,6 @@
 import { apiBaseUrl } from "../api";
 
 const apiUrl = `${apiBaseUrl}/logbook`;
-// Temporary account until login is connected.
-const userId = 2;
 const emptyAttempt = () => ({
   route_id: "",
   attempt_datetime: "",
@@ -96,7 +94,6 @@ export default {
       this.errorMessage = "";
       try {
         const values = {
-          user_id: this.isNew ? userId : this.attempt.user_id,
           route_id: Number(this.form.route_id),
           attempt_datetime: this.form.attempt_datetime.replace("T", " "),
           result: this.form.result,
@@ -106,7 +103,10 @@ export default {
           notes: this.form.notes === "" ? null : this.form.notes,
         };
         let url = apiUrl + "/add";
-        if (!this.isNew) url = apiUrl + "/update/" + this.$route.params.id;
+        if (!this.isNew) {
+          url = apiUrl + "/update/" + this.$route.params.id;
+          values.user_id = this.attempt.user_id; // Add the existing owner ID of the attempt to the JSON body
+        }
         await this.sendWebRequest(url, "POST", values);
         await this.$router.push({
           name: "logbook-list",

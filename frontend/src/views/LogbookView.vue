@@ -4,8 +4,6 @@ import indoorThumbnail from "../assets/images/logbook-indoor.png";
 import outdoorThumbnail from "../assets/images/logbook-outdoor.png";
 
 const apiUrl = `${apiBaseUrl}/logbook`;
-// Temporary account until login is connected.
-const userId = 2;
 
 export default {
   name: "LogbookView",
@@ -71,7 +69,7 @@ export default {
       try {
         this.routes = await this.sendWebRequest(apiUrl + "/routes");
         this.areas = await this.sendWebRequest(apiUrl + "/areas");
-        this.attempts = await this.sendWebRequest(apiUrl + "/user/" + userId);
+        this.attempts = await this.sendWebRequest(apiUrl + "/me");
       } catch (error) {
         this.errorMessage = "Could not load the logbook. Check that the backend is running.";
         console.error(error);

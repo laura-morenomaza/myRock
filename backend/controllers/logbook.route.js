@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const logbookRepo = require('../utils/repository/logbook.repository.js');
 
-router.get('/user/:userId', attemptListAction);
+router.get('/me', requireLogin, attemptListAction);
+router.post('/add', requireLogin, attemptAddAction);
 router.get('/routes', routeListAction);
 router.get('/areas', areaListAction);
 router.get('/show/:attemptId', attemptShowAction);
@@ -21,9 +22,18 @@ async function areaListAction(request, response) {
     response.send(JSON.stringify(areas));
 }
 
+function requireLogin(request, response, next) {
+    if (!request.isAuthenticated()) {
+        return response.status(401).json({ error: 'Log in to view your logbook.' });
+    }
+
+    next();
+}
+
 async function attemptListAction(request, response) {
-    var attempts = await logbookRepo.getAttemptByUser(request.params.userId);
-    response.send(JSON.stringify(attempts));
+    const attempts = await logbookRepo.getAttemptByUser(request.user.user_id);
+    response.set('Cache-Control', 'no-store');
+    return response.json(attempts);
 }
 
 async function attemptShowAction(request, response) {
@@ -39,7 +49,7 @@ async function attemptDelAction(request, response) {
 
 async function attemptAddAction(request, response) {
     var attemptId = await logbookRepo.addOneAttempt(
-        request.body.user_id,
+        request.user.user_id,
         request.body.route_id,
         request.body.attempt_datetime,
         request.body.result,
@@ -74,6 +84,8 @@ async function attemptUpdateAction(request, response) {
     let result = { attemptUpdated: attemptUpdated };
     response.send(JSON.stringify(result));
 }
+
+
 
 
 module.exports = router;
