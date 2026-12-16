@@ -1,10 +1,11 @@
 const pool = require('../utils/db.include.js');
+const profileColumns = 'user_id, first_name, last_name, email, user_role, climbing_level';
 
 module.exports = {
     // Reads user data from the database by user ID
     async findUserById(userId) {
         const [rows] = await pool.execute(
-            'SELECT user_id, first_name, last_name, email, user_role FROM User WHERE user_id = ?',
+            `SELECT ${profileColumns} FROM User WHERE user_id = ?`,
             [userId]
         );
 
@@ -31,5 +32,29 @@ module.exports = {
         );
 
         return result.insertId;
+    },
+
+    async listUsers() {
+        const [rows] = await pool.execute(
+            `SELECT ${profileColumns} FROM User ORDER BY last_name, first_name, user_id`
+        );
+        return rows;
+    },
+
+    async updateClimber(userId, { firstName, lastName, climbingLevel }) {
+        const [result] = await pool.execute(
+            `UPDATE User SET first_name = ?, last_name = ?, climbing_level = ?
+             WHERE user_id = ? AND user_role = 'climber'`,
+            [firstName, lastName, climbingLevel, userId]
+        );
+        return result.affectedRows;
+    },
+
+    async deleteClimber(userId) {
+        const [result] = await pool.execute(
+            "DELETE FROM User WHERE user_id = ? AND user_role = 'climber'",
+            [userId]
+        );
+        return result.affectedRows;
     }
 };

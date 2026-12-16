@@ -1,11 +1,12 @@
 const express = require('express');
 const router = express.Router();
 const routesService = require('./routes.service.js');
+const { requireAdmin } = require('../utils/users.auth.js');
 
 router.get('/list', listRoutes);
 router.get('/show/:routeId', showRoute);
-router.post(['/create', '/update/:routeId'], saveRoute);
-router.delete('/delete/:routeId', deleteRoute);
+router.post(['/create', '/update/:routeId'], requireAdmin, saveRoute);
+router.delete('/delete/:routeId', requireAdmin, deleteRoute);
 router.use(handleError);
 
 async function listRoutes(request, response) {

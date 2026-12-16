@@ -65,6 +65,7 @@ app.use('/api/climbing-areas', require('./climbing-areas/climbing-areas.controll
 app.use('/api/routes', require('./routes/routes.controller.js'));
 app.use('/api/logbook', require('./logbook/logbook.controller.js'));
 app.use('/api/equipment', require('./equipment/equipment.controller.js'));
+app.use('/api/users', require('./users/users.controller.js'));
 
 // Default health route
 app.get('/', (request, response) => {

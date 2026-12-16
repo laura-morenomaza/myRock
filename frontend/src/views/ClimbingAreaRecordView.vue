@@ -1,5 +1,5 @@
 <script>
-import { apiBaseUrl } from "../api";
+import { apiBaseUrl, isAdministrator } from "../api";
 
 const apiUrl = `${apiBaseUrl}/climbing-areas`;
 const emptyArea = () => ({
@@ -18,6 +18,9 @@ export default {
     return { area: null, loading: false, loadError: "", saving: false, saveError: "", form: emptyArea() };
   },
   computed: {
+    canManage() {
+      return isAdministrator.value;
+    },
     isNew() {
       return this.$route.name === "area-new";
     },
@@ -124,7 +127,7 @@ export default {
         <h1>{{ isNew ? "Add climbing area" : isEditing ? "Edit climbing area" : area.area_name }}</h1>
         <p class="page-subtitle">{{ isForm ? "Enter the climbing area details below." : "Climbing area datasheet" }}</p>
       </div>
-      <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
+      <RouterLink v-if="canManage && !isForm" class="action-button action-button-outline" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit climbing area</RouterLink>
     </div>
 
     <form v-if="isForm" class="record-panel" @submit.prevent="sendEditRequest">

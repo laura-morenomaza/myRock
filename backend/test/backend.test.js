@@ -30,9 +30,10 @@ before(async () => {
     const session = require('express-session');
     app.use(session({ secret: 'test-secret', resave: false, saveUninitialized: false }));
     require('../utils/users.auth.js').initializeAuthentications(app);
-    for (const entity of ['auth', 'climbing-areas', 'routes', 'equipment', 'logbook']) {
+    for (const entity of ['auth', 'climbing-areas', 'routes', 'equipment', 'logbook', 'users']) {
         app.use(entity === 'auth' ? '/auth' : `/api/${entity}`, require(`../${entity}/${entity}.controller.js`));
     }
+    app.use((request, response) => response.status(404).json({ error: 'Endpoint not found.' }));
     app.use((error, request, response, next) => response.status(500).json({ error: 'Unexpected error' }));
     server = app.listen(0, '127.0.0.1');
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
@@ -43,6 +44,15 @@ async function http(path, method = 'GET', body, headers = {}) {
     const response = await fetch(base + path, { method, headers: { 'Content-Type': 'application/json', ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
     const text = await response.text();
     return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : null };
+}
+
+async function loginAs(t, user) {
+    const hash = await bcrypt.hash(profile.password, 4);
+    stub(t, 'users', 'findCredentialsByEmail', async () => ({ user_id: user.user_id, password_hash: hash }));
+    stub(t, 'users', 'findUserById', async () => user);
+    const login = await http('/auth/login', 'POST', profile);
+    assert.equal(login.status, 200);
+    return { Cookie: login.headers.get('set-cookie').split(';')[0] };
 }
 
 test('area validation normalizes coordinates and requires them as a pair', async t => {
@@ -119,11 +129,12 @@ test('logbook update preserves omitted optional fields but accepts explicit null
 test('signup validates, normalizes and hashes before persistence', async t => {
     stub(t, 'users', 'createClimber', async saved => {
         assert.equal(saved.firstName, 'Ada'); assert.equal(saved.email, 'ada@example.com');
+        assert.equal(saved.user_role, undefined);
         assert.equal(await bcrypt.compare(profile.password, saved.passwordHash), true);
         assert.equal(bcrypt.getRounds(saved.passwordHash), 13); return 8;
     });
     await assert.rejects(users.createClimber({ ...profile, password: 'é'.repeat(37) }), { code: 'INVALID_INPUT' });
-    assert.equal(await users.createClimber(profile), 8);
+    assert.equal(await users.createClimber({ ...profile, user_role: 'administrator' }), 8);
 });
 
 test('authentication returns profile and rejects wrong passwords or missing profiles', async t => {
@@ -138,30 +149,32 @@ test('authentication returns profile and rejects wrong passwords or missing prof
 });
 
 test('HTTP preserves creation headers, legacy ID 0 and delete responses', async t => {
+    const headers = await loginAs(t, { user_id: 8, user_role: 'administrator' });
     stub(t, 'climbing-areas', 'createArea', async () => 7);
     stub(t, 'climbing-areas', 'deleteArea', async () => 1);
     stub(t, 'equipment', 'createEquipment', async () => 4);
     stub(t, 'equipment', 'deleteEquipment', async () => 1);
     stub(t, 'routes', 'createRoute', async () => 3);
     for (const [entity, body, key, id] of [['climbing-areas', area, 'areaId', 7], ['equipment', item, 'equipmentId', 4], ['routes', route, 'routeId', 3]]) {
-        const result = await http(`/api/${entity}/create`, 'POST', body);
+        const result = await http(`/api/${entity}/create`, 'POST', body, headers);
         assert.equal(result.status, 201); assert.deepEqual(result.body, { [key]: id });
         assert.equal(result.headers.get('location'), `/api/${entity}/show/${id}`);
     }
-    assert.deepEqual((await http('/api/climbing-areas/update/0', 'POST', area)).body, { areaId: 7, operation: 'INSERT' });
-    assert.deepEqual((await http('/api/equipment/update/0', 'POST', item)).body, { equipmentId: 4, rowsUpdated: 1, operation: 'INSERT' });
+    assert.deepEqual((await http('/api/climbing-areas/update/0', 'POST', area, headers)).body, { areaId: 7, operation: 'INSERT' });
+    assert.deepEqual((await http('/api/equipment/update/0', 'POST', item, headers)).body, { equipmentId: 4, rowsUpdated: 1, operation: 'INSERT' });
     for (const entity of ['climbing-areas', 'equipment']) {
-        assert.equal((await http(`/api/${entity}/delete/1`, 'DELETE')).status, 204);
-        assert.deepEqual((await http(`/api/${entity}/del/1`)).body, { rowsDeleted: 1 });
+        assert.equal((await http(`/api/${entity}/delete/1`, 'DELETE', undefined, headers)).status, 204);
+        assert.equal((await http(`/api/${entity}/del/1`, 'GET', undefined, headers)).status, 404);
     }
 });
 
 test('HTTP maps domain failures and forwards unexpected exceptions', async t => {
+    const headers = await loginAs(t, { user_id: 2, user_role: 'climber' });
     assert.equal((await http('/api/routes/show/no-id')).status, 400);
     stub(t, 'routes', 'getRouteById', async () => null);
     assert.equal((await http('/api/routes/show/1')).status, 404);
     stub(t, 'equipment', 'borrowEquipment', async () => 0);
-    assert.equal((await http('/api/equipment/borrow/1', 'POST', { user_id: 2 })).status, 409);
+    assert.equal((await http('/api/equipment/borrow/1', 'POST', {}, headers)).status, 409);
     stub(t, 'climbing-areas', 'getMapAreas', async () => { throw new Error('offline'); });
     assert.equal((await http('/api/climbing-areas/map')).status, 500);
     const loggedOut = await http('/api/logbook/update/1', 'POST', {});
@@ -170,11 +183,82 @@ test('HTTP maps domain failures and forwards unexpected exceptions', async t => 
 });
 
 test('HTTP decodes equipment query strings into service filters', async t => {
+    const headers = await loginAs(t, { user_id: 8, user_role: 'administrator' });
     stub(t, 'equipment', 'getAllEquipment', async filters => {
         assert.deepEqual(filters, { area_id: 1, user_id: 2, equipment_condition: 'good', equipment_availability: false }); return [];
     });
-    assert.deepEqual((await http('/api/equipment/list?area_id=1&user_id=2&condition=good&available=0')).body, []);
+    assert.deepEqual((await http('/api/equipment/list?area_id=1&user_id=2&condition=good&available=0', 'GET', undefined, headers)).body, []);
     assert.equal((await http('/api/equipment/list?area_id=invalid')).status, 400);
+});
+
+test('HTTP admin permission checks cover all shared writes and the user directory', async t => {
+    const user = { user_id: 8, user_role: 'climber' };
+    const climberHeaders = await loginAs(t, user);
+    stub(t, 'logbook', 'getAllRoutes', async () => []);
+    stub(t, 'equipment', 'getIndoorGyms', async () => []);
+    const guest = await http('/auth/guest', 'POST');
+    const guestHeaders = { Cookie: guest.headers.get('set-cookie').split(';')[0] };
+
+    const protectedRoutes = [
+        ['POST', '/climbing-areas/create'], ['POST', '/climbing-areas/update/0'], ['DELETE', '/climbing-areas/delete/1'],
+        ['POST', '/routes/create'], ['POST', '/routes/update/1'], ['DELETE', '/routes/delete/1'],
+        ['POST', '/equipment/create'], ['POST', '/equipment/update/0'], ['DELETE', '/equipment/delete/1'],
+        ['POST', '/equipment/maintenance/1'], ['POST', '/equipment/reactivate/1'], ['GET', '/equipment/borrowers'],
+        ['GET', '/users/list'], ['POST', '/users/update/1'], ['DELETE', '/users/delete/1']
+    ];
+    for (const [method, path] of protectedRoutes) {
+        assert.equal((await http(`/api${path}`, method)).status, 401, path);
+        assert.equal((await http(`/api${path}`, method, undefined, guestHeaders)).status, 401, path);
+        assert.equal((await http(`/api${path}`, method, undefined, climberHeaders)).status, 403, path);
+    }
+
+    stub(t, 'routes', 'getAllRoutes', async () => []);
+    assert.equal((await http('/api/routes/list')).status, 200);
+    user.user_role = 'administrator';
+    stub(t, 'users', 'listUsers', async () => [user]);
+    const list = await http('/api/users/list', 'GET', undefined, climberHeaders);
+    assert.equal(list.status, 200);
+    assert.equal(list.headers.get('cache-control'), 'no-store');
+    assert.deepEqual(list.body, [user]);
+    user.user_role = 'climber';
+    assert.equal((await http('/api/users/list', 'GET', undefined, climberHeaders)).status, 403);
+});
+
+test('HTTP accounts can be managed by admins while roles and credentials are excluded from profile edits', async t => {
+    const headers = await loginAs(t, { user_id: 8, user_role: 'administrator' });
+    const pool = require.cache[poolPath].exports;
+    t.mock.method(pool, 'execute', async (sql, params) => {
+        assert.ok(sql.includes("WHERE user_id = ? AND user_role = 'climber'"));
+        if (sql.startsWith('UPDATE')) assert.deepEqual(params, ['Ada', 'Climber', '6a', 2]);
+        if (sql.startsWith('DELETE') && params[0] === 2) throw dbError('ER_ROW_IS_REFERENCED_2');
+        return [{ affectedRows: params.at(-1) === 8 ? 0 : 1 }];
+    });
+    const input = { ...profile, user_role: 'administrator', password_hash: 'ignored' };
+    assert.equal((await http('/api/users/update/2', 'POST', input, headers)).status, 204);
+    assert.equal((await http('/api/users/delete/2', 'DELETE', undefined, headers)).status, 409);
+    assert.equal((await http('/api/users/delete/8', 'DELETE', undefined, headers)).status, 404);
+    assert.equal((await http('/api/users/delete/3', 'DELETE', undefined, headers)).status, 204);
+});
+
+test('HTTP equipment lending uses the session identity and borrower details are private', async t => {
+    const headers = await loginAs(t, { user_id: 2, user_role: 'climber' });
+    const borrowed = { equipment_id: 4, equipment_availability: false, user_id: 2, current_borrower: 'Ada Climber' };
+    stub(t, 'equipment', 'getEquipmentById', async () => borrowed);
+    stub(t, 'equipment', 'getAllEquipment', async () => [borrowed]);
+    stub(t, 'equipment', 'getEquipmentByUser', async userId => { assert.equal(userId, 2); return [borrowed]; });
+    stub(t, 'equipment', 'borrowEquipment', async (id, userId) => { assert.equal(userId, 2); return 1; });
+    stub(t, 'equipment', 'returnEquipment', async (id, userId) => { assert.equal(userId, 2); return 1; });
+
+    assert.equal((await http('/api/equipment/borrow/4', 'POST', { user_id: 2 })).status, 401);
+    assert.equal((await http('/api/equipment/return/4', 'POST')).status, 401);
+    assert.equal((await http('/api/equipment/loans/3', 'GET', undefined, headers)).status, 403);
+    assert.equal((await http('/api/equipment/list?user_id=3', 'GET', undefined, headers)).status, 403);
+    assert.deepEqual((await http('/api/equipment/loans/me', 'GET', undefined, headers)).body, [borrowed]);
+    assert.deepEqual((await http('/api/equipment/list')).body, [{ ...borrowed, user_id: null, current_borrower: null }]);
+    assert.equal((await http('/api/equipment/show/4')).body.current_borrower, null);
+    assert.equal((await http('/api/equipment/show/4', 'GET', undefined, headers)).body.current_borrower, borrowed.current_borrower);
+    assert.equal((await http('/api/equipment/borrow/4', 'POST', { user_id: 3 }, headers)).status, 200);
+    assert.equal((await http('/api/equipment/return/4', 'POST', { user_id: 3 }, headers)).status, 200);
 });
 
 test('HTTP login, status and logout retain Passport sessions', async t => {

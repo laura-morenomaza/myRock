@@ -10,19 +10,24 @@ import LogbookRecordView from '../views/LogbookRecordView.vue'
 import EquipmentRecordView from '../views/EquipmentRecordView.vue'
 import LoginView from '../views/LoginView.vue'
 import SignupView from '../views/SignupView.vue'
+import AdminView from '../views/AdminView.vue'
+import AdminUsersView from '../views/AdminUsersView.vue'
+import { currentUser, isAdministrator, loadCurrentUser } from '../api'
+
+const adminOnly = { requiresAdmin: true }
 
 const routes = [
   { path: '/', component: HomeView },
 
   { path: '/climbing-areas', name: 'areas-list', component: ClimbingAreasView },
-  { path: '/climbing-areas/new', name: 'area-new', component: ClimbingAreaRecordView },
-  { path: '/climbing-areas/:id/edit', name: 'area-edit', component: ClimbingAreaRecordView },
+  { path: '/climbing-areas/new', name: 'area-new', component: ClimbingAreaRecordView, meta: adminOnly },
+  { path: '/climbing-areas/:id/edit', name: 'area-edit', component: ClimbingAreaRecordView, meta: adminOnly },
   { path: '/climbing-areas/:id', name: 'area-show', component: ClimbingAreaRecordView },
 
   { path: '/routes', redirect: '/routes/list/all' },
   { path: '/routes/list/all', name: 'routes-list', component: RoutesView },
-  { path: '/routes/new', name: 'route-new', component: RouteRecordView },
-  { path: '/routes/:id/edit', name: 'route-edit', component: RouteRecordView },
+  { path: '/routes/new', name: 'route-new', component: RouteRecordView, meta: adminOnly },
+  { path: '/routes/:id/edit', name: 'route-edit', component: RouteRecordView, meta: adminOnly },
   { path: '/routes/:id', name: 'route-show', component: RouteRecordView },
 
   { path: '/my-logbook', name: 'logbook-list', component: LogbookView },
@@ -31,10 +36,13 @@ const routes = [
   { path: '/my-logbook/:id', name: 'attempt-show', component: LogbookRecordView },
 
   { path: '/equipment', name: 'equipment', component: EquipmentView },
-  { path: '/equipment/new', name: 'equipment-new', component: EquipmentRecordView },
-  { path: '/equipment/borrowing', name: 'equipment-borrowing', component: EquipmentRecordView },
+  { path: '/equipment/new', name: 'equipment-new', component: EquipmentRecordView, meta: adminOnly },
+  { path: '/equipment/borrowing', name: 'equipment-borrowing', component: EquipmentRecordView, meta: { requiresAccount: true } },
   { path: '/equipment/:id', name: 'equipment-show', component: EquipmentRecordView },
-  { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentRecordView },
+  { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentRecordView, meta: adminOnly },
+
+  { path: '/admin', name: 'admin', component: AdminView, meta: adminOnly },
+  { path: '/admin/users', name: 'admin-users', component: AdminUsersView, meta: adminOnly },
 
   { path: '/auth', name: 'login', component: LoginView },
   { path: '/signup', name: 'signup', component: SignupView },
@@ -43,6 +51,19 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes,
+})
+
+router.beforeEach(async to => {
+  if (!to.meta.requiresAdmin && !to.meta.requiresAccount) return
+
+  try {
+    await loadCurrentUser()
+  } catch {
+    return { name: 'login' }
+  }
+
+  if (!currentUser.value) return { name: 'login' }
+  if (to.meta.requiresAdmin && !isAdministrator.value) return '/'
 })
 
 export default router

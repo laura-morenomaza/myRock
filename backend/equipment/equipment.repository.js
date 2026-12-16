@@ -183,23 +183,14 @@ module.exports = {
         }
     },
 
-    async returnEquipment(equipmentId, userId = null) {
+    async returnEquipment(equipmentId, userId) {
         try {
-            if (userId !== null) {
-                let sql = `UPDATE Equipment
-                    SET user_id = NULL, equipment_availability = TRUE
-                    WHERE equipment_id = ?
-                      AND user_id = ?
-                      AND equipment_condition IN ('new', 'good')`;
-                const [okPacket, fields] = await pool.execute(sql, [equipmentId, userId]);
-                return okPacket.affectedRows;
-            }
             let sql = `UPDATE Equipment
                 SET user_id = NULL, equipment_availability = TRUE
                 WHERE equipment_id = ?
-                  AND user_id IS NOT NULL
+                  AND user_id = ?
                   AND equipment_condition IN ('new', 'good')`;
-            const [okPacket, fields] = await pool.execute(sql, [equipmentId]);
+            const [okPacket, fields] = await pool.execute(sql, [equipmentId, userId]);
             return okPacket.affectedRows;
         }
         catch (err) {

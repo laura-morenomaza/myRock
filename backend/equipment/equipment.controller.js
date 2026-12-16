@@ -1,32 +1,50 @@
 const express = require('express');
 const router = express.Router();
 const equipmentService = require('./equipment.service.js');
+const { requireAdmin, requireLogin } = require('../utils/users.auth.js');
 
 router.get('/list', equipmentListAction);
 router.get('/gyms', gymListAction);
-router.get('/borrowers', borrowerListAction);
-router.get('/loans/:userId', equipmentLoansAction);
+router.get('/borrowers', requireAdmin, borrowerListAction);
+router.get('/loans/me', requireLogin, ownEquipmentLoansAction);
+router.get('/loans/:userId', requireLogin, equipmentLoansAction);
 router.get('/show/:equipmentId', equipmentShowAction);
-router.post('/create', equipmentCreateAction);
-router.post('/update/:equipmentId', equipmentUpdateAction);
-router.post('/borrow/:equipmentId', equipmentBorrowAction);
-router.post('/return/:equipmentId', equipmentReturnAction);
-router.post('/maintenance/:equipmentId', equipmentMaintenanceAction);
-router.post('/reactivate/:equipmentId', equipmentReactivateAction);
-router.get('/del/:equipmentId', equipmentDeleteAction);
-router.delete('/delete/:equipmentId', equipmentDeleteAction);
+router.post('/create', requireAdmin, equipmentCreateAction);
+router.post('/update/:equipmentId', requireAdmin, equipmentUpdateAction);
+router.post('/borrow/:equipmentId', requireLogin, equipmentBorrowAction);
+router.post('/return/:equipmentId', requireLogin, equipmentReturnAction);
+router.post('/maintenance/:equipmentId', requireAdmin, equipmentMaintenanceAction);
+router.post('/reactivate/:equipmentId', requireAdmin, equipmentReactivateAction);
+router.delete('/delete/:equipmentId', requireAdmin, equipmentDeleteAction);
 router.use(handleError);
 
 async function equipmentListAction(request, response) {
     const filters = { equipment_condition: request.query.condition };
     if (request.query.area_id) filters.area_id = Number(request.query.area_id);
-    if (request.query.user_id) filters.user_id = Number(request.query.user_id);
+    if (request.query.user_id) {
+        const userId = Number(request.query.user_id);
+        if (!canViewBorrower(request.user, userId)) {
+            return response.status(request.user ? 403 : 401).json({ error: 'You can only view your own loans.' });
+        }
+        filters.user_id = userId;
+    }
     if (request.query.available === 'true' || request.query.available === '1') {
         filters.equipment_availability = true;
     } else if (request.query.available === 'false' || request.query.available === '0') {
         filters.equipment_availability = false;
     }
-    response.send(JSON.stringify(await equipmentService.listEquipment(filters)));
+    const inventory = await equipmentService.listEquipment(filters);
+    response.set('Cache-Control', 'no-store');
+    return response.json(inventory.map(item => equipmentForViewer(item, request.user)));
+}
+
+function canViewBorrower(user, borrowerId) {
+    return Boolean(user && (user.user_role === 'administrator' || user.user_id === borrowerId));
+}
+
+function equipmentForViewer(item, user) {
+    if (canViewBorrower(user, item.user_id)) return item;
+    return { ...item, user_id: null, current_borrower: null };
 }
 
 async function gymListAction(request, response) {
@@ -34,15 +52,28 @@ async function gymListAction(request, response) {
 }
 
 async function borrowerListAction(request, response) {
-    response.send(JSON.stringify(await equipmentService.getBorrowers()));
+    response.set('Cache-Control', 'no-store');
+    return response.json(await equipmentService.getBorrowers());
+}
+
+async function ownEquipmentLoansAction(request, response) {
+    response.set('Cache-Control', 'no-store');
+    return response.json(await equipmentService.getLoans(request.user.user_id));
 }
 
 async function equipmentLoansAction(request, response) {
-    response.send(JSON.stringify(await equipmentService.getLoans(Number(request.params.userId))));
+    const userId = Number(request.params.userId);
+    if (!canViewBorrower(request.user, userId)) {
+        return response.status(403).json({ error: 'You can only view your own loans.' });
+    }
+    response.set('Cache-Control', 'no-store');
+    return response.json(await equipmentService.getLoans(userId));
 }
 
 async function equipmentShowAction(request, response) {
-    response.send(JSON.stringify(await equipmentService.getEquipment(Number(request.params.equipmentId))));
+    const equipment = await equipmentService.getEquipment(Number(request.params.equipmentId));
+    response.set('Cache-Control', 'no-store');
+    return response.json(equipmentForViewer(equipment, request.user));
 }
 
 async function equipmentCreateAction(request, response) {
@@ -60,14 +91,13 @@ async function equipmentUpdateAction(request, response) {
 }
 
 async function equipmentBorrowAction(request, response) {
-    const userId = Number(request.user?.user_id ?? request.body?.user_id);
+    const userId = request.user.user_id;
     const result = await equipmentService.borrowEquipment(Number(request.params.equipmentId), userId);
     response.send(JSON.stringify(result));
 }
 
 async function equipmentReturnAction(request, response) {
-    const rawUserId = request.user?.user_id ?? request.body?.user_id;
-    const userId = rawUserId === undefined || rawUserId === null || rawUserId === '' ? null : Number(rawUserId);
+    const userId = request.user.user_id;
     const result = await equipmentService.returnEquipment(Number(request.params.equipmentId), userId);
     response.send(JSON.stringify(result));
 }
@@ -83,9 +113,8 @@ async function equipmentReactivateAction(request, response) {
 }
 
 async function equipmentDeleteAction(request, response) {
-    const deleted = await equipmentService.deleteEquipment(Number(request.params.equipmentId));
-    if (request.method === 'DELETE') return response.status(204).end();
-    response.send(JSON.stringify({ rowsDeleted: deleted }));
+    await equipmentService.deleteEquipment(Number(request.params.equipmentId));
+    return response.status(204).end();
 }
 
 function handleError(error, request, response, next) {

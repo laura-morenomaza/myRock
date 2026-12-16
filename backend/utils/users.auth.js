@@ -22,6 +22,22 @@ function initializeAuthentications(app) {
     app.use(passport.session());
 }
 
+function requireLogin(request, response, next) {
+    if (!request.isAuthenticated()) {
+        return response.status(401).json({ error: 'Log in to continue.' });
+    }
+    return next();
+}
+
+function requireAdmin(request, response, next) {
+    return requireLogin(request, response, () => {
+        if (request.user.user_role !== 'administrator') {
+            return response.status(403).json({ error: 'Administrator access is required.' });
+        }
+        return next();
+    });
+}
+
 function serializeGuestChanges(request, response, next) {
     if (!request.session.guest) return next();
 
@@ -58,4 +74,4 @@ function serializeGuestChanges(request, response, next) {
     }).catch(next);
 }
 
-module.exports = { initializeAuthentications, serializeGuestChanges };
+module.exports = { initializeAuthentications, requireAdmin, requireLogin, serializeGuestChanges };

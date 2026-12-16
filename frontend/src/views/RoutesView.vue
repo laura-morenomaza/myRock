@@ -1,4 +1,5 @@
 <script>
+import { isAdministrator } from "../api";
 import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../data/routes";
 
 const emptyFilters = () => ({
@@ -29,6 +30,9 @@ export default {
     };
   },
   computed: {
+    canManage() {
+      return isAdministrator.value;
+    },
     grades() {
       return [...new Set(this.routes.map((route) => route.difficulty_level))].sort();
     },
@@ -96,7 +100,7 @@ export default {
         <h1>Routes</h1>
         <p class="page-subtitle">Find your next climb by name, area, type, difficulty, profile or status.</p>
       </div>
-      <RouterLink class="action-button action-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
+      <RouterLink v-if="canManage" class="action-button action-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
     </div>
 
     <p v-if="loading" role="status">Loading routes…</p>
@@ -179,8 +183,8 @@ export default {
             <td>
               <div class="row-actions">
                 <RouterLink :to="{ name: 'route-show', params: { id: route.route_id } }" :aria-label="`Show ${route.route_name}`">Show</RouterLink>
-                <RouterLink :to="{ name: 'route-edit', params: { id: route.route_id } }" :aria-label="`Edit ${route.route_name}`">Edit</RouterLink>
-                <button type="button" :aria-label="`Delete ${route.route_name}`" :disabled="deletingId !== null" @click="deleteRoute(route)">{{ deletingId === route.route_id ? 'Deleting…' : 'Delete' }}</button>
+                <RouterLink v-if="canManage" :to="{ name: 'route-edit', params: { id: route.route_id } }" :aria-label="`Edit ${route.route_name}`">Edit</RouterLink>
+                <button v-if="canManage" type="button" :aria-label="`Delete ${route.route_name}`" :disabled="deletingId !== null" @click="deleteRoute(route)">{{ deletingId === route.route_id ? 'Deleting…' : 'Delete' }}</button>
               </div>
             </td>
           </tr>

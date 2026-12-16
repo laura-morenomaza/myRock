@@ -1,5 +1,5 @@
 <script>
-import { apiBaseUrl } from "../api";
+import { apiBaseUrl, currentUser, isAdministrator } from "../api";
 
 const apiUrl = `${apiBaseUrl}/equipment`;
 
@@ -9,18 +9,20 @@ export default {
     return {
       areas: [],
       users: [],
-      equipmentList: [],
+      borrowedItems: [],
       loading: true,
       loadError: "",
       actionError: "",
       saving: false,
       busy: false,
       currentEquipment: null,
-      selectedBorrower: null,
       form: {},
     };
   },
   computed: {
+    canManage() {
+      return isAdministrator.value;
+    },
     indoorGyms() {
       return this.areas;
     },
@@ -47,29 +49,23 @@ export default {
           : {},
       };
     },
-    // Find borrowed equipment, then users with at least one borrowed item.
-    allBorrowedEquipment() {
-      return this.equipmentList.filter((item) => item.user_id !== null && this.getStatus(item) === "Borrowed");
-    },
-    activeBorrowers() {
-      return this.users.filter((user) => this.getUserBorrowedItems(user.user_id).length > 0);
-    },
   },
   methods: {
     async getAllData(signal) {
       const loadedAreas = await this.sendWebRequest(apiUrl + "/gyms", "GET", null, signal);
-      const loadedUsers = await this.sendWebRequest(apiUrl + "/borrowers", "GET", null, signal);
-      const loadedEquipment = await this.sendWebRequest(apiUrl + "/list", "GET", null, signal);
+      const loadedUsers = this.canManage && !this.isBorrowingMode && !this.isShowMode
+        ? await this.sendWebRequest(apiUrl + "/borrowers", "GET", null, signal)
+        : [];
+      const loadedLoans = this.isBorrowingMode
+        ? await this.sendWebRequest(apiUrl + "/loans/me", "GET", null, signal)
+        : [];
       if (signal?.aborted) return;
-      if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedEquipment)) {
+      if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedLoans)) {
         throw new Error("Unexpected equipment response from the backend.");
       }
       this.areas = loadedAreas;
       this.users = loadedUsers;
-      this.equipmentList = loadedEquipment;
-      const selectedId = this.selectedBorrower?.user_id;
-      this.selectedBorrower =
-        this.activeBorrowers.find((user) => user.user_id === selectedId) || this.activeBorrowers[0] || null;
+      this.borrowedItems = loadedLoans;
     },
     async refreshOneEquipment(signal) {
       if (!this.isEditMode && !this.isShowMode) return;
@@ -81,18 +77,13 @@ export default {
           ...record,
         };
     },
-    getUserBorrowedItems(userId) {
-      return this.allBorrowedEquipment.filter((item) => item.user_id === userId);
-    },
     async returnBorrowedItem(item) {
       if (this.busy) return;
       this.busy = true;
       this.actionError = "";
       const currentPath = this.$route.fullPath;
       try {
-        await this.sendWebRequest(apiUrl + "/return/" + item.equipment_id, "POST", {
-          user_id: item.user_id,
-        });
+        await this.sendWebRequest(apiUrl + "/return/" + item.equipment_id, "POST");
         if (this.$route.fullPath === currentPath) await this.getAllData();
       } catch (error) {
         if (this.$route.fullPath === currentPath) this.actionError = error.message;
@@ -136,12 +127,12 @@ export default {
       }
     },
     async sendDelRequest(item) {
-      if (this.busy) return;
+      if (this.busy || !window.confirm(`Delete equipment #${item.equipment_id}?`)) return;
       this.busy = true;
       this.actionError = "";
       const currentPath = this.$route.fullPath;
       try {
-        await this.sendWebRequest(apiUrl + "/del/" + item.equipment_id);
+        await this.sendWebRequest(apiUrl + "/delete/" + item.equipment_id, "DELETE");
         if (this.$route.fullPath === currentPath)
           await this.$router.push({
             path: "/equipment",
@@ -161,9 +152,6 @@ export default {
       const text = value.replaceAll("_", " ");
       return text.charAt(0).toUpperCase() + text.slice(1);
     },
-    formatNumber(id) {
-      return String(id).padStart(2, "0");
-    },
     formatSize(size) {
       if (!size || size === "one_size") return "One size";
       return size.replaceAll(" x ", " × ");
@@ -180,10 +168,10 @@ export default {
       const gym = this.areas.find((area) => area.area_id === areaId);
       return gym ? gym.area_name : `Gym #${areaId}`;
     },
-    getBorrowerName(userId) {
-      if (!userId) return "None";
-      const user = this.users.find((user) => user.user_id === userId);
-      return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
+    getBorrowerLabel(item) {
+      if (this.getStatus(item) !== "Borrowed") return "None";
+      if (currentUser.value?.user_id === item.user_id) return "You";
+      return (this.canManage && item.current_borrower) || "Another climber";
     },
     async sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
       const response = await fetch(url, {
@@ -192,6 +180,7 @@ export default {
         body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
         signal: signal,
       });
+      if (response.status === 204) return;
       const result = await response.json();
       if (!response.ok) {
         const error = new Error(result.error || `Response status: ${response.status}`);
@@ -244,153 +233,84 @@ export default {
     <p v-else-if="loadError" role="alert">{{ loadError }}</p>
     <p v-if="actionError" role="alert">{{ actionError }}</p>
     <template v-if="!loading && !loadError">
-    <!-- Borrowing: users and the equipment they have borrowed. -->
     <template v-if="isBorrowingMode">
       <div class="page-heading">
         <div class="header-text">
-          <div class="details-eyebrow">ACTIVE LOANS BY CLIMBER</div>
           <h1>My borrowing</h1>
-          <p class="page-subtitle">
-            Select a borrower from the list to inspect the equipment they are
-            currently borrowing.
-          </p>
+          <p class="page-subtitle">{{ borrowedItems.length }} borrowed items</p>
         </div>
         <router-link to="/equipment" class="action-button action-button-outline">
           ← Back to equipment
         </router-link>
       </div>
 
-      <div class="summary-bar">
-        <div class="summary-stats">
-          {{ activeBorrowers.length }} active borrowers ·
-          {{ allBorrowedEquipment.length }} borrowed items
-        </div>
-      </div>
-
-      <div class="main-grid">
-        <!-- Left Column: List of Users Currently Borrowing Equipment -->
-        <div class="card inventory-card">
-          <h2 class="inventory-title">
-            Current borrowers · {{ activeBorrowers.length }}
-          </h2>
-
-          <div class="inventory-list">
-            <div
-              v-for="user in activeBorrowers"
-              :key="user.user_id"
-              class="inventory-item"
-              :class="{
-                active:
-                  selectedBorrower && selectedBorrower.user_id === user.user_id,
-              }"
-              @click="selectedBorrower = user"
+      <p v-if="borrowedItems.length === 0" class="empty-state">You have no active equipment loans.</p>
+      <div v-else class="borrowed-items-stack">
+        <div
+          v-for="item in borrowedItems"
+          :key="item.equipment_id"
+          class="borrowed-item-box"
+        >
+          <div class="borrowed-box-header">
+            <div>
+              <div class="details-eyebrow">
+                EQUIPMENT · #{{ item.equipment_id }}
+              </div>
+              <h3 class="borrowed-box-title">
+                {{ formatText(item.equipment_type) }}
+              </h3>
+              <div class="borrowed-box-gym">
+                {{ getGymName(item.area_id) }}
+              </div>
+            </div>
+            <button
+              type="button"
+              class="action-button action-button-outline"
+              @click="returnBorrowedItem(item)"
+              :disabled="busy"
             >
-              <div class="item-title">
-                {{ formatNumber(user.user_id) }} · {{ user.first_name }}
-                {{ user.last_name }}
-              </div>
-              <div class="item-meta status-available">
-                Level {{ user.climbing_level }} ·
-                {{ getUserBorrowedItems(user.user_id).length }} borrowed
-              </div>
+              Return equipment
+            </button>
+          </div>
+
+          <div class="specs-grid compact-specs">
+            <div class="spec-label">Equipment ID</div>
+            <div class="spec-value">{{ item.equipment_id }}</div>
+
+            <div class="spec-label">Indoor gym</div>
+            <div class="spec-value">
+              {{ getGymName(item.area_id) }} (ID {{ item.area_id }})
             </div>
 
-            <div v-if="activeBorrowers.length === 0" class="empty-state">
-              No climbers are currently borrowing any equipment.
+            <div class="spec-label">Size</div>
+            <div class="spec-value">
+              {{ formatSize(item.equipment_size) }}
+            </div>
+
+            <div class="spec-label">Weight</div>
+            <div class="spec-value">{{ item.equipment_weight }} kg</div>
+
+            <div class="spec-label">Condition</div>
+            <div class="spec-value">
+              {{ formatText(item.equipment_condition) }}
             </div>
           </div>
-        </div>
 
-        <!-- Right Column: Borrowed Equipment for Selected Borrower -->
-        <div v-if="selectedBorrower" class="card details-card">
-          <div class="details-eyebrow">
-            SELECTED BORROWER · USER #{{ selectedBorrower.user_id }}
-          </div>
-          <h2 class="details-title">
-            {{ selectedBorrower.first_name }} {{ selectedBorrower.last_name }}
-          </h2>
-          <div class="details-gym">
-            Climbing level {{ selectedBorrower.climbing_level }} ·
-            {{ selectedBorrower.email }}
-          </div>
-
-          <div class="status-banner banner-available">
-            Borrowing
-            {{ getUserBorrowedItems(selectedBorrower.user_id).length }}
-            equipment item(s)
-          </div>
-
-          <div class="borrowed-items-stack">
-            <div
-              v-for="item in getUserBorrowedItems(selectedBorrower.user_id)"
-              :key="item.equipment_id"
-              class="borrowed-item-box"
+          <div class="crud-links">
+            <router-link
+              :to="`/equipment/${item.equipment_id}`"
+              class="crud-link"
             >
-              <div class="borrowed-box-header">
-                <div>
-                  <div class="details-eyebrow">
-                    EQUIPMENT · #{{ item.equipment_id }}
-                  </div>
-                  <h3 class="borrowed-box-title">
-                    {{ formatText(item.equipment_type) }}
-                  </h3>
-                  <div class="borrowed-box-gym">
-                    {{ getGymName(item.area_id) }}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  class="action-button action-button-outline"
-                  @click="returnBorrowedItem(item)"
-                  :disabled="busy"
-                >
-                  Return equipment
-                </button>
-              </div>
-
-              <div class="specs-grid compact-specs">
-                <div class="spec-label">Equipment ID</div>
-                <div class="spec-value">{{ item.equipment_id }}</div>
-
-                <div class="spec-label">Indoor gym</div>
-                <div class="spec-value">
-                  {{ getGymName(item.area_id) }} (ID {{ item.area_id }})
-                </div>
-
-                <div class="spec-label">Size</div>
-                <div class="spec-value">
-                  {{ formatSize(item.equipment_size) }}
-                </div>
-
-                <div class="spec-label">Weight</div>
-                <div class="spec-value">{{ item.equipment_weight }} kg</div>
-
-                <div class="spec-label">Condition</div>
-                <div class="spec-value">
-                  {{ formatText(item.equipment_condition) }}
-                </div>
-              </div>
-
-              <div class="crud-links">
-                <router-link
-                  :to="`/equipment/${item.equipment_id}`"
-                  class="crud-link"
-                >
-                  Show
-                </router-link>
-                <router-link
-                  :to="`/equipment/${item.equipment_id}/edit`"
-                  class="crud-link"
-                >
-                  Edit
-                </router-link>
-              </div>
-            </div>
+              Show
+            </router-link>
+            <router-link
+              v-if="canManage"
+              :to="`/equipment/${item.equipment_id}/edit`"
+              class="crud-link"
+            >
+              Edit
+            </router-link>
           </div>
-        </div>
-
-        <div v-else class="card details-card empty-details">
-          <p>Select a borrower from the list to view their borrowed items.</p>
         </div>
       </div>
     </template>
@@ -423,7 +343,7 @@ export default {
             ← Back to equipment
           </router-link>
           <router-link
-            v-if="currentEquipment"
+            v-if="canManage && currentEquipment"
             :to="`/equipment/${currentEquipment.equipment_id}/edit`"
             class="action-button action-button-primary"
           >
@@ -473,11 +393,11 @@ export default {
 
           <div class="spec-label">Current borrower</div>
           <div class="spec-value">
-            {{ getBorrowerName(currentEquipment.user_id) }}
+            {{ getBorrowerLabel(currentEquipment) }}
           </div>
         </div>
 
-        <div class="crud-links">
+        <div v-if="canManage" class="crud-links">
           <router-link
             :to="`/equipment/${currentEquipment.equipment_id}/edit`"
             class="crud-link"

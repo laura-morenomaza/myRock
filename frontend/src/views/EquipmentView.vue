@@ -1,16 +1,13 @@
 <script>
-import { apiBaseUrl } from "../api";
+import { apiBaseUrl, currentUser, isAdministrator } from "../api";
 
 const apiUrl = `${apiBaseUrl}/equipment`;
-// Oriane Bertone, until login is implemented.
-const demoUserId = 4;
 
 export default {
   name: "EquipmentView",
   data() {
     return {
       areas: [],
-      users: [],
       equipmentList: [],
       loading: true,
       errorMessage: "",
@@ -24,6 +21,12 @@ export default {
     };
   },
   computed: {
+    signedInUser() {
+      return currentUser.value;
+    },
+    canManage() {
+      return isAdministrator.value;
+    },
     indoorGyms() {
       return this.areas;
     },
@@ -47,15 +50,13 @@ export default {
   methods: {
     async getAllData() {
       const loadedAreas = await this.sendWebRequest(apiUrl + "/gyms");
-      const loadedUsers = await this.sendWebRequest(apiUrl + "/borrowers");
       const loadedEquipment = await this.sendWebRequest(apiUrl + "/list");
-      if (!Array.isArray(loadedAreas) || !Array.isArray(loadedUsers) || !Array.isArray(loadedEquipment)) {
+      if (!Array.isArray(loadedAreas) || !Array.isArray(loadedEquipment)) {
         throw new Error("Unexpected equipment response from the backend.");
       }
       // When returning from a record, select the item requested in the URL.
       const selectedId = Number(this.$route.query.selected) || this.selectedItem?.equipment_id;
       this.areas = loadedAreas;
-      this.users = loadedUsers;
       this.equipmentList = loadedEquipment;
       this.selectedItem =
         this.filteredEquipment.find((item) => item.equipment_id === selectedId) ||
@@ -76,13 +77,11 @@ export default {
       this.selectedItem = this.equipmentList[0] || null;
     },
     async borrowEquipment(item) {
-      if (this.busy || this.getStatus(item) !== "Available") return;
+      if (!this.signedInUser || this.busy || this.getStatus(item) !== "Available") return;
       this.busy = true;
       this.errorMessage = "";
       try {
-        await this.sendWebRequest(apiUrl + "/borrow/" + item.equipment_id, "POST", {
-          user_id: demoUserId,
-        });
+        await this.sendWebRequest(apiUrl + "/borrow/" + item.equipment_id, "POST");
         await this.getAllData();
       } catch (error) {
         this.errorMessage = error.message;
@@ -91,11 +90,25 @@ export default {
       }
     },
     async sendDelRequest(item) {
-      if (this.busy) return;
+      if (this.busy || !window.confirm(`Delete equipment #${item.equipment_id}?`)) return;
       this.busy = true;
       this.errorMessage = "";
       try {
-        await this.sendWebRequest(apiUrl + "/del/" + item.equipment_id);
+        await this.sendWebRequest(apiUrl + "/delete/" + item.equipment_id, "DELETE");
+        await this.getAllData();
+      } catch (error) {
+        this.errorMessage = error.message;
+      } finally {
+        this.busy = false;
+      }
+    },
+    async changeMaintenance(item) {
+      if (this.busy) return;
+      const action = this.getStatus(item) === "Maintenance" ? "reactivate" : "maintenance";
+      this.busy = true;
+      this.errorMessage = "";
+      try {
+        await this.sendWebRequest(`${apiUrl}/${action}/${item.equipment_id}`, "POST");
         await this.getAllData();
       } catch (error) {
         this.errorMessage = error.message;
@@ -127,10 +140,9 @@ export default {
       const gym = this.areas.find((area) => area.area_id === areaId);
       return gym ? gym.area_name : `Gym #${areaId}`;
     },
-    getBorrowerName(userId) {
-      if (!userId) return "None";
-      const user = this.users.find((user) => user.user_id === userId);
-      return user ? `${user.first_name} ${user.last_name}` : `User #${userId}`;
+    getBorrowerLabel(item) {
+      if (this.getStatus(item) !== "Borrowed") return "None";
+      return this.signedInUser?.user_id === item.user_id ? "You" : "Another climber";
     },
     async sendWebRequest(url, methodParam = "GET", bodyObjParam = null, signal = undefined) {
       const response = await fetch(url, {
@@ -139,6 +151,7 @@ export default {
         body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
         signal: signal,
       });
+      if (response.status === 204) return;
       const result = await response.json();
       if (!response.ok) {
         const error = new Error(result.error || `Response status: ${response.status}`);
@@ -172,7 +185,7 @@ export default {
           Inspect indoor-gym inventory, availability and equipment details.
         </p>
       </div>
-      <router-link to="/equipment/new" class="action-button action-button-outline">
+      <router-link v-if="canManage" to="/equipment/new" class="action-button action-button-outline">
         + Add equipment
       </router-link>
     </div>
@@ -216,7 +229,7 @@ export default {
         <button type="button" class="action-button action-button-primary" @click="applyFilters">
           Apply filters
         </button>
-        <router-link to="/equipment/borrowing" class="action-button action-button-outline">
+        <router-link v-if="signedInUser" to="/equipment/borrowing" class="action-button action-button-outline">
           My borrowing
         </router-link>
       </div>
@@ -304,7 +317,7 @@ export default {
 
           <div class="spec-label">Current borrower</div>
           <div class="spec-value">
-            {{ getBorrowerName(selectedItem.user_id) }}
+            {{ getBorrowerLabel(selectedItem) }}
           </div>
         </div>
 
@@ -313,22 +326,13 @@ export default {
           <button
             type="button"
             class="action-button action-button-primary borrow-button"
-            :disabled="busy || getStatus(selectedItem) !== 'Available'"
+            :disabled="!signedInUser || busy || getStatus(selectedItem) !== 'Available'"
             @click="borrowEquipment(selectedItem)"
           >
             Borrow equipment
           </button>
           <p class="auth-hint">
-            <template v-if="getStatus(selectedItem) === 'Available'">
-              Sign in to borrow this available item.
-            </template>
-            <template v-else-if="getStatus(selectedItem) === 'Borrowed'">
-              Currently borrowed by
-              {{ getBorrowerName(selectedItem.user_id) }}.
-            </template>
-            <template v-else>
-              This item is in maintenance and unavailable for borrowing.
-            </template>
+            <RouterLink v-if="!signedInUser && getStatus(selectedItem) === 'Available'" :to="{ name: 'login' }">Sign in to borrow this item.</RouterLink>
           </p>
         </div>
 
@@ -341,18 +345,23 @@ export default {
             Show
           </router-link>
           <router-link
+            v-if="canManage"
             :to="`/equipment/${selectedItem.equipment_id}/edit`"
             class="crud-link"
           >
             Edit
           </router-link>
           <button
+            v-if="canManage"
             type="button"
             class="crud-link crud-delete"
             :disabled="busy"
             @click="sendDelRequest(selectedItem)"
           >
             Delete
+          </button>
+          <button v-if="canManage && getStatus(selectedItem) !== 'Borrowed'" type="button" class="crud-link" :disabled="busy" @click="changeMaintenance(selectedItem)">
+            {{ getStatus(selectedItem) === 'Maintenance' ? 'Reactivate' : 'Mark for maintenance' }}
           </button>
         </div>
       </div>

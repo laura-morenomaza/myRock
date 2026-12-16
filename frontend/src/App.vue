@@ -1,30 +1,33 @@
 <script>
 import logo from './assets/images/myrock-logo.svg';
-import { authBaseUrl, currentUser, loadCurrentUser, currentGuest } from './api';  
+import { authBaseUrl, currentUser, loadCurrentUser, currentGuest, isAdministrator } from './api';
 
 export default {
   name: 'App',
 
   data() {
-    return { logo };
+    return { logo, logoutError: '' };
   },
 
   methods: {
-  async logOut() {
-    this.logoutError = '';
+    async logOut() {
+      this.logoutError = '';
 
-    try {
-      const response = await fetch(new URL('logout', authBaseUrl), {
-        method: 'POST',
-        credentials: 'include' // Sends the session cookie so Express knows which session to log out
-      });
+      try {
+        const response = await fetch(new URL('logout', authBaseUrl), {
+          method: 'POST',
+          credentials: 'include' // Sends the session cookie so Express knows which session to log out
+        });
 
-      if (!response.ok) {
-        throw new Error('Could not log out.');
-      }
+        if (!response.ok) {
+          throw new Error('Could not log out.');
+        }
 
-      currentUser.value = null;
-      currentGuest.value = null;  
+        currentUser.value = null;
+        currentGuest.value = null;
+        if (this.$route.meta.requiresAdmin || this.$route.meta.requiresAccount) {
+          await this.$router.replace('/');
+        }
       } catch {
         this.logoutError = 'Could not log out. Please try again.';
       }
@@ -38,6 +41,10 @@ export default {
 
     isLogbookPage() {
       return this.$route.path.startsWith('/my-logbook');
+    },
+
+    canManage() {
+      return isAdministrator.value;
     },
 
     signedInUser() {
@@ -71,7 +78,8 @@ export default {
         <RouterLink to="/routes/list/all" active-class="active" :class="{ active: isRoutesPage }" :aria-current="isRoutesPage ? 'page' : undefined">Routes</RouterLink>
         <RouterLink to="/my-logbook" active-class="active" :class="{ active: isLogbookPage }">My Logbook</RouterLink>
         <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
-        
+        <RouterLink v-if="canManage" :to="{ name: 'admin' }" active-class="active">Admin</RouterLink>
+
         <div v-if="signedInUser || guestSession">
           <span v-if="signedInUser">Signed in as {{ signedInUser.first_name }}</span>
           <span v-else>Guest</span>

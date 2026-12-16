@@ -1,5 +1,5 @@
 <script>
-import { apiBaseUrl } from "../api";
+import { apiBaseUrl, isAdministrator } from "../api";
 
 const apiUrl = `${apiBaseUrl}/climbing-areas`;
 
@@ -21,6 +21,9 @@ export default {
     };
   },
   computed: {
+    canManage() {
+      return isAdministrator.value;
+    },
     countries() {
       return [...new Set(this.areas.map((area) => area.country))].sort();
     },
@@ -68,8 +71,7 @@ export default {
       this.deleteError = "";
       this.deleteMessage = "";
       try {
-        var response = await this.sendWebRequest(apiUrl + "/del/" + area.area_id);
-        console.log(response);
+        await this.sendWebRequest(apiUrl + "/delete/" + area.area_id, "DELETE");
         this.deleteMessage = `${area.area_name} was deleted.`;
         await this.getAllData();
       } catch (error) {
@@ -95,6 +97,7 @@ export default {
         body: bodyObjParam == null ? null : JSON.stringify(bodyObjParam),
         signal: signal,
       });
+      if (response.status === 204) return;
       const result = await response.json();
       if (!response.ok) {
         const error = new Error(result.error || `Response status: ${response.status}`);
@@ -120,7 +123,7 @@ export default {
         <h1>Climbing Areas</h1>
         <p class="page-subtitle">Discover indoor gyms and outdoor climbing areas around the world.</p>
       </div>
-      <RouterLink class="action-button action-button-outline" :to="{ name: 'area-new' }">+ Add climbing area</RouterLink>
+      <RouterLink v-if="canManage" class="action-button action-button-outline" :to="{ name: 'area-new' }">+ Add climbing area</RouterLink>
     </div>
 
     <div class="filter-grid area-filter-grid" aria-label="Filter climbing areas">
@@ -147,8 +150,9 @@ export default {
         <p>{{ area.city }}, {{ area.country }}</p>
         <div class="row-actions">
           <RouterLink :to="{ name: 'area-show', params: { id: area.area_id } }">Show</RouterLink>
-          <RouterLink :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit</RouterLink>
+          <RouterLink v-if="canManage" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit</RouterLink>
           <button
+            v-if="canManage"
             type="button"
             :aria-label="`Delete ${area.area_name}`"
             :aria-describedby="area.has_dependencies ? `delete-note-${area.area_id}` : undefined"
@@ -156,7 +160,7 @@ export default {
             @click="sendDelRequest(area)"
           >{{ deletingId === area.area_id ? "Deleting…" : "Delete" }}</button>
         </div>
-        <p v-if="area.has_dependencies" :id="`delete-note-${area.area_id}`" class="delete-note">
+        <p v-if="canManage && area.has_dependencies" :id="`delete-note-${area.area_id}`" class="delete-note">
           Remove or reassign linked routes and equipment before deleting this area.
         </p>
       </article>

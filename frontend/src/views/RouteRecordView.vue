@@ -1,4 +1,5 @@
 <script>
+import { isAdministrator } from "../api";
 import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../data/routes";
 
 const emptyRoute = () => ({
@@ -27,6 +28,9 @@ export default {
     };
   },
   computed: {
+    canManage() {
+      return isAdministrator.value;
+    },
     isNew() {
       return this.$route.name === "route-new";
     },
@@ -118,7 +122,7 @@ export default {
           <h1>{{ isNew ? 'Add route' : isForm ? 'Edit route' : route.route_name }}</h1>
           <p class="page-subtitle">{{ isForm ? 'Enter the route details below.' : 'Route datasheet' }}</p>
         </div>
-        <RouterLink v-if="!isForm" class="action-button action-button-outline" :to="{ name: 'route-edit', params: { id: route.route_id } }">Edit route</RouterLink>
+        <RouterLink v-if="canManage && !isForm" class="action-button action-button-outline" :to="{ name: 'route-edit', params: { id: route.route_id } }">Edit route</RouterLink>
       </div>
 
       <form v-if="isForm" class="record-panel" aria-label="Route details" @submit.prevent="saveRoute">

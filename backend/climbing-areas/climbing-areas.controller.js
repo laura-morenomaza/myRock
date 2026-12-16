@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const areasService = require('./climbing-areas.service.js');
+const { requireAdmin } = require('../utils/users.auth.js');
 
 router.get('/list', areaListAction);
 router.get('/map', areaMapAction);
 router.get('/show/:areaId', areaShowAction);
-router.get('/del/:areaId', areaDeleteAction);
-router.post('/update/:areaId', areaUpdateAction);
-router.post('/create', areaCreateAction);
-router.delete('/delete/:areaId', areaDeleteAction);
+router.post('/update/:areaId', requireAdmin, areaUpdateAction);
+router.post('/create', requireAdmin, areaCreateAction);
+router.delete('/delete/:areaId', requireAdmin, areaDeleteAction);
 router.use(handleError);
 
 async function areaListAction(request, response) {
@@ -40,9 +40,8 @@ async function areaUpdateAction(request, response) {
 }
 
 async function areaDeleteAction(request, response) {
-    const deleted = await areasService.deleteArea(Number(request.params.areaId));
-    if (request.method === 'DELETE') return response.status(204).end();
-    response.send(JSON.stringify({ rowsDeleted: deleted }));
+    await areasService.deleteArea(Number(request.params.areaId));
+    return response.status(204).end();
 }
 
 function handleError(error, request, response, next) {

@@ -150,9 +150,9 @@ async function borrowEquipment(equipmentId, userId) {
     }
 }
 
-async function returnEquipment(equipmentId, userId = null) {
+async function returnEquipment(equipmentId, userId) {
     requireId(equipmentId);
-    if (userId !== null) requireId(userId, 'Invalid user ID.');
+    requireId(userId, 'Invalid user ID.');
     const returned = await equipmentRepo.returnEquipment(equipmentId, userId);
     if (returned === 0) {
         throw Object.assign(new Error('Equipment cannot be returned (not borrowed by this user or in maintenance).'), { code: 'CONFLICT' });
