@@ -1,34 +1,96 @@
-<script setup>
-import { useRoute, useRouter } from "vue-router";
-/* The path is calculated relative to the folder containing the file where you are writing the import. */
-import logo from "./assets/images/myrock-logo.svg";
+<script>
+import SiteHeader from './components/SiteHeader.vue';
+import { authBaseUrl, currentUser, loadCurrentUser, currentGuest, isAdministrator } from './api';
 
-const router = useRouter();
-const page = useRoute();
+export default {
+  name: 'App',
+  components: { SiteHeader },
+
+  data() {
+    return { logoutError: '' };
+  },
+
+  methods: {
+    async focusContent() {
+      await this.$nextTick();
+      this.$refs.mainContent.focus({ preventScroll: true });
+    },
+
+    async logOut() {
+      this.logoutError = '';
+
+      try {
+        const response = await fetch(new URL('logout', authBaseUrl), {
+          method: 'POST',
+          credentials: 'include' // Sends the session cookie so Express knows which session to log out
+        });
+
+        if (!response.ok) {
+          throw new Error('Could not log out.');
+        }
+
+        const showsGuestEquipment = currentGuest.value &&
+          ['equipment', 'equipment-show'].includes(this.$route.name);
+        currentUser.value = null;
+        currentGuest.value = null;
+        if (showsGuestEquipment || this.$route.meta.requiresAdmin || this.$route.meta.requiresAccount) {
+          await this.$router.replace('/');
+        }
+      } catch {
+        this.logoutError = 'Could not log out. Please try again.';
+      }
+    }
+  },
+
+  computed: {
+    canManage() {
+      return isAdministrator.value;
+    },
+
+    signedInUser() {
+      return currentUser.value;
+    },
+
+    guestSession() {
+      return currentGuest.value;
+    }
+  },
+
+  async mounted() {
+    try {
+      await loadCurrentUser();
+    } catch (error) {
+      console.error(error.message);
+    }
+  }
+};
 </script>
 
 <template>
   <div class="website">
-    <header>
-      <button class="logo" aria-label="myRock home" @click="router.push('/')">
-        <img :src="logo" alt="myRock" />
-      </button>
-      <nav aria-label="Main navigation">
-        <RouterLink to="/" active-class="active">Explore</RouterLink>
-        <RouterLink to="/climbing-areas" active-class="active">Climbing Areas</RouterLink>
-        <RouterLink to="/routes/list/all" active-class="active" :class="{ active: page.path.startsWith('/routes') }" :aria-current="page.path.startsWith('/routes') ? 'page' : undefined">Routes</RouterLink>
-        <RouterLink to="/my-logbook" active-class="active" :class="{ active: page.path.startsWith('/my-logbook') }">My Logbook</RouterLink>
-        <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
-      </nav>
-    </header>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <SiteHeader
+      :user="signedInUser"
+      :guest="Boolean(guestSession)"
+      :can-manage="canManage"
+      @logout="logOut"
+      @menu-navigation="focusContent"
+    />
 
-    <RouterView @browse-areas="router.push('/climbing-areas')" />
+    <main id="main-content" ref="mainContent" class="page-container content-page" tabindex="-1">
+      <p v-if="logoutError" class="auth-error" role="alert">{{ logoutError }}</p>
+      <RouterView />
+    </main>
 
-    <footer>
-      <span>myRock</span><span aria-hidden="true"> · </span>
-      <a href="https://github.com/laura-morenomaza/myRock#project-members">Project members</a><span aria-hidden="true"> · </span>
-      <a href="https://github.com/laura-morenomaza/myRock">GitHub</a><span aria-hidden="true"> · </span>
-      <a href="https://github.com/laura-morenomaza/myRock/blob/main/LICENSE">Legal information</a>
+    <footer class="site-footer">
+      <div class="page-container site-footer-inner">
+        <strong>myRock</strong>
+        <div class="site-footer-links">
+          <a href="https://github.com/laura-morenomaza/myRock#project-members">Project members</a>
+          <a href="https://github.com/laura-morenomaza/myRock">GitHub</a>
+          <a href="https://github.com/laura-morenomaza/myRock/blob/main/LICENSE">Legal information</a>
+        </div>
+      </div>
     </footer>
   </div>
 </template>

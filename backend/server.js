@@ -25,7 +25,7 @@ const { randomBytes } = require('node:crypto');
 const session = require('express-session');
 app.use(session({
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    saveUninitialized: true,
+    saveUninitialized: false, // Don't save a session when opening the website as a visitor
     resave: false,
     cookie: {
         maxAge: 1000 * 60 * 60 * 24,
@@ -54,17 +54,18 @@ app.use(cors({
     methods: ['GET', 'POST', 'DELETE']
 }));
 
-// setup passport = authentication (left commented for the auth branch)
-// const auth = require("./utils/users.auth");
-// auth.initializeAuthentications(app);
-// app.use("/auth", require("./controllers/auth.route"));
+// Setup passport for authentification
+const auth = require('./utils/users.auth.js');
+auth.initializeAuthentications(app);
+app.use('/auth', require('./auth/auth.controller.js'));
 
 // Setup additional routes
 app.use('/static', express.static(__dirname + '/static'));
-app.use('/api/climbing-areas', require('./controllers/climbing-areas.route.js'));
-app.use('/api/routes', require('./controllers/routes.route.js'));
-app.use('/api/logbook', require('./controllers/logbook.route.js'));
-app.use('/api/equipment', require('./controllers/equipment.route.js'));
+app.use('/api/climbing-areas', require('./climbing-areas/climbing-areas.controller.js'));
+app.use('/api/routes', require('./routes/routes.controller.js'));
+app.use('/api/logbook', require('./logbook/logbook.controller.js'));
+app.use('/api/equipment', require('./equipment/equipment.controller.js'));
+app.use('/api/users', require('./users/users.controller.js'));
 
 // Default health route
 app.get('/', (request, response) => {

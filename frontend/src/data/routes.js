@@ -1,4 +1,4 @@
-import { apiBaseUrl as apiUrl } from "../api";
+export { requestApi as requestCatalogue } from "../api";
 
 export const routeTypes = [
   { value: "boulder", label: "Boulder" },
@@ -15,17 +15,6 @@ export const routeStatuses = [
   { value: "closed", label: "Closed" },
   { value: "retired", label: "Retired" },
 ];
-
-export async function requestCatalogue(path, options) {
-  const response = await fetch(`${apiUrl}${path}`, options);
-  if (!response.ok) {
-    const result = await response.json().catch(() => null);
-    const error = new Error(result?.error || `The catalogue request failed (HTTP ${response.status}).`);
-    error.status = response.status;
-    throw error;
-  }
-  return response.status === 204 ? undefined : response.json();
-}
 
 export function optionLabel(options, value) {
   return options.find((option) => option.value === value)?.label ?? value;
