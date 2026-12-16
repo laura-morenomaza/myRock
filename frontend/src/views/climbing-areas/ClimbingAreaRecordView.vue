@@ -1,5 +1,5 @@
 <script>
-import { apiBaseUrl, isAdministrator } from "../api";
+import { apiBaseUrl, isAdministrator } from "../../api";
 
 const apiUrl = `${apiBaseUrl}/climbing-areas`;
 const emptyArea = () => ({
@@ -114,7 +114,7 @@ export default {
 </script>
 
 <template>
-  <main class="content-page">
+  <div>
     <RouterLink class="back-link" :to="{ name: 'areas-list' }">
       ← Back to climbing areas
     </RouterLink>
@@ -203,5 +203,5 @@ export default {
     <div v-else class="content-empty">
       <h1>Climbing area not found</h1>
     </div>
-  </main>
+  </div>
 </template>

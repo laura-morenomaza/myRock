@@ -1,6 +1,6 @@
 <script>
-import AuthCard from '../components/AuthCard.vue';
-import { authBaseUrl } from '../api';
+import AuthCard from '../../components/AuthCard.vue';
+import { authBaseUrl } from '../../api';
 
 export default {
   name: 'SignupView',
@@ -57,7 +57,7 @@ export default {
   <AuthCard title-id="signup-title">
     <h1 id="signup-title" aria-live="polite">{{ accountCreated ? 'Account created' : 'Create an account' }}</h1>
 
-    <form v-if="!accountCreated" class="auth-form signup-form" @submit.prevent="signUp">
+    <form v-if="!accountCreated" class="auth-form" @submit.prevent="signUp">
       <label>
         First name
         <input v-model.trim="profile.firstName" type="text" autocomplete="given-name" maxlength="50" required>

@@ -1,6 +1,6 @@
 <script>
-import { isAdministrator } from "../api";
-import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../data/routes";
+import { isAdministrator } from "../../api";
+import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../../data/routes";
 
 const emptyFilters = () => ({
   name: "",
@@ -94,55 +94,55 @@ export default {
 </script>
 
 <template>
-  <main class="content-page">
+  <div>
     <div class="page-heading">
       <div>
         <h1>Routes</h1>
         <p class="page-subtitle">Find your next climb by name, area, type, difficulty, profile or status.</p>
       </div>
-      <RouterLink v-if="canManage" class="action-button action-button-outline" :to="{ name: 'route-new' }">+ Add route</RouterLink>
+      <RouterLink v-if="canManage" class="action-button action-button-primary" :to="{ name: 'route-new' }">+ Add route</RouterLink>
     </div>
 
     <p v-if="loading" role="status">Loading routes…</p>
     <p v-if="loadError" role="alert">{{ loadError }}</p>
-    <form v-if="!loading && !loadError" class="filter-form" aria-label="Filter routes" @submit.prevent="applyFilters">
+    <form v-if="!loading && !loadError" class="filter-panel" aria-label="Filter routes" @submit.prevent="applyFilters">
       <div class="filter-grid">
         <label class="filter-field">
-          <span class="sr-only">Name</span>
-          <input v-model="filters.name" type="search" placeholder="Name: search routes" />
+          <span>Name</span>
+          <input v-model="filters.name" type="search" placeholder="Search routes" />
         </label>
-        <label class="filter-field select-field">
-          <span class="sr-only">Climbing area</span>
+        <label class="filter-field">
+          <span>Climbing area</span>
           <select v-model="filters.area">
-            <option value="">Climbing area: all areas</option>
+            <option value="">All areas</option>
             <option v-for="area in areas" :key="area.area_id" :value="String(area.area_id)">{{ area.area_name }}</option>
           </select>
         </label>
-        <label class="filter-field select-field">
-          <span class="sr-only">Type</span>
+        <label class="filter-field">
+          <span>Type</span>
           <select v-model="filters.type">
-            <option value="">Type: all types</option>
+            <option value="">All types</option>
             <option v-for="option in routeTypes" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
-        <label class="filter-field select-field">
-          <span class="sr-only">Difficulty</span>
+        <label class="filter-field">
+          <span>Difficulty</span>
           <select v-model="filters.difficulty">
-            <option value="">Difficulty: all grades</option>
+            <option value="">All grades</option>
             <option v-for="grade in grades" :key="grade" :value="grade">{{ grade }}</option>
           </select>
         </label>
-        <label class="filter-field select-field">
-          <span class="sr-only">Profile</span>
+        <label class="filter-field">
+          <span>Profile</span>
           <select v-model="filters.profile">
-            <option value="">Profile: all profiles</option>
+            <option value="">All profiles</option>
             <option v-for="option in wallProfiles" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
-        <label class="filter-field select-field">
-          <span class="sr-only">Status</span>
+        <label class="filter-field">
+          <span>Status</span>
           <select v-model="filters.status">
-            <option value="">Status: all statuses</option>
+            <option value="">All statuses</option>
             <option v-for="option in routeStatuses" :key="option.value" :value="option.value">{{ option.label }}</option>
           </select>
         </label>
@@ -158,38 +158,42 @@ export default {
 
     <p v-if="deleteError" role="alert">{{ deleteError }}</p>
     <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
-    <div v-if="!loading && !loadError" class="data-table-container" tabindex="0" aria-label="Routes table, scroll horizontally to see all columns">
-      <table class="data-table">
+    <div v-if="!loading && !loadError" class="data-table-container">
+      <table class="data-table" role="table">
         <caption class="sr-only">Routes and their climbing areas, types, difficulties, profiles, statuses and actions</caption>
-        <thead>
-          <tr>
-            <th scope="col">Name</th>
-            <th scope="col">Climbing area</th>
-            <th scope="col">Type</th>
-            <th scope="col">Difficulty</th>
-            <th scope="col">Profile</th>
-            <th scope="col">Status</th>
-            <th scope="col">Actions</th>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Name</th>
+            <th scope="col" role="columnheader">Climbing area</th>
+            <th scope="col" role="columnheader">Type</th>
+            <th scope="col" role="columnheader">Difficulty</th>
+            <th scope="col" role="columnheader">Profile</th>
+            <th scope="col" role="columnheader">Status</th>
+            <th scope="col" role="columnheader">Actions</th>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="route in visibleRoutes" :key="route.route_id">
-            <th scope="row">{{ route.route_name }}</th>
-            <td>{{ route.area_name }}</td>
-            <td>{{ optionLabel(routeTypes, route.route_type) }}</td>
-            <td>{{ route.difficulty_level }}</td>
-            <td>{{ optionLabel(wallProfiles, route.wall_profile) }}</td>
-            <td :class="['route-status', `route-status-${route.route_status}`]">{{ optionLabel(routeStatuses, route.route_status) }}</td>
-            <td>
+        <tbody role="rowgroup">
+          <tr role="row" v-for="route in visibleRoutes" :key="route.route_id">
+            <th scope="row" role="rowheader">{{ route.route_name }}</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Climbing area</span><span>{{ route.area_name }}</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Type</span><span>{{ optionLabel(routeTypes, route.route_type) }}</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Difficulty</span><span>{{ route.difficulty_level }}</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Profile</span><span>{{ optionLabel(wallProfiles, route.wall_profile) }}</span></td>
+            <td role="cell">
+              <span class="mobile-label" aria-hidden="true">Status</span>
+              <span class="status-label" :class="`route-status-${route.route_status}`">{{ optionLabel(routeStatuses, route.route_status) }}</span>
+            </td>
+            <td role="cell">
+              <span class="mobile-label" aria-hidden="true">Actions</span>
               <div class="row-actions">
                 <RouterLink :to="{ name: 'route-show', params: { id: route.route_id } }" :aria-label="`Show ${route.route_name}`">Show</RouterLink>
                 <RouterLink v-if="canManage" :to="{ name: 'route-edit', params: { id: route.route_id } }" :aria-label="`Edit ${route.route_name}`">Edit</RouterLink>
-                <button v-if="canManage" type="button" :aria-label="`Delete ${route.route_name}`" :disabled="deletingId !== null" @click="deleteRoute(route)">{{ deletingId === route.route_id ? 'Deleting…' : 'Delete' }}</button>
+                <button v-if="canManage" type="button" class="danger-action" :aria-label="`Delete ${route.route_name}`" :disabled="deletingId !== null" @click="deleteRoute(route)">{{ deletingId === route.route_id ? 'Deleting…' : 'Delete' }}</button>
               </div>
             </td>
           </tr>
-          <tr v-if="visibleRoutes.length === 0">
-            <td colspan="7" class="content-empty">
+          <tr role="row" v-if="visibleRoutes.length === 0">
+            <td role="cell" colspan="7" class="content-empty">
               <strong>No routes found</strong>
               <p>Try another name or reset the filters to see all routes.</p>
               <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
@@ -198,5 +202,5 @@ export default {
         </tbody>
       </table>
     </div>
-  </main>
+  </div>
 </template>

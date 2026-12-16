@@ -1,5 +1,5 @@
 <script>
-import { apiBaseUrl } from "../api";
+import { apiBaseUrl } from "../../api";
 
 const apiUrl = `${apiBaseUrl}/logbook`;
 const emptyAttempt = () => ({
@@ -142,7 +142,7 @@ export default {
 </script>
 
 <template>
-  <main class="content-page">
+  <div>
     <RouterLink class="back-link" :to="{ name: 'logbook-list' }">&larr; Back to my logbook</RouterLink>
     <p v-if="loading" role="status">Loading attempt…</p>
     <p v-if="errorMessage" role="alert">{{ errorMessage }}</p>
@@ -175,5 +175,5 @@ export default {
       </dl>
     </template>
     <div v-if="!loading && !errorMessage && !isNew && !attempt" class="content-empty"><h1>Attempt not found</h1><p>Return to your logbook to choose another attempt.</p></div>
-  </main>
+  </div>
 </template>

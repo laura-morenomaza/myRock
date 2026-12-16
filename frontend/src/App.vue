@@ -1,15 +1,21 @@
 <script>
-import logo from './assets/images/myrock-logo.svg';
+import SiteHeader from './components/SiteHeader.vue';
 import { authBaseUrl, currentUser, loadCurrentUser, currentGuest, isAdministrator } from './api';
 
 export default {
   name: 'App',
+  components: { SiteHeader },
 
   data() {
-    return { logo, logoutError: '' };
+    return { logoutError: '' };
   },
 
   methods: {
+    async focusContent() {
+      await this.$nextTick();
+      this.$refs.mainContent.focus({ preventScroll: true });
+    },
+
     async logOut() {
       this.logoutError = '';
 
@@ -35,14 +41,6 @@ export default {
   },
 
   computed: {
-    isRoutesPage() {
-      return this.$route.path.startsWith('/routes');
-    },
-
-    isLogbookPage() {
-      return this.$route.path.startsWith('/my-logbook');
-    },
-
     canManage() {
       return isAdministrator.value;
     },
@@ -68,36 +66,29 @@ export default {
 
 <template>
   <div class="website">
-    <header>
-      <button class="logo" aria-label="myRock home" @click="$router.push('/')">
-        <img :src="logo" alt="myRock" />
-      </button>
-      <nav aria-label="Main navigation">
-        <RouterLink to="/" active-class="active">Explore</RouterLink>
-        <RouterLink to="/climbing-areas" active-class="active">Climbing Areas</RouterLink>
-        <RouterLink to="/routes/list/all" active-class="active" :class="{ active: isRoutesPage }" :aria-current="isRoutesPage ? 'page' : undefined">Routes</RouterLink>
-        <RouterLink to="/my-logbook" active-class="active" :class="{ active: isLogbookPage }">My Logbook</RouterLink>
-        <RouterLink to="/equipment" active-class="active">Equipment</RouterLink>
-        <RouterLink v-if="canManage" :to="{ name: 'admin' }" active-class="active">Admin</RouterLink>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <SiteHeader
+      :user="signedInUser"
+      :guest="Boolean(guestSession)"
+      :can-manage="canManage"
+      @logout="logOut"
+      @menu-navigation="focusContent"
+    />
 
-        <div v-if="signedInUser || guestSession">
-          <span v-if="signedInUser">Signed in as {{ signedInUser.first_name }}</span>
-          <span v-else>Guest</span>
-          <button type="button" @click="logOut">Log out</button>
+    <main id="main-content" ref="mainContent" class="page-container content-page" tabindex="-1">
+      <p v-if="logoutError" class="auth-error" role="alert">{{ logoutError }}</p>
+      <RouterView />
+    </main>
+
+    <footer class="site-footer">
+      <div class="page-container site-footer-inner">
+        <strong>myRock</strong>
+        <div class="site-footer-links">
+          <a href="https://github.com/laura-morenomaza/myRock#project-members">Project members</a>
+          <a href="https://github.com/laura-morenomaza/myRock">GitHub</a>
+          <a href="https://github.com/laura-morenomaza/myRock/blob/main/LICENSE">Legal information</a>
         </div>
-        <RouterLink v-else :to="{ name: 'login' }" active-class="active">Login</RouterLink>
-      </nav>
-    </header>
-
-    <p v-if="logoutError" class="auth-error" role="alert">{{ logoutError }}</p>
-
-    <RouterView @browse-areas="$router.push('/climbing-areas')" />
-
-    <footer>
-      <span>myRock</span><span aria-hidden="true"> · </span>
-      <a href="https://github.com/laura-morenomaza/myRock#project-members">Project members</a><span aria-hidden="true"> · </span>
-      <a href="https://github.com/laura-morenomaza/myRock">GitHub</a><span aria-hidden="true"> · </span>
-      <a href="https://github.com/laura-morenomaza/myRock/blob/main/LICENSE">Legal information</a>
+      </div>
     </footer>
   </div>
 </template>

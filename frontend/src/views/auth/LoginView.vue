@@ -1,6 +1,6 @@
 <script>
-import AuthCard from '../components/AuthCard.vue';
-import { authBaseUrl, currentUser, currentGuest } from '../api';
+import AuthCard from '../../components/AuthCard.vue';
+import { authBaseUrl, currentUser, currentGuest } from '../../api';
 
 const loginUrl = new URL('login', authBaseUrl);
 
@@ -94,15 +94,15 @@ export default {
 
     <form class="auth-form" @submit.prevent="logIn">
       <label>
-        <span class="sr-only">Email address</span>
-        <input v-model="email" name="email" type="email" placeholder="Email address" autocomplete="username" required>
+        <span>Email address</span>
+        <input v-model="email" name="email" type="email" autocomplete="username" required>
       </label>
       <label>
-        <span class="sr-only">Password</span>
-        <input v-model="password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+        <span>Password</span>
+        <input v-model="password" name="password" type="password" autocomplete="current-password" required>
       </label>
       <button class="action-button action-button-primary" type="submit" :disabled="signingIn">
-        {{ signingIn ? 'Logging in…' : 'Login' }}
+        {{ signingIn ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
 

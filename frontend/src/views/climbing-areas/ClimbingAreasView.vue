@@ -1,5 +1,5 @@
 <script>
-import { apiBaseUrl, isAdministrator } from "../api";
+import { apiBaseUrl, isAdministrator } from "../../api";
 
 const apiUrl = `${apiBaseUrl}/climbing-areas`;
 
@@ -28,13 +28,16 @@ export default {
       return [...new Set(this.areas.map((area) => area.country))].sort();
     },
     visibleAreas() {
-      const searchedName = this.filters.name.trim().toLocaleLowerCase();
-      return this.areas.filter(
-        (area) =>
-          area.area_name.toLocaleLowerCase().includes(searchedName) &&
-          (!this.filters.type || area.area_type === this.filters.type) &&
-          (!this.filters.country || area.country === this.filters.country)
-      );
+      const search = this.filters.name.trim().toLowerCase();
+
+      return this.areas.filter((area) => {
+        const matchesName = area.area_name.toLowerCase().includes(search);
+        const matchesAddress = area.address.toLowerCase().includes(search);
+        const matchesType = !this.filters.type || area.area_type === this.filters.type;
+        const matchesCountry = !this.filters.country || area.country === this.filters.country;
+
+        return (matchesName || matchesAddress) && matchesType && matchesCountry;
+      });
     },
   },
   methods: {
@@ -117,24 +120,25 @@ export default {
 </script>
 
 <template>
-  <main class="content-page">
+  <div>
     <div class="page-heading">
       <div>
         <h1>Climbing Areas</h1>
         <p class="page-subtitle">Discover indoor gyms and outdoor climbing areas around the world.</p>
       </div>
-      <RouterLink v-if="canManage" class="action-button action-button-outline" :to="{ name: 'area-new' }">+ Add climbing area</RouterLink>
+      <RouterLink v-if="canManage" class="action-button action-button-primary" :to="{ name: 'area-new' }">+ Add climbing area</RouterLink>
     </div>
 
-    <div class="filter-grid area-filter-grid" aria-label="Filter climbing areas">
-      <label class="filter-field"><span class="sr-only">Name</span><input v-model="filters.name" type="search" placeholder="Search by name" /></label>
-      <label class="filter-field select-field"><span class="sr-only">Type</span><select v-model="filters.type"><option value="">All types</option><option value="indoor">Indoor gym</option><option value="outdoor">Outdoor area</option></select></label>
-      <label class="filter-field select-field"><span class="sr-only">Country</span><select v-model="filters.country"><option value="">All countries</option><option v-for="country in countries" :key="country" :value="country">{{ country }}</option></select></label>
-    </div>
-
-    <div class="list-toolbar">
-      <p role="status">{{ areas.length }} climbing areas &middot; showing {{ visibleAreas.length }}</p>
-      <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
+    <div class="filter-panel">
+      <div class="filter-grid" role="group" aria-label="Filter climbing areas">
+        <label class="filter-field"><span>Name or address</span><input v-model="filters.name" type="search" placeholder="Search climbing areas" /></label>
+        <label class="filter-field"><span>Type</span><select v-model="filters.type"><option value="">All types</option><option value="indoor">Indoor gym</option><option value="outdoor">Outdoor area</option></select></label>
+        <label class="filter-field"><span>Country</span><select v-model="filters.country"><option value="">All countries</option><option v-for="country in countries" :key="country" :value="country">{{ country }}</option></select></label>
+      </div>
+      <div class="list-toolbar">
+        <p role="status">{{ areas.length }} climbing areas &middot; showing {{ visibleAreas.length }}</p>
+        <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
+      </div>
     </div>
 
     <p v-if="loading" role="status">Loading climbing areas…</p>
@@ -143,17 +147,19 @@ export default {
     <p v-if="deleteMessage" role="status">{{ deleteMessage }}</p>
 
     <div class="cards">
-      <article v-for="area in visibleAreas" :key="area.area_id" class="card">
-        <p class="type">{{ area.area_type === "indoor" ? "INDOOR GYM" : "OUTDOOR AREA" }}</p>
+      <article v-for="area in visibleAreas" :key="area.area_id" class="panel area-card">
+        <p class="status-label">{{ area.area_type === "indoor" ? "Indoor gym" : "Outdoor area" }}</p>
         <h2>{{ area.area_name }}</h2>
         <p>{{ area.address }}</p>
         <p>{{ area.city }}, {{ area.country }}</p>
+        <p>Active routes: {{ area.available_routes }}</p>
         <div class="row-actions">
           <RouterLink :to="{ name: 'area-show', params: { id: area.area_id } }">Show</RouterLink>
           <RouterLink v-if="canManage" :to="{ name: 'area-edit', params: { id: area.area_id } }">Edit</RouterLink>
           <button
             v-if="canManage"
             type="button"
+            class="danger-action"
             :aria-label="`Delete ${area.area_name}`"
             :aria-describedby="area.has_dependencies ? `delete-note-${area.area_id}` : undefined"
             :disabled="deletingId !== null"
@@ -171,27 +177,28 @@ export default {
       <p>Try different filters or reset them.</p>
       <button type="button" class="reset-button" @click="resetFilters">Reset filters</button>
     </div>
-  </main>
+  </div>
 </template>
 
+
 <style scoped>
-.area-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.card {
+.cards {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.area-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  min-height: 230px;
-  padding: 22px;
-  border: 1px solid #d6ded6;
-  border-radius: 18px;
-  font-size: 14px;
+  align-items: flex-start;
+  gap: 0.45rem;
+  overflow-wrap: anywhere;
 }
-.card h2 { font-size: 20px; }
-.type { font-size: 12px; color: #6a726a; }
-.row-actions { margin-top: auto; padding-top: 8px; }
-.row-actions button:disabled { color: #6a726a; cursor: not-allowed; text-decoration: none; }
-.delete-note { color: #4a554a; font-size: 13px; }
-@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 650px) { .area-filter-grid, .cards { grid-template-columns: 1fr; } }
+
+.area-card h2 { margin-block: 0.3rem; }
+.area-card .row-actions { margin-top: auto; }
+.delete-note { color: var(--muted); font-size: var(--text-small); }
+.content-empty { margin-top: 1rem; }
 </style>

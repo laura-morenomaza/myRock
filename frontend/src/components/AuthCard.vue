@@ -11,9 +11,7 @@ export default {
 </script>
 
 <template>
-  <main class="auth-page">
-    <section class="auth-card" :aria-labelledby="titleId">
-      <slot />
-    </section>
-  </main>
+  <section class="auth-card panel" :aria-labelledby="titleId">
+    <slot />
+  </section>
 </template>

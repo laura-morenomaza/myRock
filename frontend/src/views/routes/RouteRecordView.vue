@@ -1,6 +1,6 @@
 <script>
-import { isAdministrator } from "../api";
-import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../data/routes";
+import { isAdministrator } from "../../api";
+import { requestCatalogue, routeTypes, wallProfiles, routeStatuses, optionLabel } from "../../data/routes";
 
 const emptyRoute = () => ({
   route_name: "",
@@ -112,7 +112,7 @@ export default {
 </script>
 
 <template>
-  <main class="content-page">
+  <div>
     <RouterLink class="back-link" :to="{ name: 'routes-list' }">&larr; Back to routes</RouterLink>
     <p v-if="loading" role="status">Loading route details…</p>
     <p v-else-if="loadError" role="alert">{{ loadError }}</p>
@@ -186,5 +186,5 @@ export default {
       <h1>Route not found</h1>
       <p>This route is not in the catalogue. Return to the list to choose another climb.</p>
     </div>
-  </main>
+  </div>
 </template>

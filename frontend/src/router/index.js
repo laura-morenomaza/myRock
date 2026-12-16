@@ -1,17 +1,18 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import ClimbingAreasView from '../views/ClimbingAreasView.vue'
-import ClimbingAreaRecordView from '../views/ClimbingAreaRecordView.vue'
-import EquipmentView from '../views/EquipmentView.vue'
-import RoutesView from '../views/RoutesView.vue'
-import RouteRecordView from '../views/RouteRecordView.vue'
-import LogbookView from '../views/LogbookView.vue'
-import LogbookRecordView from '../views/LogbookRecordView.vue'
-import EquipmentRecordView from '../views/EquipmentRecordView.vue'
-import LoginView from '../views/LoginView.vue'
-import SignupView from '../views/SignupView.vue'
-import AdminView from '../views/AdminView.vue'
-import AdminUsersView from '../views/AdminUsersView.vue'
+import HomeView from '../views/explore/HomeView.vue'
+import ClimbingAreasView from '../views/climbing-areas/ClimbingAreasView.vue'
+import ClimbingAreaRecordView from '../views/climbing-areas/ClimbingAreaRecordView.vue'
+import EquipmentView from '../views/equipment/EquipmentView.vue'
+import RoutesView from '../views/routes/RoutesView.vue'
+import RouteRecordView from '../views/routes/RouteRecordView.vue'
+import LogbookView from '../views/logbook/LogbookView.vue'
+import LogbookRecordView from '../views/logbook/LogbookRecordView.vue'
+import EquipmentRecordView from '../views/equipment/EquipmentRecordView.vue'
+import MyBorrowingsView from '../views/equipment/MyBorrowingsView.vue'
+import LoginView from '../views/auth/LoginView.vue'
+import SignupView from '../views/auth/SignupView.vue'
+import AdminView from '../views/admin/AdminView.vue'
+import AdminUsersView from '../views/admin/AdminUsersView.vue'
 import { currentUser, isAdministrator, loadCurrentUser } from '../api'
 
 const adminOnly = { requiresAdmin: true }
@@ -37,7 +38,7 @@ const routes = [
 
   { path: '/equipment', name: 'equipment', component: EquipmentView },
   { path: '/equipment/new', name: 'equipment-new', component: EquipmentRecordView, meta: adminOnly },
-  { path: '/equipment/borrowing', name: 'equipment-borrowing', component: EquipmentRecordView, meta: { requiresAccount: true } },
+  { path: '/equipment/borrowing', name: 'equipment-borrowing', component: MyBorrowingsView, meta: { requiresAccount: true } },
   { path: '/equipment/:id', name: 'equipment-show', component: EquipmentRecordView },
   { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentRecordView, meta: adminOnly },
 
@@ -51,6 +52,9 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    return savedPosition || (to.path !== from.path ? { top: 0 } : undefined);
+  },
 })
 
 router.beforeEach(async to => {

@@ -1,5 +1,5 @@
 <script>
-import { requestApi } from '../api';
+import { requestApi } from '../../api';
 
 export default {
   name: 'AdminUsersView',
@@ -88,7 +88,7 @@ export default {
 </script>
 
 <template>
-  <main class="content-page">
+  <div>
     <RouterLink class="back-link" :to="{ name: 'admin' }">&larr; Back to administration</RouterLink>
     <div class="page-heading"><h1>Manage users</h1></div>
     <p v-if="loading" role="status">Loading accounts…</p>
@@ -108,31 +108,40 @@ export default {
       </div>
     </form>
 
-    <div v-if="users.length" class="accounts-table">
-      <table>
+    <div v-if="users.length" class="data-table-container accounts-table">
+      <table class="data-table" role="table">
         <caption class="sr-only">Registered accounts</caption>
-        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Level</th><th scope="col">Role</th><th scope="col">Actions</th></tr></thead>
-        <tbody>
-          <tr v-for="user in users" :key="user.user_id">
-            <th scope="row">{{ user.first_name }} {{ user.last_name }}</th>
-            <td>{{ user.email }}</td><td>{{ user.climbing_level }}</td><td>{{ user.user_role }}</td>
-            <td>
-              <div v-if="user.user_role === 'climber'" class="button-group">
-                <button type="button" class="action-button action-button-outline" :disabled="busy" :aria-label="`Edit ${user.email}`" @click="editUser(user)">Edit</button>
-                <button type="button" class="action-button action-button-outline" :disabled="busy" :aria-label="`Delete ${user.email}`" @click="deleteUser(user)">Delete</button>
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Name</th>
+            <th scope="col" role="columnheader">Email</th>
+            <th scope="col" role="columnheader">Level</th>
+            <th scope="col" role="columnheader">Role</th>
+            <th scope="col" role="columnheader">Actions</th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          <tr v-for="user in users" :key="user.user_id" role="row">
+            <th scope="row" role="rowheader">{{ user.first_name }} {{ user.last_name }}</th>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Email</span><span>{{ user.email }}</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Level</span><span>{{ user.climbing_level }}</span></td>
+            <td role="cell"><span class="mobile-label" aria-hidden="true">Role</span><span>{{ user.user_role }}</span></td>
+            <td v-if="user.user_role === 'climber'" role="cell">
+              <span class="mobile-label" aria-hidden="true">Actions</span>
+              <div class="row-actions">
+                <button type="button" :disabled="busy" :aria-label="`Edit ${user.email}`" @click="editUser(user)">Edit</button>
+                <button type="button" class="danger-action" :disabled="busy" :aria-label="`Delete ${user.email}`" @click="deleteUser(user)">Delete</button>
               </div>
             </td>
+            <td v-else role="cell" class="no-actions"></td>
           </tr>
         </tbody>
       </table>
     </div>
     <p v-else-if="!loading && !error">No accounts found.</p>
-  </main>
+  </div>
 </template>
 
 <style scoped>
-.accounts-table { margin-top: 20px; overflow-x: auto; }
-.accounts-table table { width: 100%; border-collapse: collapse; text-align: left; }
-.accounts-table th, .accounts-table td { border-bottom: 1px solid #d6ded6; padding: 10px 12px; }
-.accounts-table .button-group { display: flex; gap: 8px; }
+.record-panel + .accounts-table { margin-top: var(--section-gap); }
 </style>
