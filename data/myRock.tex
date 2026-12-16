@@ -399,6 +399,7 @@ Retiring a route preserves its attempt history.
 \DiagramPage{
   \section{Activity Diagrams}
   \subsection{Climbing Areas -- Explore}
+  \DiagramCredit{Taha Ezzahraoui}
   A visitor selects Explore for a climbing area. The application opens the map
   when coordinates are available, displays the area's details when they are
   missing, or shows a message if the area cannot be loaded.
@@ -406,12 +407,14 @@ Retiring a route preserves its attempt history.
 
 \DiagramPage{
   \subsection{My Logbook -- Record Attempt}
+  \DiagramCredit{Laura Moreno Maza}
   A climber selects a route and enters the attempt details. The application
   validates the input, saves the attempt and refreshes the logbook.
 }{06_Activity-Diagram/.Activity-My-Logbook.png}
 
 \DiagramPage{
   \subsection{Equipment -- Mark for Maintenance}
+  \DiagramCredit{Mathis Poggi}
   An administrator marks an available item for maintenance. The application
   checks the current status before updating the inventory.
 }{06_Activity-Diagram/.Activity-Equipment.png}
@@ -419,18 +422,21 @@ Retiring a route preserves its attempt history.
 \DiagramPage[\AIVLandscape]{
   \section{Sequence Diagrams}
   \subsection{Climbing Areas -- Explore}
+  \DiagramCredit{Taha Ezzahraoui}
   The diagram follows the request from the climbing areas view to the backend
   and shows the responses for each outcome.
 }{07_Sequence-Diagram/.Sequence-Climbing-Areas-Explore.png}
 
 \DiagramPage[\AIIIPortrait]{
   \subsection{My Logbook -- Record Attempt}
+  \DiagramCredit{Laura Moreno Maza}
   The diagram shows the exchanges that validate and store a climbing attempt,
   then return the saved record or an error to the climber.
 }{07_Sequence-Diagram/.Sequence-My-Logbook-Record-attempt.png}
 
 \DiagramPage[\AIIIPortrait]{
   \subsection{Equipment -- Mark for Maintenance}
+  \DiagramCredit{Mathis Poggi}
   The diagram shows how the application checks permission and item status,
   updates the equipment record and reports the result.
 }{07_Sequence-Diagram/.Sequence-Equipment-Mark-for-maintenance.png}
@@ -465,8 +471,8 @@ Retiring a route preserves its attempt history.
   The Vue bootstrap creates the application and installs the router.
   The router opens the home page and the four feature views.
 
-  All 15 sheets belong to one model. When a relationship continues on
-  another sheet, its label names the related class and sheet.
+  All 15 sheets belong to one model. Each cross-sheet label names
+  the class and the sheet at the other end of the relationship.
 }{09_Class-Diagram/.Class-Model-Sheets.pdf}(page=1)
 
 \ClassSheet{2}{Backend runtime}{%
@@ -519,15 +525,14 @@ Retiring a route preserves its attempt history.
   The repository stores equipment details and updates loan and condition status.
 }
 
-\ClassSheet[\AIVLandscape]{12}{Domain model -- Users, attempts, and equipment}{%
+\ClassSheet{12}{Domain model -- Climbers, attempts, and equipment}{%
   Users record attempts and may borrow equipment. Follow the continuation
   labels to the route attempted or the indoor gym that owns the equipment.
 }
 
 \ClassSheet[\AIVLandscape]{13}{Domain model -- Routes and climbing areas}{%
-  Each route belongs to a climbing area. The proposed \texttt{IndoorGym}
-  and \texttt{OutdoorClimbingArea} classes inherit from \texttt{ClimbingArea}.
-  Equipment belongs to an indoor gym.
+  Each route belongs to a climbing area. The multiplicities show how routes,
+  attempts, and equipment records connect across the two domain sheets.
 }
 
 \ClassSheet{14}{Authentication design}{%
@@ -535,10 +540,19 @@ Retiring a route preserves its attempt history.
   repository to look up and create accounts.
 }
 
-\ClassSheet[\AIVLandscape]{15}{Proposed feature classes}{%
+\ClassSheet{15}{Proposed feature classes}{%
   The proposed classes represent saved climbing areas, equipment
   reservations, and service records. Their associations continue to the
   domain model.
 }
+
+\DiagramPage[\AIVLandscape]{
+  \section{Actual Gantt Chart}
+  \DiagramCredit{Laura Moreno Maza}
+  This chart shows who worked on each task from the September setup through
+  16 December 2026. Coloured cells mark weeks documented in GitHub or the
+  project work logs. Authentication and administrator changes are shown on
+  their feature branch.
+}{04_Gantt-Diagram/.Gantt-Actual.pdf}
 
 \end{document}

@@ -22,21 +22,38 @@ npm ci
 npm start
 ```
 
-`GET /` returns a backend health message. Authentication initialization is currently commented out in `server.js`; the endpoints below are currently accessible without login.
+`GET /` returns a backend health message. Passport loads the signed-in user and their role from MySQL on each authenticated request.
+
+## Set up the first administrator
+
+Sign up from the website with the account you want to use. Public signup creates a climber account and hashes its password. Connect to the MySQL database configured in `backend/.env`, then run this query with the registered email address.
+
+```sql
+UPDATE `User`
+SET user_role = 'administrator'
+WHERE email = 'account@example.com'
+  AND user_role = 'climber'
+  AND password_hash IS NOT NULL
+  AND password_hash <> '';
+```
+
+Once MySQL reports one affected row, sign in through the normal Login page and open **Admin** in the navigation.
 
 ## Code organization
 
 | Path | Responsibility |
 | --- | --- |
 | `server.js` | Server startup, middleware and API registration |
-| `controllers/*.route.js` | HTTP endpoints, request validation and responses |
-| `utils/logic/myrock.logic.js` | Application operations combining repository calls |
-| `utils/repository/*.repository.js` | SQL queries and database results |
+| `<feature>/*.controller.js` | HTTP endpoints, request handling and responses |
+| `<feature>/*.service.js` | Business validation and operations combining repository calls |
+| `<feature>/*.repository.js` | SQL queries and database results |
 | `utils/db.include.js` | Shared MySQL connection pool |
 
 ## ClimbingArea
 
-Handled by [`controllers/climbing-areas.route.js`](controllers/climbing-areas.route.js).
+Handled by [`climbing-areas/climbing-areas.controller.js`](climbing-areas/climbing-areas.controller.js).
+
+Reads are public. Creating, editing and deleting require an administrator.
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -46,7 +63,6 @@ Handled by [`controllers/climbing-areas.route.js`](controllers/climbing-areas.ro
 | POST | `/api/climbing-areas/create` | Create an area |
 | POST | `/api/climbing-areas/update/:areaId` | Update an area; ID `0` creates one |
 | DELETE | `/api/climbing-areas/delete/:areaId` | Delete an area |
-| GET | `/api/climbing-areas/del/:areaId` | Alternative deletion endpoint |
 
 Create and update bodies use `area_name`, `area_type`, `address`, `city`, `country`, `latitude` and `longitude`. Coordinates must be supplied together or both left empty.
 
@@ -54,7 +70,9 @@ An area with routes or equipment returns `409` on deletion. Equipment must be re
 
 ## Route
 
-Handled by [`controllers/routes.route.js`](controllers/routes.route.js).
+Handled by [`routes/routes.controller.js`](routes/routes.controller.js).
+
+Reads are public. Creating, editing and deleting require an administrator.
 
 | Method | Path | Operation |
 | --- | --- | --- |
@@ -74,39 +92,39 @@ A route with climbing attempts returns `409` on deletion. Set its status to `ret
 
 ## ClimbingAttempt — logbook
 
-Handled by [`controllers/logbook.route.js`](controllers/logbook.route.js).
+Handled by [`logbook/logbook.controller.js`](logbook/logbook.controller.js).
 
 | Method | Path | Operation |
 | --- | --- | --- |
-| GET | `/api/logbook/user/:userId` | List a user's attempts |
+| GET | `/api/logbook/me` | List attempts belonging to the current account or guest session |
 | GET | `/api/logbook/show/:attemptId` | Get one attempt |
 | POST | `/api/logbook/add` | Create an attempt |
 | POST | `/api/logbook/update/:attemptId` | Update an attempt |
-| GET | `/api/logbook/del/:attemptId` | Delete an attempt |
+| DELETE | `/api/logbook/del/:attemptId` | Delete an attempt |
 | GET | `/api/logbook/routes` | List routes for the logbook form |
 | GET | `/api/logbook/areas` | List areas for the logbook form |
 
-Create and update bodies require `user_id`, `route_id`, `attempt_datetime` and `result` (`completed` or `failed`). Optional fields are `duration_seconds`, `perceived_difficulty` (1 to 5) and `notes`. Omitted optional fields retain their saved values during an update.
+Create and update bodies require `route_id`, `attempt_datetime` and `result` (`completed` or `failed`). Optional fields are `duration_seconds`, `perceived_difficulty` (1 to 5) and `notes`. Omitted optional fields retain their saved values during an update. Attempt access is scoped to the current account or guest session, including for administrators.
 
 ## Equipment
 
-Handled by [`controllers/equipment.route.js`](controllers/equipment.route.js).
+Handled by [`equipment/equipment.controller.js`](equipment/equipment.controller.js).
 
-| Method | Path | Operation |
-| --- | --- | --- |
-| GET | `/api/equipment/list` | List equipment; optional `area_id`, `user_id`, `condition` and `available` query parameters |
-| GET | `/api/equipment/show/:equipmentId` | Get one item |
-| GET | `/api/equipment/gyms` | List indoor gyms for equipment assignment |
-| GET | `/api/equipment/borrowers` | List users available as borrowers |
-| GET | `/api/equipment/loans/:userId` | List items currently borrowed by a user |
-| POST | `/api/equipment/create` | Create an item |
-| POST | `/api/equipment/update/:equipmentId` | Update an item; ID `0` creates one |
-| POST | `/api/equipment/borrow/:equipmentId` | Borrow an item; body supplies `user_id` |
-| POST | `/api/equipment/return/:equipmentId` | Return an item; body optionally supplies `user_id` |
-| POST | `/api/equipment/maintenance/:equipmentId` | Mark an unborrowed item for maintenance |
-| POST | `/api/equipment/reactivate/:equipmentId` | Reactivate an unborrowed item after maintenance |
-| DELETE | `/api/equipment/delete/:equipmentId` | Delete an item |
-| GET | `/api/equipment/del/:equipmentId` | Alternative deletion endpoint |
+| Method | Path | Access | Operation |
+| --- | --- | --- | --- |
+| GET | `/api/equipment/list` | Public inventory | Filter by `area_id`, `condition` or `available`. Filtering by `user_id` requires the owner or an admin. |
+| GET | `/api/equipment/show/:equipmentId` | Public inventory | Get one item. Borrower identity is shown to the borrower or an admin. |
+| GET | `/api/equipment/gyms` | Public | List indoor gyms for equipment assignment |
+| GET | `/api/equipment/borrowers` | Admin | List users available as borrowers |
+| GET | `/api/equipment/loans/me` | Signed-in account | List the signed-in user's loans |
+| GET | `/api/equipment/loans/:userId` | Owner or admin | List items currently borrowed by a user |
+| POST | `/api/equipment/create` | Admin | Create an item |
+| POST | `/api/equipment/update/:equipmentId` | Admin | Update an item; ID `0` creates one |
+| POST | `/api/equipment/borrow/:equipmentId` | Signed-in account | Borrow an item under the current account |
+| POST | `/api/equipment/return/:equipmentId` | Signed-in account | Return an item borrowed by the current account |
+| POST | `/api/equipment/maintenance/:equipmentId` | Admin | Mark an unborrowed item for maintenance |
+| POST | `/api/equipment/reactivate/:equipmentId` | Admin | Reactivate an unborrowed item after maintenance |
+| DELETE | `/api/equipment/delete/:equipmentId` | Admin | Delete an item |
 
 Create and update bodies require `area_id`, `equipment_type`, `equipment_weight`, `equipment_size` and `equipment_condition`. Optional fields are `user_id` and `equipment_availability` (JSON boolean).
 
@@ -114,6 +132,12 @@ Create and update bodies require `area_id`, `equipment_type`, `equipment_weight`
 
 ## User
 
-User listing is available through `GET /api/equipment/borrowers`, which returns `user_id`, `first_name`, `last_name`, `email` and `climbing_level`. User IDs also identify attempt owners and equipment borrowers in the endpoints above.
+Handled by [`users/users.controller.js`](users/users.controller.js). These endpoints require an administrator.
 
-Dedicated user creation, detail, update, deletion, registration and login endpoints are currently unimplemented.
+| Method | Path | Operation |
+| --- | --- | --- |
+| GET | `/api/users/list` | List account profiles and roles |
+| POST | `/api/users/update/:userId` | Update a climber's `firstName`, `lastName` and `climbingLevel` |
+| DELETE | `/api/users/delete/:userId` | Delete a climber with no linked attempts or equipment loans |
+
+Users register and sign in through `POST /auth/signup` and `POST /auth/login`. Account listings exclude password hashes. Admin profile edits accept the three fields listed above.
