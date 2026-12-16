@@ -471,8 +471,8 @@ Retiring a route preserves its attempt history.
   The Vue bootstrap creates the application and installs the router.
   The router opens the home page and the four feature views.
 
-  All 15 sheets belong to one model. When a relationship continues on
-  another sheet, its label names the related class and sheet.
+  All 15 sheets belong to one model. Each cross-sheet label names
+  the class and the sheet at the other end of the relationship.
 }{09_Class-Diagram/.Class-Model-Sheets.pdf}(page=1)
 
 \ClassSheet{2}{Backend runtime}{%
@@ -525,15 +525,14 @@ Retiring a route preserves its attempt history.
   The repository stores equipment details and updates loan and condition status.
 }
 
-\ClassSheet[\AIVLandscape]{12}{Domain model -- Users, attempts, and equipment}{%
+\ClassSheet{12}{Domain model -- Climbers, attempts, and equipment}{%
   Users record attempts and may borrow equipment. Follow the continuation
   labels to the route attempted or the indoor gym that owns the equipment.
 }
 
 \ClassSheet[\AIVLandscape]{13}{Domain model -- Routes and climbing areas}{%
-  Each route belongs to a climbing area. The proposed \texttt{IndoorGym}
-  and \texttt{OutdoorClimbingArea} classes inherit from \texttt{ClimbingArea}.
-  Equipment belongs to an indoor gym.
+  Each route belongs to a climbing area. The multiplicities show how routes,
+  attempts, and equipment records connect across the two domain sheets.
 }
 
 \ClassSheet{14}{Authentication design}{%
@@ -541,7 +540,7 @@ Retiring a route preserves its attempt history.
   repository to look up and create accounts.
 }
 
-\ClassSheet[\AIVLandscape]{15}{Proposed feature classes}{%
+\ClassSheet{15}{Proposed feature classes}{%
   The proposed classes represent saved climbing areas, equipment
   reservations, and service records. Their associations continue to the
   domain model.
