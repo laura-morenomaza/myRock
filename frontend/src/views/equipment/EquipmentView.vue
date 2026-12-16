@@ -1,5 +1,5 @@
 <script>
-import { currentUser, isAdministrator, requestApi } from "../../api";
+import { currentGuest, currentUser, isAdministrator, requestApi } from "../../api";
 import EquipmentSpecs from "./EquipmentSpecs.vue";
 import { equipmentStatus, formatSize, formatText } from "./equipment";
 
@@ -24,6 +24,9 @@ export default {
   computed: {
     signedInUser() {
       return currentUser.value;
+    },
+    canBorrow() {
+      return Boolean(this.signedInUser || currentGuest.value);
     },
     canManage() {
       return isAdministrator.value;
@@ -78,7 +81,7 @@ export default {
       this.selectedItem = this.equipmentList[0] || null;
     },
     async borrowEquipment(item) {
-      if (!this.signedInUser || this.busy || this.getStatus(item) !== "Available") return;
+      if (!this.canBorrow || this.busy || this.getStatus(item) !== "Available") return;
       this.busy = true;
       this.errorMessage = "";
       try {
@@ -122,6 +125,7 @@ export default {
     getStatus: equipmentStatus,
     getBorrowerLabel(item) {
       if (this.getStatus(item) !== "Borrowed") return "None";
+      if (item.borrowed_by_guest === true) return "You";
       return this.signedInUser?.user_id === item.user_id ? "You" : "Another climber";
     },
   },
@@ -144,8 +148,8 @@ export default {
         <h1>Equipment</h1>
         <p class="page-subtitle">Check which equipment is available at indoor gyms.</p>
       </div>
-      <div v-if="signedInUser || canManage" class="button-group">
-        <RouterLink v-if="signedInUser" :to="{ name: 'equipment-borrowing' }" class="action-button action-button-outline">
+      <div v-if="canBorrow" class="button-group">
+        <RouterLink :to="{ name: 'equipment-borrowing' }" class="action-button action-button-outline">
           My borrowings
         </RouterLink>
         <RouterLink v-if="canManage" :to="{ name: 'equipment-new' }" class="action-button action-button-primary">
@@ -217,7 +221,7 @@ export default {
 
           <div v-if="getStatus(selectedItem) === 'Available'" class="button-group">
             <button
-              v-if="signedInUser"
+              v-if="canBorrow"
               type="button"
               class="action-button action-button-primary"
               :disabled="busy"

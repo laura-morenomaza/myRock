@@ -13,7 +13,7 @@ import LoginView from '../views/auth/LoginView.vue'
 import SignupView from '../views/auth/SignupView.vue'
 import AdminView from '../views/admin/AdminView.vue'
 import AdminUsersView from '../views/admin/AdminUsersView.vue'
-import { currentUser, isAdministrator, loadCurrentUser } from '../api'
+import { currentGuest, currentUser, isAdministrator, loadCurrentUser } from '../api'
 
 const adminOnly = { requiresAdmin: true }
 
@@ -38,7 +38,7 @@ const routes = [
 
   { path: '/equipment', name: 'equipment', component: EquipmentView },
   { path: '/equipment/new', name: 'equipment-new', component: EquipmentCrudView, meta: adminOnly },
-  { path: '/equipment/borrowing', name: 'equipment-borrowing', component: MyBorrowingsView, meta: { requiresAccount: true } },
+  { path: '/equipment/borrowing', name: 'equipment-borrowing', component: MyBorrowingsView, meta: { requiresAccount: true, allowsGuest: true } },
   { path: '/equipment/:id', name: 'equipment-show', component: EquipmentCrudView },
   { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentCrudView, meta: adminOnly },
 
@@ -66,7 +66,8 @@ router.beforeEach(async to => {
     return { name: 'login' }
   }
 
-  if (!currentUser.value) return { name: 'login' }
+  const guestAllowed = to.meta.allowsGuest && Boolean(currentGuest.value)
+  if (!currentUser.value && !guestAllowed) return { name: 'login' }
   if (to.meta.requiresAdmin && !isAdministrator.value) return '/'
 })
 

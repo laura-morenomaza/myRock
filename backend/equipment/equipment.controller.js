@@ -1,22 +1,27 @@
 const express = require('express');
 const router = express.Router();
 const equipmentService = require('./equipment.service.js');
-const { requireAdmin, requireLogin } = require('../utils/users.auth.js');
+const { requireAdmin, requireLogin, serializeGuestChanges } = require('../utils/users.auth.js');
 
 router.get('/list', equipmentListAction);
 router.get('/gyms', gymListAction);
 router.get('/borrowers', requireAdmin, borrowerListAction);
-router.get('/loans/me', requireLogin, ownEquipmentLoansAction);
+router.get('/loans/me', requireEquipmentSession, ownEquipmentLoansAction);
 router.get('/loans/:userId', requireLogin, equipmentLoansAction);
 router.get('/show/:equipmentId', equipmentShowAction);
 router.post('/create', requireAdmin, equipmentCreateAction);
 router.post('/update/:equipmentId', requireAdmin, equipmentUpdateAction);
-router.post('/borrow/:equipmentId', requireLogin, equipmentBorrowAction);
-router.post('/return/:equipmentId', requireLogin, equipmentReturnAction);
+router.post('/borrow/:equipmentId', requireEquipmentSession, serializeGuestChanges, equipmentBorrowAction);
+router.post('/return/:equipmentId', requireEquipmentSession, serializeGuestChanges, equipmentReturnAction);
 router.post('/maintenance/:equipmentId', requireAdmin, equipmentMaintenanceAction);
 router.post('/reactivate/:equipmentId', requireAdmin, equipmentReactivateAction);
 router.delete('/delete/:equipmentId', requireAdmin, equipmentDeleteAction);
 router.use(handleError);
+
+function requireEquipmentSession(request, response, next) {
+    if (request.session.guest) return next();
+    return requireLogin(request, response, next);
+}
 
 async function equipmentListAction(request, response) {
     const filters = { equipment_condition: request.query.condition };
@@ -33,7 +38,7 @@ async function equipmentListAction(request, response) {
     } else if (request.query.available === 'false' || request.query.available === '0') {
         filters.equipment_availability = false;
     }
-    const inventory = await equipmentService.listEquipment(filters);
+    const inventory = await equipmentService.listEquipment(filters, request.session.guest);
     response.set('Cache-Control', 'no-store');
     return response.json(inventory.map(item => equipmentForViewer(item, request.user)));
 }
@@ -57,8 +62,13 @@ async function borrowerListAction(request, response) {
 }
 
 async function ownEquipmentLoansAction(request, response) {
+    const guest = request.session.guest;
+    const loans = guest
+        ? equipmentService.getGuestLoans(guest)
+        : await equipmentService.getLoans(request.user.user_id);
+
     response.set('Cache-Control', 'no-store');
-    return response.json(await equipmentService.getLoans(request.user.user_id));
+    return response.json(loans);
 }
 
 async function equipmentLoansAction(request, response) {
@@ -71,7 +81,9 @@ async function equipmentLoansAction(request, response) {
 }
 
 async function equipmentShowAction(request, response) {
-    const equipment = await equipmentService.getEquipment(Number(request.params.equipmentId));
+    const equipmentId = Number(request.params.equipmentId); // Reads the ID from /show/:equipmentId
+    const equipment = await equipmentService.getEquipment(equipmentId, request.session.guest);
+
     response.set('Cache-Control', 'no-store');
     return response.json(equipmentForViewer(equipment, request.user));
 }
@@ -91,14 +103,28 @@ async function equipmentUpdateAction(request, response) {
 }
 
 async function equipmentBorrowAction(request, response) {
+    const equipmentId = Number(request.params.equipmentId);
+    const guest = request.session.guest;
+    if (guest) {
+        const result = await equipmentService.borrowGuestEquipment(guest, equipmentId);
+        return response.json(result);
+    }
+
     const userId = request.user.user_id;
-    const result = await equipmentService.borrowEquipment(Number(request.params.equipmentId), userId);
+    const result = await equipmentService.borrowEquipment(equipmentId, userId);
     response.send(JSON.stringify(result));
 }
 
 async function equipmentReturnAction(request, response) {
+    const equipmentId = Number(request.params.equipmentId);
+    const guest = request.session.guest;
+    if (guest) {
+        const result = await equipmentService.returnGuestEquipment(guest, equipmentId);
+        return response.json(result);
+    }
+
     const userId = request.user.user_id;
-    const result = await equipmentService.returnEquipment(Number(request.params.equipmentId), userId);
+    const result = await equipmentService.returnEquipment(equipmentId, userId);
     response.send(JSON.stringify(result));
 }
 

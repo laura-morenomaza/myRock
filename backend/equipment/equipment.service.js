@@ -89,7 +89,7 @@ function translateSaveError(error) {
     throw error;
 }
 
-async function listEquipment(input = {}) {
+async function listEquipment(input = {}, guest = null) {
     const filters = {};
     for (const field of ['area_id', 'user_id']) {
         if (input[field] !== undefined) {
@@ -99,6 +99,17 @@ async function listEquipment(input = {}) {
     }
     if (VALID_CONDITIONS.has(input.equipment_condition)) filters.equipment_condition = input.equipment_condition;
     if (typeof input.equipment_availability === 'boolean') filters.equipment_availability = input.equipment_availability;
+    
+    if (guest) {
+        let equipment = guest.equipment;
+
+        for (const field of Object.keys(filters)) {
+            equipment = equipment.filter(item => item[field] === filters[field]);
+        }
+
+        return equipment;
+    }
+        
     return equipmentRepo.getAllEquipment(filters);
 }
 
@@ -107,10 +118,17 @@ async function getLoans(userId) {
     return equipmentRepo.getEquipmentByUser(userId);
 }
 
-async function getEquipment(equipmentId) {
+async function getEquipment(equipmentId, guest = null) {
     requireId(equipmentId);
-    const item = await equipmentRepo.getEquipmentById(equipmentId);
-    if (!item) throw Object.assign(new Error('Equipment not found.'), { code: 'NOT_FOUND' });
+
+    const item = guest
+        ? guest.equipment.find(item => item.equipment_id === equipmentId)
+        : await equipmentRepo.getEquipmentById(equipmentId);
+
+    if (!item) {
+        throw Object.assign(new Error('Equipment not found.'), { code: 'NOT_FOUND' });
+    }
+
     return item;
 }
 
@@ -160,6 +178,36 @@ async function returnEquipment(equipmentId, userId) {
     return { returned, equipment: await equipmentRepo.getEquipmentById(equipmentId) };
 }
 
+async function borrowGuestEquipment(guest, equipmentId) {
+    const equipment = await getEquipment(equipmentId, guest);
+
+    if (!equipment.equipment_availability || equipment.equipment_condition === 'needs_maintenance') {
+        throw Object.assign(new Error('Equipment is unavailable.'), { code: 'CONFLICT' });
+    }
+
+    equipment.borrowed_by_guest = true;
+    equipment.equipment_availability = false;
+
+    return { borrowed: 1, equipment };
+}
+
+async function returnGuestEquipment(guest, equipmentId) {
+    const equipment = await getEquipment(equipmentId, guest);
+
+    if (!equipment.borrowed_by_guest) {
+        throw Object.assign(new Error('You have no active loan for this item.'), { code: 'CONFLICT' });
+    }
+
+    equipment.borrowed_by_guest = false;
+    equipment.equipment_availability = true;
+
+    return { returned: 1, equipment };
+}
+
+function getGuestLoans(guest) {
+    return guest.equipment.filter(item => item.borrowed_by_guest === true);
+}
+
 async function markMaintenance(equipmentId) {
     requireId(equipmentId);
     const updated = await equipmentRepo.markMaintenance(equipmentId);
@@ -184,6 +232,7 @@ async function deleteEquipment(equipmentId) {
 module.exports = {
     listEquipment, getLoans, getEquipment, createEquipment, updateEquipment,
     borrowEquipment, returnEquipment, markMaintenance, reactivateEquipment, deleteEquipment,
+    borrowGuestEquipment, returnGuestEquipment, getGuestLoans,
     getIndoorGyms: () => equipmentRepo.getIndoorGyms(),
     getBorrowers: () => equipmentRepo.getBorrowers()
 };

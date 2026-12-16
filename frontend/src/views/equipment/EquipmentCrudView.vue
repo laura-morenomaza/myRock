@@ -40,6 +40,7 @@ export default {
     },
     borrowerLabel() {
       if (this.currentStatus !== "Borrowed") return "None";
+      if (this.currentEquipment.borrowed_by_guest === true) return "You";
       if (currentUser.value?.user_id === this.currentEquipment.user_id) return "You";
       return (this.canManage && this.currentEquipment.current_borrower) || "Another climber";
     },

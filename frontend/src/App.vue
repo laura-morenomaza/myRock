@@ -29,9 +29,11 @@ export default {
           throw new Error('Could not log out.');
         }
 
+        const showsGuestEquipment = currentGuest.value &&
+          ['equipment', 'equipment-show'].includes(this.$route.name);
         currentUser.value = null;
         currentGuest.value = null;
-        if (this.$route.meta.requiresAdmin || this.$route.meta.requiresAccount) {
+        if (showsGuestEquipment || this.$route.meta.requiresAdmin || this.$route.meta.requiresAccount) {
           await this.$router.replace('/');
         }
       } catch {
