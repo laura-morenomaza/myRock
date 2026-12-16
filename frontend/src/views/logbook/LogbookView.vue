@@ -12,6 +12,7 @@ export default {
       indoorThumbnail,
       outdoorThumbnail,
       attempts: [],
+      stats: null,
       routes: [],
       areas: [],
       loading: true,
@@ -25,15 +26,6 @@ export default {
     };
   },
   computed: {
-    completedAttempts() {
-      return this.attempts.filter((attempt) => attempt.result === "completed");
-    },
-    completedRoutes() {
-      return new Set(this.completedAttempts.map((attempt) => attempt.route_id)).size;
-    },
-    successRate() {
-      return this.attempts.length ? Math.round((this.completedAttempts.length / this.attempts.length) * 100) : 0;
-    },
     visibleAttempts() {
       return this.attempts
         .filter((attempt) => !this.filters.route || String(attempt.route_id) === this.filters.route)
@@ -69,7 +61,9 @@ export default {
       try {
         this.routes = await this.sendWebRequest(apiUrl + "/routes");
         this.areas = await this.sendWebRequest(apiUrl + "/areas");
-        this.attempts = await this.sendWebRequest(apiUrl + "/me");
+        const summary = await this.sendWebRequest(apiUrl + "/me/summary");
+        this.attempts = summary.attempts;
+        this.stats = summary.stats;
       } catch (error) {
         this.errorMessage = "Could not load the logbook. Check that the backend is running.";
         console.error(error);
@@ -121,18 +115,18 @@ export default {
       <RouterLink class="action-button action-button-primary" :to="{ name: 'attempt-new' }">+ Record attempt</RouterLink>
     </div>
 
-    <dl class="logbook-statistics" aria-label="Climbing statistics">
+    <dl v-if="stats" class="logbook-statistics" aria-label="Climbing statistics">
       <div class="stat-card">
         <dt>Total attempts</dt>
-        <dd>{{ attempts.length }}</dd>
+        <dd>{{ stats.totalAttempts }}</dd>
       </div>
       <div class="stat-card">
         <dt>Completed routes</dt>
-        <dd>{{ completedRoutes }}</dd>
+        <dd>{{ stats.completedRoutes }}</dd>
       </div>
       <div class="stat-card">
         <dt>Success rate</dt>
-        <dd>{{ successRate }}%</dd>
+        <dd>{{ stats.successRate }}%</dd>
       </div>
     </dl>
 

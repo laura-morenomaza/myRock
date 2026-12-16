@@ -8,6 +8,7 @@ router.post('/add', requireLogbookSession, serializeGuestChanges, attemptAddActi
 router.get('/routes', routeListAction);
 router.get('/areas', areaListAction);
 router.get('/show/:attemptId', requireLogbookSession, attemptShowAction);
+router.get('/me/summary', requireLogbookSession, logbookSummaryAction);
 router.delete('/del/:attemptId', requireLogbookSession, serializeGuestChanges, attemptDelAction);
 router.post('/update/:attemptId', requireLogbookSession, serializeGuestChanges, attemptUpdateAction);
 router.use(handleError);
@@ -28,15 +29,27 @@ function requireLogbookSession(request, response, next) {
     return response.status(401).json({ error: 'Log in to view your logbook.' });
 }
 
-async function attemptListAction(request, response) {
+async function loadCurrentAttempts(request) {
+    // For a guest, read the current attepmpts in the session
     const guest = request.session.guest;
+    if (guest) return guest.attempts;
 
-    const attempts = guest
-        ? guest.attempts // A guest gets the demo attempts stored in their session
-        : await logbookService.listAttempts(request.user.user_id); // A signed-in climber gets their saved attempts from MySQL
+    // For a user, load the attempts corresponding to the user ID in MySQL 
+    return logbookService.listAttempts(request.user.user_id);
+}
 
+async function attemptListAction(request, response) {
+    const attempts = await loadCurrentAttempts(request);
     response.set('Cache-Control', 'no-store');
     return response.json(attempts);
+}
+
+async function logbookSummaryAction(request, response) {
+    const attempts = await loadCurrentAttempts(request);
+    const stats = logbookService.calculateStats(attempts);
+
+    response.set('Cache-Control', 'no-store');
+    return response.json({ attempts, stats });
 }
 
 async function attemptShowAction(request, response) {

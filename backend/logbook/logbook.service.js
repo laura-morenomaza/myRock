@@ -106,9 +106,22 @@ function deleteGuestAttempt(guest, attemptId) {
     return 1;
 }
 
+function calculateStats(attempts) {
+    const totalAttempts = attempts.length;
+    const completedAttempts = attempts.filter(attempt => attempt.result === 'completed');
+    const completedRoutes = new Set(completedAttempts.map(attempt => attempt.route_id)).size;
+    // If the logbook is empty return 0, else compute the percentage
+    const successRate = totalAttempts === 0
+        ? 0
+        : Math.round((completedAttempts.length / totalAttempts) * 100);
+
+    return { totalAttempts, completedRoutes, successRate };
+}
+
 module.exports = {
     addAttempt, updateAttempt, getAttempt, deleteAttempt,
     addGuestAttempt, updateGuestAttempt, getGuestAttempt, deleteGuestAttempt,
+    calculateStats,
     listRoutes: () => logbookRepo.getAllRoutes(),
     listAreas: () => logbookRepo.getAllAreas(),
     listAttempts: userId => logbookRepo.getAttemptByUser(userId),
