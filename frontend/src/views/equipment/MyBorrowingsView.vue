@@ -1,8 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { isAdministrator, requestApi } from '../../api';
-import EquipmentSpecs from './EquipmentSpecs.vue';
-import { formatText } from './equipment';
+import EquipmentSpecs, { formatText } from './EquipmentSpecs.vue';
 
 const gyms = ref([]);
 const loans = ref([]);

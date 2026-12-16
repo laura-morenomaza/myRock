@@ -1,7 +1,6 @@
 <script>
 import { currentUser, isAdministrator, requestApi } from "../../api";
-import EquipmentSpecs from "./EquipmentSpecs.vue";
-import { equipmentStatus, formatText } from "./equipment";
+import EquipmentSpecs, { equipmentStatus, formatText } from "./EquipmentSpecs.vue";
 
 export default {
   name: "EquipmentCrudView",
