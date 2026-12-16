@@ -1,13 +1,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/explore/HomeView.vue'
 import ClimbingAreasView from '../views/climbing-areas/ClimbingAreasView.vue'
-import ClimbingAreaRecordView from '../views/climbing-areas/ClimbingAreaRecordView.vue'
+import ClimbingAreaCrudView from '../views/climbing-areas/ClimbingAreaCrudView.vue'
 import EquipmentView from '../views/equipment/EquipmentView.vue'
 import RoutesView from '../views/routes/RoutesView.vue'
-import RouteRecordView from '../views/routes/RouteRecordView.vue'
+import RouteCrudView from '../views/routes/RouteCrudView.vue'
 import LogbookView from '../views/logbook/LogbookView.vue'
-import LogbookRecordView from '../views/logbook/LogbookRecordView.vue'
-import EquipmentRecordView from '../views/equipment/EquipmentRecordView.vue'
+import LogbookCrudView from '../views/logbook/LogbookCrudView.vue'
+import EquipmentCrudView from '../views/equipment/EquipmentCrudView.vue'
 import MyBorrowingsView from '../views/equipment/MyBorrowingsView.vue'
 import LoginView from '../views/auth/LoginView.vue'
 import SignupView from '../views/auth/SignupView.vue'
@@ -21,26 +21,26 @@ const routes = [
   { path: '/', component: HomeView },
 
   { path: '/climbing-areas', name: 'areas-list', component: ClimbingAreasView },
-  { path: '/climbing-areas/new', name: 'area-new', component: ClimbingAreaRecordView, meta: adminOnly },
-  { path: '/climbing-areas/:id/edit', name: 'area-edit', component: ClimbingAreaRecordView, meta: adminOnly },
-  { path: '/climbing-areas/:id', name: 'area-show', component: ClimbingAreaRecordView },
+  { path: '/climbing-areas/new', name: 'area-new', component: ClimbingAreaCrudView, meta: adminOnly },
+  { path: '/climbing-areas/:id/edit', name: 'area-edit', component: ClimbingAreaCrudView, meta: adminOnly },
+  { path: '/climbing-areas/:id', name: 'area-show', component: ClimbingAreaCrudView },
 
   { path: '/routes', redirect: '/routes/list/all' },
   { path: '/routes/list/all', name: 'routes-list', component: RoutesView },
-  { path: '/routes/new', name: 'route-new', component: RouteRecordView, meta: adminOnly },
-  { path: '/routes/:id/edit', name: 'route-edit', component: RouteRecordView, meta: adminOnly },
-  { path: '/routes/:id', name: 'route-show', component: RouteRecordView },
+  { path: '/routes/new', name: 'route-new', component: RouteCrudView, meta: adminOnly },
+  { path: '/routes/:id/edit', name: 'route-edit', component: RouteCrudView, meta: adminOnly },
+  { path: '/routes/:id', name: 'route-show', component: RouteCrudView },
 
   { path: '/my-logbook', name: 'logbook-list', component: LogbookView },
-  { path: '/my-logbook/new', name: 'attempt-new', component: LogbookRecordView },
-  { path: '/my-logbook/:id/edit', name: 'attempt-edit', component: LogbookRecordView },
-  { path: '/my-logbook/:id', name: 'attempt-show', component: LogbookRecordView },
+  { path: '/my-logbook/new', name: 'attempt-new', component: LogbookCrudView },
+  { path: '/my-logbook/:id/edit', name: 'attempt-edit', component: LogbookCrudView },
+  { path: '/my-logbook/:id', name: 'attempt-show', component: LogbookCrudView },
 
   { path: '/equipment', name: 'equipment', component: EquipmentView },
-  { path: '/equipment/new', name: 'equipment-new', component: EquipmentRecordView, meta: adminOnly },
+  { path: '/equipment/new', name: 'equipment-new', component: EquipmentCrudView, meta: adminOnly },
   { path: '/equipment/borrowing', name: 'equipment-borrowing', component: MyBorrowingsView, meta: { requiresAccount: true } },
-  { path: '/equipment/:id', name: 'equipment-show', component: EquipmentRecordView },
-  { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentRecordView, meta: adminOnly },
+  { path: '/equipment/:id', name: 'equipment-show', component: EquipmentCrudView },
+  { path: '/equipment/:id/edit', name: 'equipment-edit', component: EquipmentCrudView, meta: adminOnly },
 
   { path: '/admin', name: 'admin', component: AdminView, meta: adminOnly },
   { path: '/admin/users', name: 'admin-users', component: AdminUsersView, meta: adminOnly },

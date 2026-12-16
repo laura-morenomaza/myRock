@@ -12,7 +12,7 @@ const emptyRoute = () => ({
 });
 
 export default {
-  name: "RouteRecordView",
+  name: "RouteCrudView",
   data() {
     return {
       routeTypes,

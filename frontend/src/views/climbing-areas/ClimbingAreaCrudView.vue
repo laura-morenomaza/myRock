@@ -13,7 +13,7 @@ const emptyArea = () => ({
 });
 
 export default {
-  name: "ClimbingAreaRecordView",
+  name: "ClimbingAreaCrudView",
   data() {
     return { area: null, loading: false, loadError: "", saving: false, saveError: "", form: emptyArea() };
   },

@@ -12,7 +12,7 @@ const emptyAttempt = () => ({
 });
 
 export default {
-  name: "LogbookRecordView",
+  name: "LogbookCrudView",
   data() {
     return {
       routes: [],

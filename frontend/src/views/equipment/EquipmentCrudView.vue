@@ -4,7 +4,7 @@ import EquipmentSpecs from "./EquipmentSpecs.vue";
 import { equipmentStatus, formatText } from "./equipment";
 
 export default {
-  name: "EquipmentRecordView",
+  name: "EquipmentCrudView",
   components: { EquipmentSpecs },
   data() {
     return {
