@@ -175,3 +175,5 @@ AGENTS.md
 
 # Local report assets
 /data/.report-assets/
+
+backend/test/
